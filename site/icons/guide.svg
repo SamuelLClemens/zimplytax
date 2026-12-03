@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Zimmy, the ZimplyTax guide">
+  <ellipse cx="100" cy="186" rx="52" ry="8" fill="#000" opacity="0.12"/>
+  <path d="M100 20c6-14 22-16 28-8-10 2-18 8-22 16z" fill="#2BBF8E"/>
+  <path d="M100 24c-4-12-18-16-26-8 9 1 17 6 21 13z" fill="#23A57A"/>
+  <circle cx="100" cy="104" r="76" fill="#FFC93C"/>
+  <circle cx="100" cy="104" r="76" fill="none" stroke="#F2A900" stroke-width="5"/>
+  <ellipse cx="78" cy="70" rx="22" ry="12" fill="#FFF" opacity="0.35" transform="rotate(-25 78 70)"/>
+  <circle cx="74" cy="98" r="15" fill="#FFF"/>
+  <circle cx="126" cy="98" r="15" fill="#FFF"/>
+  <circle cx="77" cy="101" r="8" fill="#241E45"/>
+  <circle cx="129" cy="101" r="8" fill="#241E45"/>
+  <circle cx="80" cy="98" r="3" fill="#FFF"/>
+  <circle cx="132" cy="98" r="3" fill="#FFF"/>
+  <ellipse cx="58" cy="126" rx="11" ry="7" fill="#FF7A59" opacity="0.55"/>
+  <ellipse cx="142" cy="126" rx="11" ry="7" fill="#FF7A59" opacity="0.55"/>
+  <path d="M82 128q18 18 36 0" fill="none" stroke="#241E45" stroke-width="6" stroke-linecap="round"/>
+  <g transform="rotate(-30 160 150)">
+    <rect x="150" y="112" width="14" height="56" rx="3" fill="#5B3CF0"/>
+    <rect x="150" y="112" width="14" height="10" rx="3" fill="#FF7A59"/>
+    <path d="M150 168h14l-7 14z" fill="#F4D8A8"/>
+    <path d="M155 178h4l-2 4z" fill="#241E45"/>
+  </g>
+  <path d="M34 132q-14 6-12 20" fill="none" stroke="#F2A900" stroke-width="8" stroke-linecap="round"/>
+</svg>

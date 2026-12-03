@@ -1,0 +1,172 @@
+"""T1 proof: screens at 375 and 1440 (light and dark), no horizontal scroll, focus on h1,
+version line, offline reload, update flow (clean reload vs. dirty bar), and a net log of
+every request Chrome made, including the service worker's.
+Usage: python3 -I scripts/verify_shell.py <site_dir> <out_dir>"""
+import json, shutil, subprocess, sys, time
+from pathlib import Path
+sys.path.insert(0, "/Users/zim/Library/Caches/nomadic-audit")
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+
+SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+OUT.mkdir(parents=True, exist_ok=True)
+SRV = OUT / "srv"
+shutil.rmtree(SRV, ignore_errors=True)
+shutil.copytree(SITE, SRV)
+NETLOG = OUT / "netlog.json"
+port = free_port()
+BASE = f"http://127.0.0.1:{port}/"
+results = []
+
+def ok(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+
+def serve():
+    p = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1",
+                          "--directory", str(SRV)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    wait_http(BASE)
+    return p
+
+server = serve()
+chrome, prof, own, c = start_chrome(extra=[
+    f"--log-net-log={NETLOG}", "--net-log-capture-mode=Default",
+    "--disable-background-networking", "--disable-component-update", "--disable-sync",
+    "--no-pings", "--disable-domain-reliability", "--metrics-recording-only",
+])
+try:
+    c.call("Runtime.enable"); c.call("Log.enable"); c.call("Page.enable")
+
+    def size(w, h, mobile):
+        c.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1 if not mobile else 2, mobile=mobile)
+
+    def go(hash_):
+        c.call("Page.navigate", url=BASE + hash_)
+        c.sleep(900)
+
+    size(1440, 900, False)
+    go("")
+    # wait for the service worker to take control
+    for _ in range(40):
+        if c.value("!!navigator.serviceWorker.controller"):
+            break
+        c.sleep(250)
+    ok("service worker controls the page", c.value("!!navigator.serviceWorker.controller"))
+    ver = c.value("document.getElementById('version').textContent")
+    manifest_ver = json.loads((SRV / "asset-manifest.json").read_text())["version"]
+    ok("version line shows manifest version", ver and manifest_ver in ver, ver)
+    caches = c.value("caches.keys()", wait=True)
+    ok("cache named zimplytax-<version>", caches == [f"zimplytax-{manifest_ver}"], caches)
+
+    for w, h, mobile in ((1440, 900, False), (375, 812, True)):
+        for scheme in ("light", "dark"):
+            size(w, h, mobile)
+            c.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": scheme}])
+            for route, tag in (("", "welcome"), ("#/start", "start"), ("#/privacy", "privacy"), ("#/nope", "notfound")):
+                go(route)
+                full_h = c.value("document.documentElement.scrollHeight")
+                c.call("Emulation.setDeviceMetricsOverride", width=w, height=max(h, full_h), deviceScaleFactor=1, mobile=mobile)
+                c.sleep(200)
+                if scheme == "light" or tag == "welcome":
+                    shot(c, OUT / f"{tag}-{w}-{scheme}.png", w, max(h, full_h))
+                sw_ = c.value("document.documentElement.scrollWidth")
+                ok(f"{tag} {w} {scheme}: no horizontal scroll", sw_ <= w, f"scrollWidth {sw_}")
+                focus = c.value("document.activeElement && document.activeElement.tagName")
+                ok(f"{tag} {w} {scheme}: focus on h1", focus == "H1", focus)
+                small = c.value("""[...document.querySelectorAll('a,button')].filter(e=>e.offsetParent && !e.classList.contains('skip'))
+                  .map(e=>[e.textContent.trim().slice(0,24), Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)""")
+                ok(f"{tag} {w} {scheme}: tap targets >= 44px", not small, small)
+    c.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
+    size(375, 812, True)
+
+    # Offline: stop the server, reload a deep route.
+    server.terminate(); server.wait()
+    go("#/privacy")
+    c.call("Page.reload"); c.sleep(1200)
+    h1 = c.value("document.querySelector('h1') && document.querySelector('h1').textContent")
+    ok("offline reload renders privacy screen", h1 == "Your answers stay with you", h1)
+    shot(c, OUT / "offline-privacy-375.png", 375, 812)
+    server = serve()
+
+    # Update, clean: bump the manifest version, trigger the return-to-app check.
+    def bump(tag):
+        m = json.loads((SRV / "asset-manifest.json").read_text())
+        m["version"] = m["version"][:6] + tag
+        (SRV / "asset-manifest.json").write_text(json.dumps(m))
+        return m["version"]
+
+    go("")
+    c.value("window.__marker = 1")
+    v2 = bump("aaaa")
+    c.value("document.dispatchEvent(new Event('visibilitychange'))")
+    for _ in range(40):
+        c.sleep(250)
+        try:
+            if c.value("window.__marker") is None:
+                break
+        except Exception:
+            pass
+    c.sleep(800)
+    ok("clean update reloads to the new version",
+       c.value("window.__marker") is None and v2 in (c.value("document.getElementById('version').textContent") or ""),
+       c.value("document.getElementById('version').textContent"))
+
+    # Update, dirty: type into a field, then a new version arrives.
+    c.value("""(()=>{const i=document.createElement('input');i.id='probe';document.getElementById('view').append(i);
+      i.value='typed';i.dispatchEvent(new Event('input',{bubbles:true}));window.__marker=2})()""")
+    v3 = bump("bbbb")
+    c.value("document.dispatchEvent(new Event('visibilitychange'))")
+    shown = False
+    for _ in range(40):
+        c.sleep(250)
+        if c.value("!document.getElementById('update').hidden"):
+            shown = True
+            break
+    ok("dirty update shows bar, keeps typed text",
+       shown and c.value("window.__marker") == 2 and c.value("document.getElementById('probe').value") == "typed")
+    shot(c, OUT / "update-bar-375.png", 375, 812)
+    c.value("document.getElementById('update-go').click()")
+    c.sleep(1500)
+    ok("Update now reloads to the newest version",
+       v3 in (c.value("document.getElementById('version').textContent") or ""),
+       c.value("document.getElementById('version').textContent"))
+
+    # The return-to-app check runs while the server is stopped; Chrome logs that refused
+    # fetch of asset-manifest.json as a network error. That one is expected; nothing else is.
+    def expected(e):
+        en = e.get("params", {}).get("entry", {})
+        return en.get("source") == "network" and "ERR_CONNECTION_REFUSED" in en.get("text", "") \
+            and en.get("url", "").endswith("/asset-manifest.json")
+    c.events = [e for e in c.events if not (e.get("method") == "Log.entryAdded" and expected(e))]
+    errors = [e for e in c.events if e.get("method") in ("Runtime.exceptionThrown",)
+              or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")
+              or (e.get("method") == "Runtime.consoleAPICalled" and e["params"]["type"] == "error")]
+    ok("no console errors or exceptions", not errors, [json.dumps(e)[:300] for e in errors][:5])
+finally:
+    stop_chrome(chrome, prof, own)
+    server.terminate()
+
+# Every URL Chrome touched (page, service worker, anything), from the net log.
+text = NETLOG.read_text(errors="replace")
+if not text.rstrip().endswith("}"):
+    text = text.rstrip().rstrip(",") + "]}"
+log = json.loads(text)
+ORIGIN = BASE.rstrip("/")
+app_urls, chrome_own = set(), set()
+for ev in log.get("events", []):
+    p = ev.get("params") or {}
+    u = p.get("url")
+    if not (isinstance(u, str) and u.startswith(("http://", "https://", "ws://", "wss://"))):
+        continue
+    if p.get("initiator") == ORIGIN:
+        app_urls.add(u)          # requested by the app's page or its service worker
+    elif not u.startswith(BASE):
+        chrome_own.add(u.split("?")[0])  # browser services: initiator "not an origin" or none
+outside = sorted(u for u in app_urls if not u.startswith(BASE))
+ok("net log: every request the app started is same-origin", not outside, outside[:10])
+print(f"app-initiated URLs: {len(app_urls)}, outside the origin: {len(outside)}")
+print("Chrome's own background requests (not started by the app):")
+for u in sorted(chrome_own):
+    print("   ", u)
+
+for name, passed, detail in results:
+    print(("PASS " if passed else "FAIL ") + name + (f"  [{detail}]" if detail and not passed else ""))
+print(f"{sum(p for _, p, _ in results)} of {len(results)} passed")

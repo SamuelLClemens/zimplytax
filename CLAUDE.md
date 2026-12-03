@@ -66,7 +66,11 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
   the exact link and field values. Claude never types or sees passwords or keys.
 
 ## Verify (proof, not claims)
-- Guards: `python3 scripts/check.py` (parse, size, bytes, manifest, dashes). Must pass before a PR.
+- Guards: `python3 scripts/check.py` (parse, size, bytes, manifest, network, dashes). Must pass
+  before a PR.
+- Shell proof: `python3 -I scripts/verify_shell.py site OUT_DIR` (needs the tool sandbox off;
+  drivers in `~/Library/Caches/nomadic-audit/`). Screens at 375 and 1440 in light and dark,
+  offline reload, update flow, and a Chrome net log of every request the app started.
 - Engine: `jsc -m scripts/test_engine.js` locally (no Node here), `node` in CI.
 - Serve: `python3 -m http.server 8765 --bind 127.0.0.1 --directory site` (or the
   `.claude/launch.json` entry `zimplytax`).

@@ -1,0 +1,6 @@
+{
+  "name": "zimplytax",
+  "private": true,
+  "type": "module",
+  "description": "Marks .js as ES modules for node --check and the engine tests in CI. No dependencies, no build."
+}

@@ -1,0 +1,240 @@
+# ZimplyTax: US tax rules for tax year 2026 (US citizen or green card holder living in Israel, W-2 wages)
+
+Research date: 2026-12-03. Scope: federal plus state, tax year 2026 (returns filed in early 2027). The Israeli return is out of scope.
+Labels: SOURCED = read on the cited page this session. UNVERIFIED = no source read; do not ship as a rule without checking. DRAFT = form or figure not final. This file is research input, not tax advice. Legal or contract questions go to Omer Hanegbi or Omri Siri.
+
+Source key (all fetched 2026-12-03 unless noted):
+- [RP25-32] Rev. Proc. 2025-32, 2026 inflation adjustments: https://www.irs.gov/irb/2025-45_IRB (Sections 4.01, 4.05, 4.14); PDF https://www.eitc.irs.gov/pub/irs-drop/rp-25-32.pdf
+- [IRS-INFL] https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill (page carries an archival notice: may not reflect current law)
+- [N2026-25] Notice 2026-25, housing limits for 2026: https://www.irs.gov/pub/irs-drop/n-26-25.pdf
+- [FEIE-PAGE] https://www.irs.gov/individuals/international-taxpayers/figuring-the-foreign-earned-income-exclusion
+- [I2555] Instructions for Form 2555 (2026): https://www.irs.gov/instructions/i2555
+- [P54] Publication 54 (12/2025 revision, continuous use): https://www.irs.gov/publications/p54
+- [I1116] Instructions for Form 1116 (2025): https://www.irs.gov/instructions/i1116
+- [I8938] Instructions for Form 8938: https://www.irs.gov/instructions/i8938
+- [ABROAD] https://www.irs.gov/individuals/international-taxpayers/taxpayers-living-abroad
+- [WHAT-IS-FEI] https://www.irs.gov/individuals/international-taxpayers/foreign-earned-income-exclusion-what-is-foreign-earned-income
+- [TREATY] US-Israel income tax convention and protocols (text): https://www.irs.gov/pub/irs-trty/israel.pdf
+- [FICA-ABROAD] https://www.irs.gov/individuals/international-taxpayers/social-security-tax-consequences-of-working-abroad
+- [OBBBA-FS] IRS fact sheet FS-2025-03: https://www.irs.gov/newsroom/one-big-beautiful-bill-act-tax-deductions-for-working-americans-and-seniors
+
+---
+
+## 1. Forms this user may need
+
+| Form | Triggered when | Status for TY2026 | Source |
+|---|---|---|---|
+| 1040 (and 1040-SR) | Always. A US citizen or resident files if worldwide gross income (including excluded foreign earned income) is at or above the filing threshold for the filing status (Charts A-C of the 1040 instructions). | 2026 Form 1040 PDF posted on irs.gov; instructions on the page are still the 2025 ones | [P54] ch. 1; https://www.irs.gov/forms-pubs/about-form-1040 |
+| Schedule 1 | Additional income, adjustments to income. Foreign earned income exclusion is entered here as a negative on the additional-income part, via Form 2555. | 2026 PDF posted | https://www.irs.gov/pub/irs-pdf/f1040s1.pdf |
+| Schedule 1-A | New schedule listed on the 1040 page for additional deductions (OBBBA deductions: tips, overtime, car loan interest, senior). Needed only if the user claims one. | Listed on the Form 1040 page; contents not read | https://www.irs.gov/forms-pubs/about-form-1040 |
+| Schedule 2 | Additional taxes (for example AMT, or additional taxes). Rarely needed for this user. | 2026 PDF posted | https://www.irs.gov/pub/irs-pdf/f1040s2.pdf |
+| Schedule 3 | Nonrefundable credits, including the foreign tax credit when Form 1116 is used. | 2026 PDF posted | https://www.irs.gov/pub/irs-pdf/f1040s3.pdf |
+| Form 2555 | The user elects the foreign earned income exclusion and/or housing exclusion. Requires a foreign tax home plus bona fide residence or physical presence. Not allowed for US Government employee income abroad. | 2026 Form 2555 and 2026 instructions posted | [I2555]; https://www.irs.gov/forms-pubs/about-form-2555 |
+| Form 1116 | The user claims the foreign tax credit beyond the election to skip the form (the skip-form election only covers passive income reported on a payee statement and at most $300, $600 joint). Wages are general category income. | Only the 2025 Form 1116 and 2025 instructions are posted (page reviewed 20-Jul-2026). The 2026 version is not yet published. | [I1116]; https://www.irs.gov/forms-pubs/about-form-1116 |
+| Schedule B, Part III | Foreign accounts and trusts questions (line 7a, 7b FBAR/country list, line 8 foreign trust). Required to answer when the user has a financial interest in or signature authority over foreign accounts, including when Schedule B is otherwise not needed. | 2026 Schedule B PDF posted | https://www.irs.gov/pub/irs-pdf/f1040sb.pdf (the Part III line content is UNVERIFIED, not read) |
+| Form 8938 | Specified foreign financial assets above the threshold in section 2.5. Attached to the return. | Current PDF is Rev. November 2021 (no 2026 revision) | [I8938]; https://www.irs.gov/pub/irs-pdf/f8938.pdf |
+| FBAR (FinCEN Form 114) | Aggregate value of foreign financial accounts exceeds $10,000 at any time in the calendar year. Not filed with the IRS return; filed with FinCEN through BSA E-Filing. Individuals may e-file without registering. Paper is not the normal route (the FinCEN page describes electronic filing only). Israeli bank accounts, pension and savings plans are the usual triggers. | Final | https://www.fincen.gov/report-foreign-bank-and-financial-accounts |
+| Form 8833 | A treaty-based return position that overrides the Code is taken (Section 6114). Example: re-sourcing income under Article 26 treaty relief where disclosure is required. Whether the Article 26(2) re-sourcing for a US citizen resident in Israel needs Form 8833 is something [I1116] says to determine; the exact trigger is UNVERIFIED. | Current PDF is Rev. December 2022 | [I1116]; https://www.irs.gov/pub/irs-pdf/f8833.pdf |
+| Form 4868 | The user cannot file by the automatic extended date (June 15, 2027). Extends the filing date to October 15; it does not extend time to pay. | Current | [ABROAD] |
+| Form 1040-ES | Tax not covered by withholding and expected balance due is large enough. For a W-2 employee abroad this arises when US withholding is low and Israeli-sourced or other income exists. Threshold rule is UNVERIFIED (not read). | 2026 1040-ES PDF posted (file dated 13-Feb-2026) | https://www.irs.gov/pub/irs-pdf/f1040es.pdf |
+| Schedule 8812 | Child tax credit claim. | Not fetched | UNVERIFIED |
+
+## 2. 2026 figures
+
+### 2.1 Standard deduction, brackets, child tax credit (SOURCED: [RP25-32])
+
+| Item | Single | MFJ / surviving spouse | Head of household | MFS |
+|---|---|---|---|---|
+| Standard deduction | $16,100 | $32,200 | $24,150 | $16,100 |
+| Additional deduction, age 65+ or blind | $2,050 (unmarried) | $1,650 per condition | $2,050 | $1,650 |
+
+(2025 for comparison, [IRS-INFL]: $15,750 single and MFS, $31,500 MFJ, $23,625 HoH.)
+Note: the 2026 Form 1040 PDF also prints $16,100 / $32,200 / $24,150 on line 12 (https://www.irs.gov/pub/irs-pdf/f1040.pdf).
+
+Ordinary tax brackets, taxable income over the lower figure ([RP25-32] Section 4.01):
+
+| Rate | Single | MFJ | Head of household | MFS |
+|---|---|---|---|---|
+| 10% | 0 | 0 | 0 | 0 |
+| 12% | $12,400 | $24,800 | $17,700 | $12,400 |
+| 22% | $50,400 | $100,800 | $67,450 | $50,400 |
+| 24% | $105,700 | $211,400 | $105,700 | $105,700 |
+| 32% | $201,775 | $403,550 | $201,750 | $201,775 |
+| 35% | $256,225 | $512,450 | $256,200 | $256,225 |
+| 37% | $640,600 | $768,700 | $640,600 | $384,350 |
+
+Child tax credit ([RP25-32] Section 4.05): maximum $2,200 per qualifying child; refundable portion (additional child tax credit) up to $1,700.
+Rule: the additional (refundable) child tax credit cannot be claimed in a year in which the foreign earned income exclusion, housing exclusion or housing deduction is claimed. Earned income credit is also unavailable with the FEIE. Source: [P54] ch. 4, "Effect of Choosing the Exclusions and Deduction". Claiming the credit in a later year counts as a revocation of the election ([P54] ch. 4). The nonrefundable $2,200 part can still be claimed (inference from the above; the nonrefundable part is not stated on the page read, so treat as UNVERIFIED until the 2026 Schedule 8812 instructions are read).
+The OBBBA SSN requirements for the child tax credit are UNVERIFIED (not read).
+
+### 2.2 Foreign earned income exclusion and housing (SOURCED)
+
+| Item | 2026 | 2025 (labelled as such) | Source |
+|---|---|---|---|
+| FEIE maximum per qualifying person | $132,900 | $130,000 | [FEIE-PAGE]; [I2555]; [N2026-25] |
+| Base housing amount (16% of max, full year) | $21,264 | not read | [N2026-25] |
+| Default housing expense limit (30% of max, full year) | $39,870 (daily $109.23) | $39,000 | [N2026-25]; [FEIE-PAGE]; [I2555] |
+| Israel, Tel Aviv: housing limit | $50,800 per year ($139.18 per day) | not read | [N2026-25] |
+| Israel, Jerusalem and West Bank | $49,000 ($134.25 per day) | not read | [N2026-25] |
+| Israel, Beer Sheva | $61,800 ($169.32 per day) | not read | [N2026-25] |
+| Israel, any other city (for example Haifa) | $39,870 default ($109.23 per day); the Notice lists only the three Israeli entries above | not read | [N2026-25] |
+
+Notes:
+- Housing amount = qualifying housing expenses (capped at the location limit) minus the base housing amount. The housing exclusion is computed before the FEIE, and the FEIE is limited to foreign earned income minus the housing exclusion ([FEIE-PAGE]; [P54] ch. 4).
+- The housing deduction (not exclusion) applies only to self-employment income, so a W-2 employee uses the exclusion ([P54] ch. 4). Employer-provided amounts are the typical basis for the exclusion, per [P54].
+- Notice 2026-25 Section 4 lets a taxpayer apply the 2026 higher location limit to tax year 2025 where it is higher than the 2025 limit.
+- Housing amounts are prorated by qualifying days.
+
+### 2.3 Form 8938 thresholds, taxpayers abroad (SOURCED: [I8938])
+A taxpayer qualifies for the abroad thresholds if the tax home is in a foreign country and either the bona fide residence test or the physical presence test (330 full days in a 12-month period) is met.
+
+| Filing status | Year-end value | Any time during year |
+|---|---|---|
+| Unmarried (abroad) | more than $200,000 | more than $300,000 |
+| MFJ (abroad) | more than $400,000 | more than $600,000 |
+| MFS (abroad) | more than $200,000 | more than $300,000 |
+| For comparison, living in the US: unmarried | more than $50,000 | more than $75,000 |
+| US, MFJ | more than $100,000 | more than $150,000 |
+
+Penalty for failure to file: $10,000, plus up to $50,000 additional continuation penalty ([I8938]).
+
+### 2.4 FBAR (SOURCED)
+Threshold: aggregate value of foreign financial accounts exceeds $10,000 at any time during the calendar year. Filing: BSA E-Filing (online), individuals may file without registering. Source: https://www.fincen.gov/report-foreign-bank-and-financial-accounts and [ABROAD]. FBAR due date and automatic extension are not stated on the pages read: UNVERIFIED (check the FinCEN due-date page before coding).
+
+### 2.5 OBBBA changes relevant to 2026 ([OBBBA-FS], fact sheet dated July 2025, tax years 2025 to 2028)
+
+| Provision | Rule | Relevance to this user |
+|---|---|---|
+| No tax on tips | Deduction up to $25,000; phases out above MAGI $150,000 ($300,000 joint); needs SSN; married must file jointly | Rare for W-2 wages; only for qualified tips |
+| No tax on overtime | Up to $12,500 ($25,000 joint); phase-out above $150,000 ($300,000 joint); SSN; married file jointly | Applies only to overtime premium; interaction with the FEIE (overtime that is excluded cannot also be deducted) is UNVERIFIED |
+| Senior deduction | $6,000 per person age 65 or older by end of year ($12,000 both spouses); phases out above MAGI $75,000 ($150,000 joint); SSN; married file jointly | Applies if age 65+ |
+| Car loan interest | Up to $10,000; new US-assembled vehicle, loan after 2024; phase-out above $100,000 ($200,000 joint) | Unlikely |
+| SALT cap | Not in the IRS fact sheet. A secondary source (https://kiplinger.com/taxes/salt-deduction-gets-an-update-for-2026-taxes, https://accounting.uworld.com/blog/cpa-review/salt-deduction-cap/) reports $40,400 for 2026 ($20,200 MFS), phasing down by 30% of MAGI over $505,000, floor $10,000. UNVERIFIED against irs.gov or the statute (Section 164(b)(7)). | State income tax withheld on a W-2 is only deductible if the user itemizes. Most users will take the standard deduction. |
+| Personal exemptions | Remain zero permanently ([IRS-INFL]) | None |
+
+MAGI for the OBBBA deductions: whether the FEIE is added back is UNVERIFIED.
+
+## 3. Qualification tests and sourcing
+
+All from [I2555] and [P54] ch. 4 unless stated.
+
+- Three requirements: (1) tax home in a foreign country; (2) foreign earned income from personal services performed abroad; (3) bona fide residence test or physical presence test.
+- Tax home: "regular or principal place of business, employment, or post of duty", regardless of where the family home is. If there is no principal place of business, it is the regular place of abode. No foreign tax home for any period in which the abode is in the US ([I2555]).
+- Bona fide residence test: citizen who is a bona fide resident of a foreign country for an uninterrupted period that includes an entire tax year (for 2026, Jan 1 to Dec 31, 2026). Green card holders may use the BFR test only if they are citizens or nationals of a treaty country; Israel has a treaty, but the person must be a national of that treaty country ([I2555]; [P54]). Waivable for war or civil unrest.
+- Physical presence test: at least 330 full days in a foreign country within any 12 consecutive months (365 days; 366 in a leap year). Citizens and all resident aliens may use it. A full day is a 24-hour period starting at midnight. Days need not be consecutive. Travel to the US reduces the count; no more than 35 days may be outside a foreign country (arithmetic: 365 - 330 = 35, derived, not quoted).
+- Sourcing of wages by workdays: "The source of your earned income is the place where you perform the services." Where or how you are paid has no effect. For mixed locations, allocate on a time basis: total pay times (days worked in the foreign country) divided by (total workdays paid) ([WHAT-IS-FEI]). Hence pay for days worked physically in the US is US-source and is not foreign earned income, so it cannot be excluded. US-source wages on a W-2 therefore stay taxable with no FEIE.
+- Deductions and credits definitely related to excluded income must be prorated (Form 2555 Part VIII, [I2555]).
+- Due date: automatic 2-month extension to June 15 for citizens and residents living overseas, no request needed; Form 4868 by June 15 extends to October 15; interest runs from April 15 on unpaid tax ([ABROAD]). For tax year 2026: due April 15, 2027, extended June 15, 2027 ([I2555]).
+- Initial choice must generally be made on a timely filed return (including extensions) ([I2555]).
+
+## 4. FEIE versus FTC
+
+### 4.1 Mechanics
+- FEIE removes up to $132,900 (2026) of foreign earned income from taxable income. No credit or deduction is allowed for items related to the excluded amount. Foreign tax on excluded income cannot be credited or deducted ([P54] ch. 4, 5).
+- Stacking rule: tax on the non-excluded income is computed at the rates that would apply as if the excluded income were included. The IRS directs the filer to use the Foreign Earned Income Tax Worksheet in the 1040 instructions ([P54] ch. 4, Reminders, and Estimated Tax). The exact wording of the rule was not retrieved: the worksheet itself is UNVERIFIED for 2026. The IRS page confirms only the worksheet exists.
+- FTC (Form 1116) credits foreign income tax paid or accrued against US tax on foreign-source income, capped by the limitation (US tax times foreign-source income over worldwide income). Wages from services abroad are general category income ([I1116]). Excess credit carries back 1 year and forward 10 years; no carryover for section 951A category ([I1116]). The credit is reduced by tax allocable to FEIE-excluded income, by the fraction in [I1116].
+- Cannot double dip: foreign tax allocable to excluded income gives no credit. A partial approach is possible: exclude part of the income and credit the foreign tax on the rest ([P54] ch. 4).
+
+### 4.2 Revocation and the 5-year rule
+- An election stays in effect for all later years until revoked. Revoke by attaching a statement to the return for the first year the exclusion is not claimed. FEIE and housing exclusion are revoked separately ([P54]).
+- Claiming the FTC, the additional child tax credit or the earned income credit in a later year is treated as a revocation ([P54]).
+- After revocation the user cannot claim the exclusions for the next 5 tax years without IRS approval (ruling request) ([I2555]; [P54]).
+
+### 4.3 Which wins (decision logic to implement)
+This is the standard comparison; the numeric tests below are UNVERIFIED reasoning, not quoted from the IRS, and must be computed per user.
+- Compute tax two ways: (A) Form 2555 exclusion plus stacking worksheet; (B) no exclusion, Form 1116 credit for Israeli tax paid on the same wages, plus any refundable credits.
+- FTC tends to win when Israeli tax on the wages is at least the US tax on them. Israeli marginal rates are higher than US rates at many income levels, but the actual Israeli rates, credit points and any Israeli tax paid were not sourced here: UNVERIFIED. The tool should take actual Israeli tax paid as input rather than assume a rate.
+- FEIE wins when Israeli tax is low or zero (for example, wages not taxed in Israel because of a limited new-immigrant or returning-resident period; UNVERIFIED) and wages are below the cap.
+- With FTC the refundable additional child tax credit remains available; with FEIE it is lost (section 2.1). This can make FTC better even when income tax is similar.
+- FTC excess carryovers have value later; FEIE users forfeit foreign tax on excluded income.
+- US-source workday wages cannot be excluded, but the Israeli tax on them (if taxed in Israel) may be creditable via the treaty re-sourcing rule below.
+
+### 4.4 Treaty rules for US citizens (SOURCED: [TREATY])
+- Convention in force from 1 January 1995 (general effective date under Article 31).
+- Saving clause: Article 6(3). A Contracting State may tax its residents and citizens "as if this Convention had not come into effect". Article 6(4)(a) lists exceptions that still apply to citizens: Article 10 (Grants), 21 (Social Security Payments), 26 (Relief from Double Taxation), 27 (Nondiscrimination) and 28 (Mutual Agreement Procedure).
+- Article 26(1): the US allows a credit for Israeli taxes paid or accrued to a US citizen or resident, within US-law limits, using the source rules of Article 4.
+- Article 26(2) as replaced by the Protocol (Article XIII): where a US citizen is a resident of Israel, Israel credits only the US tax that the treaty allows the US to impose (excluding tax imposed solely by reason of citizenship); the US then credits Israeli income tax after that step; and for the sole purpose of relieving US double taxation, items of income are deemed to arise in Israel to the extent needed. This is the re-sourcing rule. In [I1116] the separate-limitation requirement for re-sourced income does not apply to relief solely under the citizen-resident rules.
+- Article 17 (Dependent Personal Services): wages may be taxed by the state of residence, and by the source state subject to conditions in paragraph 2 (day-count exemption). The paragraph 2 conditions were not fully read: UNVERIFIED.
+- Pub 54 ch. 6 notes treaty positions may need Form 8833.
+- The Israeli return itself is out of scope; only the interaction is noted: Israeli tax on foreign-source wages and on US-source wages may be credited in Israel per Article 26(2)(a), and the US credit is then reduced accordingly. Israeli rates and credit mechanics: UNVERIFIED.
+
+## 5. Social security
+
+- Totalization agreement: Israel does not appear in SSA lists of agreements in force reachable this session (POMS list https://secure.ssa.gov/poms.nsf/LNX/0201701005 and https://www.ssa.gov/international/status.html, via search results). This is an absence inference, not a stated SSA fact. Mark as: NO US-Israel totalization agreement found. Confirm on the SSA status page before the app states it (the SSA pages returned 403 to the fetcher).
+- Rule when no agreement exists: US Social Security and Medicare taxes "continue to apply to wages for services you perform as an employee outside of the United States" if the employer is an American employer (a US corporation, a US resident individual, and so on) ([FICA-ABROAD]). The IRS search summary states that without an agreement, employer and employee can owe tax to both countries (https://www.irs.gov/government-entities/federal-state-local-governments/totalization-agreements; summary only, UNVERIFIED).
+- Therefore, a W-2 employee of a US employer working remotely from Israel generally continues to have FICA withheld. Israeli National Insurance (Bituach Leumi) coverage and any double contribution are outside this tool and UNVERIFIED.
+- Refund of FICA: the IRS page does not address refunds. No source found for a refund when no agreement applies: UNVERIFIED, likely not refundable. Excess FICA is only refundable if the employer over-withheld above the annual wage base (via Schedule 3 line for excess social security, UNVERIFIED). The FEIE does not reduce FICA (exclusion is for income tax only; UNVERIFIED but consistent with [FICA-ABROAD], which ties FICA to the employer and not to excludable income).
+- The employer certificate of coverage only exists under an agreement ([P54] ch. 2).
+
+## 6. State tax
+
+Federal tax is not affected by this section. A US citizen abroad stays a resident of a state until domicile is abandoned. General principle (sourced in the pages below): domicile is the permanent home to which a person intends to return; a person has only one; it changes only when a new domicile is established.
+
+### 6.1 Sticky states
+
+| State | Rule (SOURCED where linked) | Resident form | Nonresident / part-year form |
+|---|---|---|---|
+| California | Domicile and residence are distinct concepts. Safe harbor: a domiciliary absent for an uninterrupted 546 consecutive days under an employment contract is treated as a nonresident (R&TC 17014(d)), with exceptions (intangible income over $200,000 in any contract year; principal purpose of the absence to avoid tax); a return visit total of 45 days is treated as temporary. The 2025 booklet and the 01/2026 FTB technical manual frame the 45 days differently, so reconcile. Source: https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf, https://www.ftb.ca.gov/tax-pros/procedures/residency-and-sourcing-technical-manual-disclosure.pdf, https://www.ftb.ca.gov/forms/2024/2024-1031-publication.pdf | 540 (resident form number UNVERIFIED, not read; the 540NR booklet confirms the 540NR) | 540NR (confirmed) |
+| New York | Domicile does not change until a new domicile is established, shown by clear and convincing evidence. Domiciliary is not a resident if either Group A (no NY abode, abode outside NY all year, 30 days or fewer in NY) or Group B (450 days or more in a foreign country in 548 consecutive days, plus family conditions) is met. Statutory residency: non-domiciliary with a NY permanent place of abode who spends more than 183 days in NY. Source: https://www.tax.ny.gov/forms/html-instructions/2024/it/it203i-2024.htm (via search results) | IT-201 | IT-203 (nonresident and part-year) |
+| Virginia | A Virginia resident who accepts employment in another country stays a domiciliary resident unless domicile is abandoned. Intent governs. Residents report all income. No credit for foreign taxes except foreign pension income. Section 911 exclusion follows the federal one. Persons outside the US on May 1 have a July 1 due date with an attached statement. Source: https://www.tax.virginia.gov/residency-status | 760 | 763 (nonresident), 760PY (part-year) |
+| South Carolina | Three-part domicile test, all must hold for continued residency: intention to maintain SC as permanent home; SC is the center of financial, social and family life; SC is the place of return. Residents (including those abroad) file the SC1040 and claim credit for tax paid to another state on SC1040TC. Nonresidents file SC1040 with Schedule NR. Source: https://dor.sc.gov/iit/new-sc-filing and https://dor.sc.gov/sites/dor/files/forms/IITPacket_2024.pdf (via search results) | SC1040 | SC1040 plus Schedule NR |
+| New Mexico | Resident if domiciled in NM the entire year, or physically present 185 days or more regardless of domicile. Non-resident if not domiciled in NM at any time and fewer than 185 days. Domicile change during the year makes a part-year resident. Source: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf | PIT-1 | PIT-1 with Schedule PIT-B (allocation) |
+
+Per-state items not read: California resident Form 540 and its treatment of the FEIE (California does not conform to the federal exclusion; UNVERIFIED), New York and California treatment of foreign income exclusion, state due-date extensions for taxpayers abroad other than Virginia.
+
+### 6.2 No-income-tax states
+The commonly cited list (Alaska, Florida, Nevada, South Dakota, Tennessee, Texas, Washington on wages, Wyoming; New Hampshire taxes no wages) is UNVERIFIED: no source was read. Verify against each state revenue department before the app ships a list.
+
+### 6.3 Other common W-2 states: form numbers (all UNVERIFIED, not read; confirm against 2026 form lists)
+| State | Resident | Nonresident / part-year |
+|---|---|---|
+| New Jersey | NJ-1040 | NJ-1040NR (UNVERIFIED) |
+| Massachusetts | Form 1 | Form 1-NR/PY (UNVERIFIED) |
+| Illinois | IL-1040 | IL-1040 with Schedule NR (UNVERIFIED) |
+| Pennsylvania | PA-40 | PA-40 (UNVERIFIED) |
+| Georgia | 500 | 500 (UNVERIFIED) |
+| North Carolina | D-400 | D-400 Schedule PN (UNVERIFIED) |
+| Maryland | 502 | 505 (UNVERIFIED) |
+| Colorado | 104 | 104PN (UNVERIFIED) |
+| Arizona | 140 | 140NR (UNVERIFIED) |
+| Connecticut | CT-1040 | CT-1040NR/PY (UNVERIFIED) |
+Texas, Florida and Washington: no wage income tax return (UNVERIFIED).
+
+### 6.4 State withholding on the W-2
+- If state wages and withholding appear on the W-2 for a state where the user is not a resident and did not physically work in the state, the user should check whether the withholding was required; a nonresident return is typically needed to claim it back. This is general practice and UNVERIFIED (not sourced from a state page read). The sourcing logic is that wages are taxed by the state where the services are performed, which the Virginia page states for nonresidents ("wages for services performed in Virginia", https://www.tax.virginia.gov/residency-status) and New Mexico states for non-residents (income from NM sources, [NM instructions]).
+- A resident (domiciliary) state taxes all income, including wages earned abroad, so a user who remains a domiciliary of a sticky state owes resident tax and may have no credit for Israeli tax (Virginia: no foreign tax credit except pensions, https://www.tax.virginia.gov/residency-status).
+- US workdays in a different state create nonresident sourcing for that state: UNVERIFIED, per-state rules.
+
+## 7. Filing mechanics
+
+- Paper mailing addresses for taxpayers abroad ([ABROAD]): without a payment: Department of the Treasury, Internal Revenue Service, Austin, TX 73301-0215, USA. With a check or money order: Internal Revenue Service, P.O. Box 1303, Charlotte, NC 28201-1303, USA. This is the current page text; verify against the 2026 Form 1040 instructions when published.
+- E-file: the abroad page says taxpayers under the Free File AGI limit may e-file free; others may use free file fillable forms, commercial e-file software, or the authorized IRS e-file provider locator; "a limited number of companies support foreign addresses" ([ABROAD]). An app that transmits returns would need to be an authorized e-file provider. The requirements for that are not read: UNVERIFIED. ZimplyTax, as an offline tool, should plan for a print-and-mail output unless it becomes an authorized provider.
+- Direct File: not available for the 2026 filing season (the season for TY2025 returns). Reports state the IRS told states so in November 2025 (https://www.route-fifty.com/digital-government/2025/11/direct-file-wont-happen-2026-irs-tells-states/409322/; secondary source). The [ABROAD] page does not mention Direct File. Status for early 2027 is UNVERIFIED; assume unavailable. Direct File also never served foreign addresses (UNVERIFIED).
+- Free File: IRS Free File ran January 9 to October 15, 2026 for TY2025 with an AGI ceiling that secondary sources disagree on ($84,000 or $89,000). UNVERIFIED for the 2027 season.
+- FBAR is separate and online only (section 1).
+
+## 8. Official 2026 PDF form status (checked 2026-12-03 by HTTP and file text)
+
+| Form | URL | Status |
+|---|---|---|
+| 1040 | https://www.irs.gov/pub/irs-pdf/f1040.pdf | 2026 form posted, last-modified 2026-12-01. Page text says "Form 1040 (2026)". The IRS page "about-form-1040" labels it "2026 Form 1040" with no draft label, last reviewed 20-Oct-2026. Instructions on that page are still 2025. Treat as final-posted but verify against the 2026 instructions when released. |
+| Schedules 1, 2, 3 | https://www.irs.gov/pub/irs-pdf/f1040s1.pdf, f1040s2.pdf, f1040s3.pdf | 2026 posted, last-modified 2026-12-01 |
+| Schedule B | https://www.irs.gov/pub/irs-pdf/f1040sb.pdf | posted, last-modified 2026-11-24; tax year label not confirmed |
+| 2555 | https://www.irs.gov/pub/irs-pdf/f2555.pdf | 2026 form posted (last-modified 2026-11-05); 2026 instructions at https://www.irs.gov/instructions/i2555. The page does not label draft or final. |
+| 1116 | https://www.irs.gov/pub/irs-pdf/f1116.pdf | Prints "2025". No 2026 version yet. Use 2025 layout, labelled as such. |
+| 8938 | https://www.irs.gov/pub/irs-pdf/f8938.pdf | Rev. November 2021 (no newer) |
+| 8833 | https://www.irs.gov/pub/irs-pdf/f8833.pdf | Rev. December 2022 |
+| 4868 | https://www.irs.gov/pub/irs-pdf/f4868.pdf | posted 2025-12-30; tax year label not confirmed (the 2026 version is probably not yet out) |
+| 1040-ES | https://www.irs.gov/pub/irs-pdf/f1040es.pdf | 2026 version posted (2026-02-13) |
+
+The draft directory (https://www.irs.gov/pub/irs-dft/) returned 404 for each of these file names. Draft versions use a "--dft" naming style not tested here.
+
+## 9. Open items for the next research pass
+1. Confirm no US-Israel totalization agreement on https://www.ssa.gov/international/status.html (blocked to the fetcher; use a browser).
+2. Read the 2026 Form 1040 and Form 8812 instructions when published (stacking worksheet, CTC with FEIE, SSN rules).
+3. Read Pub 514 (not fetched) for FTC details: carryover, separate categories, credit limit formula.
+4. Read the 1040 instructions for Schedule B Part III, line 7 wording.
+5. Verify every state form number and the no-income-tax list against state sites.
+6. Confirm the SALT cap figure on irs.gov or the statute.
+7. Treaty Article 17(2) day-count conditions and Form 8833 trigger for Article 26(2).
+8. Israeli side (Bituach Leumi, tax rates) is out of scope and UNVERIFIED here.

@@ -1,0 +1,143 @@
+# Federal engine (slice T2)
+
+Files: `site/js/tax/federal.js` (the return), `site/js/tax/tax-function.js` (tax on taxable
+income). Pure ES modules: no DOM, storage, network or JSON imports. The caller loads
+`site/data/tax-2026.json` and passes it in. Rules and sources: `docs/tax-rules-2026.md`.
+Tests: `jsc -m scripts/test_engine.js` from the repo root (node also works with the root
+`package.json` `{"type":"module"}`).
+
+## API
+
+```js
+import { computeReturn, taxOnIncome, checkBrackets } from './tax/federal.js';
+const result = computeReturn(input, figures);      // figures = parsed tax-2026.json
+taxOnIncome(68900, 'single', figures);              // { tax: 9876, method: 'table', row }
+checkBrackets(figures);                             // [] when every bracket base is consistent
+```
+
+`computeReturn` throws `TypeError` or `RangeError` for malformed input (unknown status, a
+negative amount, a non-integer dependent count) and `Error` for a missing figure. Problems a
+person must look at are returned as flags, never thrown.
+
+## Input
+
+All amounts are US dollars. Cents are allowed; each amount is rounded to whole dollars first
+(50 cents and up round up). Omitted amounts are 0.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `filingStatus` | `'single' \| 'mfj' \| 'mfs' \| 'hoh' \| 'qss'` | Required |
+| `wages` | number | W-2 box 1, all W-2s (both spouses if MFJ) |
+| `taxableInterest` | number | Taxable interest (1040 line 2b) |
+| `federalWithholding` | number | W-2 box 2 (line 25a) |
+| `estimatedTaxPayments` | number | Line 26 |
+| `excludedForeignEarnedIncome` | number | Form 2555 line 45 (FEIE plus housing exclusion), both spouses if MFJ. Plain input in T2 |
+| `disallowedDeductionsRelatedToExcludedIncome` | number | FEI Tax Worksheet line 2b |
+| `foreignTaxCredit` | number | Schedule 3 line 1 (from Form 1116). Plain input in T2 |
+| `qualifyingChildren` | integer | Schedule 8812 line 4 (under 17 with the required SSN) |
+| `otherDependents` | integer | Schedule 8812 line 6 |
+| `socialSecurityTaxWithheld`, `medicareTaxWithheld` | number | W-2 boxes 4 and 6 (Schedule 8812 line 21) |
+| `medicareWages` | number | W-2 box 5; defaults to `wages` (Form 8959 threshold check) |
+| `taxpayerAge65`, `taxpayerBlind`, `spouseAge65`, `spouseBlind` | boolean | Additional standard deduction; spouse flags count on MFJ only |
+| `canBeClaimedAsDependent` | boolean | Raises DEPENDENT_FILER |
+| `spouseItemizes` | boolean | MFS only: standard deduction 0, raises MFS_SPOUSE_ITEMIZES |
+| `mainHomeInUSMoreThanHalfYear` | boolean | With no exclusion, raises EIC_NOT_COMPUTED |
+| `hasForeignAccount` | boolean | Schedule B Part III trigger |
+| `federalPublicBenefitEligible` | boolean | Schedule 3-A line 8: true if the filer or spouse is a US citizen, US national or qualified alien (line 32b = 0); false gives line 32b = Schedule 3-A line 6 |
+| `qualifiedTipsOrOvertime` | boolean | Raises SCHEDULE_1A_NOT_COMPUTED |
+
+## Output
+
+```js
+{
+  taxYear, filingStatus,
+  lines: { '1a': ..., '37': ... },        // Form 1040, whole dollars
+  schedule1: { '8d', '9', '10' },
+  feiWorksheet: { '1','2a','2b','2c','3','4','5','6' } | null,   // null when not completed
+  schedule8812: { '1'..'14', '27', partIIA: {...} | null, partIIB: {...} | null } | null,
+  creditLimitWorksheetA: { '1'..'5' } | null,
+  schedule3A: { '1a','1b','2','3','4','5','6','8' } | null,      // null when line 32a is 0
+  scheduleB: { required, partIRequired, partIIIRequired, '4' },
+  flags: [{ code, level: 'review' | 'info', message }],
+  needsReview                                                     // true if any review flag
+}
+```
+
+## Form 1040 line mapping (2026 form)
+
+| Line | Value | Source in the engine |
+|---|---|---|
+| 1a, 1z | W-2 box 1 | `wages` |
+| 2b | Taxable interest | `taxableInterest` |
+| 8 | Schedule 1 line 10 | `-excludedForeignEarnedIncome` (Schedule 1 line 8d) |
+| 9 | 1z + 2b + 8 | |
+| 10 | Adjustments | 0 |
+| 11a, 11b | AGI | 9 - 10 |
+| 12e | Standard deduction | status amount + 1,650 or 2,050 per age or blind condition |
+| 12f, 13a, 13b | Charitable, Schedule 1-A, QBI | 0 (13a flagged when it may apply) |
+| 14 | 12e + 12f + 13a + 13b | |
+| 15 | Taxable income | max(0, 11b - 14) |
+| 16 | Tax | FEI Tax Worksheet line 6 when an exclusion is claimed, else tax on line 15 |
+| 17 | Schedule 2 line 3 | 0 |
+| 18 | 16 + 17 | |
+| 19 | Schedule 8812 line 14 | CTC and ODC, limited by Credit Limit Worksheet A |
+| 20 | Schedule 3 line 8 | `foreignTaxCredit` (flag if more than line 18) |
+| 21, 22 | 19 + 20; max(0, 18 - 21) | |
+| 23 | Schedule 2 line 21 | 0 (Additional Medicare Tax flagged, not computed) |
+| 24a, 24b, 24c | 22 + 23; Form 1062 (0); 24a + 24b | |
+| 25a, 25d | Withholding | `federalWithholding` |
+| 26 | Estimated payments | `estimatedTaxPayments` |
+| 27a | EIC | 0 (flagged when it may apply) |
+| 28 | Schedule 8812 line 27 | ACTC; 0 when an exclusion is claimed |
+| 29, 30, 31 | | 0 |
+| 32a | 27a + 28 + 29 + 30 + 31 | |
+| 32b | Schedule 3-A line 8 (DRAFT) | 0 for a citizen, national or qualified alien |
+| 32c | 32a - 32b | |
+| 33 | 25d + 26 + 32c | |
+| 34, 35a | Overpaid, refund | max(0, 33 - 24c) |
+| 36, 38 | Applied to next year; penalty | 0 |
+| 37 | Amount owed | max(0, 24c - 33) |
+
+## Tax method
+
+- Tax on taxable income below 100,000 uses the Tax Table. The table row is found from the
+  band widths in the data (5, 10, 25 and 50 dollars). The tax is the bracket tax at the row
+  midpoint, rounded. This is an INFERENCE for 2026: the rule matched every row of the
+  printed 2025 table that was checked.
+- From 100,000 the engine uses the Tax Computation Worksheet. It equals
+  `base + rate x (income - over)` from Rev. Proc. 2025-32.
+- The FEI Tax Worksheet (2025 instructions) taxes line 15 plus the excluded amount, then
+  subtracts the tax on the excluded amount (stacking). Lines 4 and 5 each pick the Tax Table
+  or the TCW by their own amount.
+- The arithmetic uses integers only: cents times whole-number percents, then rounding half up
+  to dollars.
+
+## Flags
+
+| Code | Level | When |
+|---|---|---|
+| FEI_WORKSHEET_2025_TEXT | info | The FEI Tax Worksheet was completed |
+| TAX_TABLE_2026_INFERRED | info | A Tax Table amount was used |
+| CREDIT_LIMIT_WORKSHEET_2025_TEXT | info | Credit Limit Worksheet A was used |
+| ACTC_NOT_ALLOWED_WITH_FORM_2555 | info | An exclusion is claimed and part of the credit is lost because no ACTC is allowed |
+| FOREIGN_ACCOUNT_NOT_ANSWERED | info | `hasForeignAccount` was not given |
+| SCHEDULE_3A_DRAFT | review | Line 32a is more than 0, and Schedule 3-A exists only as a draft |
+| SCHEDULE_3A_STATUS_MISSING | review | Line 32a is more than 0 and `federalPublicBenefitEligible` was not given (line 32b left at 0) |
+| EIC_NOT_COMPUTED | review | The main home was in the US for more than half the year and no exclusion is claimed |
+| SCHEDULE_1A_NOT_COMPUTED | review | The filer is age 65 or older (or the spouse, on MFJ), or has tips or overtime |
+| ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED | review | Medicare wages are over 250,000 (MFJ), 125,000 (MFS) or 200,000 (all other statuses) |
+| DEPENDENT_FILER | review | The filer can be claimed as a dependent |
+| MFS_SPOUSE_ITEMIZES | review | MFS and the spouse itemizes |
+| PART_IIB_INPUT_MISSING | review | Schedule 8812 Part II-B is needed but W-2 boxes 4 and 6 were not given |
+| FTC_EXCEEDS_TAX | review | `foreignTaxCredit` is more than line 18 |
+| INPUT_INVALID | review | The exclusion is more than the wages |
+| EXCLUSION_ABOVE_FEIE_MAXIMUM | review | The exclusion is above 132,900 per person (only possible with a housing exclusion) |
+
+## Not in T2
+
+- Form 2555 and Form 1116 computations: the exclusion and the FTC are plain inputs.
+- Picking the lowest-tax option between the FEIE and the FTC.
+- EIC, Schedule 1-A, the dependent standard deduction, itemized deductions and Additional
+  Medicare Tax are not computed. Each is flagged instead.
+- The engine does not compute dividends, capital gains or the Qualified Dividends and Capital
+  Gain Tax Worksheet.

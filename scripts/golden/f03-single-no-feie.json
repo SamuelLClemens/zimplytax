@@ -1,0 +1,40 @@
+{
+  "id": "f03-single-no-feie",
+  "title": "Single, no exclusion (for example worked in the US), tax from the Tax Table",
+  "taxpayer": "Invented person: Riley Placeholder, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "single",
+    "wages": 85000,
+    "taxableInterest": 0,
+    "federalWithholding": 10000
+  },
+  "derivation": [
+    "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; Tax Table method from the 2025 instructions https://www.irs.gov/instructions/i1040gi (2026 table inferred, docs/tax-rules-2026.md section 4.1a)",
+    "Line 1a = 1z = 85,000. Line 2b = 0. Line 8 = 0. Line 9 = 85,000. Line 11a = 11b = 85,000.",
+    "Line 12e = single standard deduction 16,100. Line 14 = 16,100. Line 15 = 85,000 - 16,100 = 68,900.",
+    "No Form 2555, so the FEI Tax Worksheet is not used. 68,900 is below 100,000, so the Tax Table applies.",
+    "Tax Table row: from 3,000 to 100,000 rows are 50 wide, so the row is 68,900 to 68,950 (at least 68,900, less than 68,950). Midpoint = 68,925.",
+    "Single 22% band over 50,400, base 5,800: 5,800 + 22% x (68,925 - 50,400) = 5,800 + 22% x 18,525 = 5,800 + 4,075.50 = 9,875.50, rounded to 9,876.",
+    "Cross-check against the method: the printed 2025 table gives 10,078 for single 68,900 to 68,950 with the 2025 brackets (5,578.50 + 22% x 20,450 = 10,077.50, rounded 10,078), the same midpoint rule.",
+    "Line 16 = 9,876. Line 18 = 9,876. Lines 19 to 21 = 0. Line 22 = 9,876. Line 24c = 9,876.",
+    "Line 25a = 10,000. Line 33 = 10,000. Line 34 = 10,000 - 9,876 = 124. Line 35a = 124. Line 37 = 0."
+  ],
+  "expected": {
+    "lines.1z": 85000,
+    "lines.9": 85000,
+    "lines.11b": 85000,
+    "lines.12e": 16100,
+    "lines.15": 68900,
+    "feiWorksheet": null,
+    "lines.16": 9876,
+    "lines.22": 9876,
+    "lines.24c": 9876,
+    "lines.33": 10000,
+    "lines.34": 124,
+    "lines.35a": 124,
+    "lines.37": 0
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": ["TAX_TABLE_2026_INFERRED"],
+  "expectedNeedsReview": false
+}

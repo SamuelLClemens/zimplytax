@@ -1,0 +1,49 @@
+{
+  "id": "f08-hoh-wages-fully-excluded",
+  "title": "Head of household, one qualifying child, all wages excluded, taxable income zero",
+  "taxpayer": "Invented person: Drew Mockup, SSN 000-00-0000. Child invented. Not real data.",
+  "input": {
+    "filingStatus": "hoh",
+    "wages": 120000,
+    "taxableInterest": 300,
+    "federalWithholding": 3000,
+    "excludedForeignEarnedIncome": 120000,
+    "qualifyingChildren": 1,
+    "hasForeignAccount": true
+  },
+  "derivation": [
+    "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; 2026 Schedule 8812 https://www.irs.gov/pub/irs-pdf/f1040s8.pdf; FEI Tax Worksheet https://www.irs.gov/instructions/i1040gi; Credit Limit Worksheet A https://www.irs.gov/pub/irs-pdf/i1040s8.pdf; 2026 Schedule B https://www.irs.gov/pub/irs-pdf/f1040sb.pdf",
+    "Line 1z = 120,000. Line 2b = 300. Line 8 = -120,000. Line 9 = 300. Line 11b = 300.",
+    "Line 12e = 24,150. Line 14 = 24,150. Line 15 = 300 - 24,150 is below zero, so 0.",
+    "FEI Tax Worksheet instruction: if line 15 is zero, do not complete the worksheet. Line 16 = tax on 0 = 0. Line 18 = 0.",
+    "Schedule 8812: line 1 = 300; 2b = 120,000; line 3 = 120,300; line 4 = 1; line 5 = 2,200; line 8 = 2,200; line 9 = 200,000; line 10 = 0; line 11 = 0; line 12 = 2,200.",
+    "Credit Limit Worksheet A: line 1 = 0; line 3 = 0; line 5 = 0. Line 13 = 0. Line 14 = 0. 1040 line 19 = 0.",
+    "Form 2555 is filed, so no additional child tax credit: line 27 = 0, 1040 line 28 = 0.",
+    "Line 22 = 0. Line 24c = 0. Line 33 = 3,000. Line 34 = 3,000. Line 35a = 3,000.",
+    "Schedule B: interest 300 is not over 1,500 but there is a foreign account, so Part III is required."
+  ],
+  "expected": {
+    "lines.9": 300,
+    "lines.11b": 300,
+    "lines.14": 24150,
+    "lines.15": 0,
+    "feiWorksheet": null,
+    "lines.16": 0,
+    "schedule8812.3": 120300,
+    "schedule8812.12": 2200,
+    "schedule8812.13": 0,
+    "schedule8812.14": 0,
+    "schedule8812.27": 0,
+    "lines.19": 0,
+    "lines.28": 0,
+    "lines.24c": 0,
+    "lines.33": 3000,
+    "lines.35a": 3000,
+    "scheduleB.required": true,
+    "scheduleB.partIRequired": false,
+    "scheduleB.partIIIRequired": true
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": ["CREDIT_LIMIT_WORKSHEET_2025_TEXT", "ACTC_NOT_ALLOWED_WITH_FORM_2555"],
+  "expectedNeedsReview": false
+}

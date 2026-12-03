@@ -1,0 +1,24 @@
+{
+ "version": "f11027ccf2",
+ "files": {
+  "index.html": "fd4b90834b60",
+  "sw.js": "b64f7e07c4ba",
+  "css/app.css": "75d9a8a5f044",
+  "css/tokens.css": "d2becdfc0beb",
+  "js/app.js": "23720e790c65",
+  "js/lib/dirty.js": "1bf35c8c0cff",
+  "js/lib/dom.js": "0d3adf888672",
+  "js/lib/i18n.js": "0f74e6af2d3a",
+  "js/lib/update.js": "44fe85dce62d",
+  "js/screens/privacy.js": "3e5ffb731c2b",
+  "js/screens/start.js": "13d97a44b3d5",
+  "js/screens/welcome.js": "450d4f2be128",
+  "data/i18n/en.json": "df52266553d8",
+  "manifest.webmanifest": "3718975032e2",
+  "icons/guide.svg": "413711217aac",
+  "icons/icon-180.png": "5e6486a850f6",
+  "icons/icon-192.png": "b3a9eb5aed9e",
+  "icons/icon-512.png": "f3edd1d7489b",
+  "icons/icon.svg": "ddc6fabaf7a3"
+ }
+}

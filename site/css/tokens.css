@@ -1,0 +1,59 @@
+/* Design tokens: bright and playful. Light first, dark under prefers-color-scheme.
+   Text contrast 4.5:1 or better on its background; buttons 44 px tall or more. */
+:root {
+  color-scheme: light dark;
+  --bg: #FFF6E5;
+  --bg-2: #FFFFFF;
+  --ink: #241E45;
+  --ink-soft: #57507A;
+  --line: #EADFC8;
+  --primary: #5B3CF0;
+  --primary-ink: #FFFFFF;
+  --primary-press: #4729D6;
+  --sun: #FFC93C;
+  --sun-ink: #3A2A00;
+  --mint: #2BBF8E;
+  --sky: #4CC9F0;
+  --coral: #FF7A59;
+  --focus: #0A84FF;
+  --card-shadow: 0 6px 0 #EADFC8;
+
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-s: 0.9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: 1.375rem;
+  --fs-xl: clamp(1.75rem, 6vw, 2.5rem);
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --r-s: 10px;
+  --r-m: 18px;
+  --r-l: 28px;
+  --r-pill: 999px;
+
+  --tap: 48px;
+  --max: 640px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1B1638;
+    --bg-2: #262050;
+    --ink: #F4F1FF;
+    --ink-soft: #C3BCE8;
+    --line: #3A3370;
+    --primary: #A898FF;
+    --primary-ink: #160F3A;
+    --primary-press: #C2B7FF;
+    --sun: #FFD166;
+    --sun-ink: #2A1E00;
+    --card-shadow: 0 6px 0 #120E2A;
+  }
+}

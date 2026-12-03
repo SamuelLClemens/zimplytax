@@ -1,0 +1,93 @@
+{
+  "id": "table-2025",
+  "title": "Tax function checked against the PRINTED 2025 Tax Table and 2025 Tax Computation Worksheet (not derived from the engine)",
+  "derivation": [
+    "Purpose: the 2026 Tax Table is not published, so the engine computes table rows by the midpoint rule. This file feeds the engine the 2025 brackets (Rev. Proc. 2024-40, https://www.irs.gov/pub/irs-drop/rp-24-40.pdf) and compares with the amounts printed in the 2025 Form 1040 instructions (https://www.irs.gov/instructions/i1040gi).",
+    "tableCases: 'income' is a taxable income inside the printed row; 'expected' is the printed amount for that row and filing status, copied from the 2025 Tax Table.",
+    "tcwCases: 'expected' is computed by hand from the printed 2025 Tax Computation Worksheet: income x rate minus the printed subtraction amount, rounded to whole dollars. Example single 150,000: 150,000 x 24% = 36,000 - 7,153.00 = 28,847.",
+    "TCW subtraction amounts (2025, printed): single 22% 5,086.00, 24% 7,153.00, 32% 22,937.00, 35% 30,452.75, 37% 42,979.75; MFJ 22% 10,172.00, 24% 14,306.00, 32% 45,874.00, 35% 60,905.50, 37% 75,937.50; MFS as single except 37% 37,968.75 (over 375,800); HOH 22% 6,825.00, 24% 8,892.00, 32% 24,676.00, 35% 32,191.00, 37% 44,718.00.",
+    "single 700,000: 700,000 x 37% = 259,000 - 42,979.75 = 216,020.25, rounded 216,020. single 260,000: 260,000 x 35% = 91,000 - 30,452.75 = 60,547.25, rounded 60,547. MFJ 300,000: 300,000 x 24% = 72,000 - 14,306 = 57,694. MFJ 600,000: 600,000 x 35% = 210,000 - 60,905.50 = 149,094.50, rounded 149,095. MFS 100,000 (in the 22% band, 48,475 to 103,350): 100,000 x 22% = 22,000 - 5,086 = 16,914. HOH 200,000: 200,000 x 32% = 64,000 - 24,676 = 39,324. MFS 400,000: 400,000 x 37% = 148,000 - 37,968.75 = 110,031.25, rounded 110,031."
+  ],
+  "figures": {
+    "taxYear": 2025,
+    "brackets": {
+      "single": { "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf", "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 11925, "ratePct": 12, "base": 1192.5 },
+        { "over": 48475, "ratePct": 22, "base": 5578.5 },
+        { "over": 103350, "ratePct": 24, "base": 17651 },
+        { "over": 197300, "ratePct": 32, "base": 40199 },
+        { "over": 250525, "ratePct": 35, "base": 57231 },
+        { "over": 626350, "ratePct": 37, "base": 188769.75 }
+      ] },
+      "mfj": { "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf", "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 23850, "ratePct": 12, "base": 2385 },
+        { "over": 96950, "ratePct": 22, "base": 11157 },
+        { "over": 206700, "ratePct": 24, "base": 35302 },
+        { "over": 394600, "ratePct": 32, "base": 80398 },
+        { "over": 501050, "ratePct": 35, "base": 114462 },
+        { "over": 751600, "ratePct": 37, "base": 202154.5 }
+      ] },
+      "mfs": { "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf", "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 11925, "ratePct": 12, "base": 1192.5 },
+        { "over": 48475, "ratePct": 22, "base": 5578.5 },
+        { "over": 103350, "ratePct": 24, "base": 17651 },
+        { "over": 197300, "ratePct": 32, "base": 40199 },
+        { "over": 250525, "ratePct": 35, "base": 57231 },
+        { "over": 375800, "ratePct": 37, "base": 101077.25 }
+      ] },
+      "hoh": { "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf", "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 17000, "ratePct": 12, "base": 1700 },
+        { "over": 64850, "ratePct": 22, "base": 7442 },
+        { "over": 103350, "ratePct": 24, "base": 15912 },
+        { "over": 197300, "ratePct": 32, "base": 38460 },
+        { "over": 250500, "ratePct": 35, "base": 55484 },
+        { "over": 626350, "ratePct": 37, "base": 187031.5 }
+      ] }
+    },
+    "taxTable": {
+      "source": "https://www.irs.gov/instructions/i1040gi",
+      "upperLimit": { "value": 100000, "source": "https://www.irs.gov/instructions/i1040gi" },
+      "bands": { "source": "https://www.irs.gov/instructions/i1040gi", "value": [
+        { "from": 0, "to": 5, "width": 5 },
+        { "from": 5, "to": 25, "width": 10 },
+        { "from": 25, "to": 3000, "width": 25 },
+        { "from": 3000, "to": 100000, "width": 50 }
+      ] }
+    }
+  },
+  "tableCases": [
+    { "income": 0, "expected": { "single": 0, "mfj": 0, "mfs": 0, "hoh": 0 } },
+    { "income": 4, "expected": { "single": 0, "mfj": 0, "mfs": 0, "hoh": 0 } },
+    { "income": 5, "expected": { "single": 1, "mfj": 1, "mfs": 1, "hoh": 1 } },
+    { "income": 14, "expected": { "single": 1, "mfj": 1, "mfs": 1, "hoh": 1 } },
+    { "income": 15, "expected": { "single": 2, "mfj": 2, "mfs": 2, "hoh": 2 } },
+    { "income": 25, "expected": { "single": 4, "mfj": 4, "mfs": 4, "hoh": 4 } },
+    { "income": 50, "expected": { "single": 6, "mfj": 6, "mfs": 6, "hoh": 6 } },
+    { "income": 1000, "expected": { "single": 101, "mfj": 101, "mfs": 101, "hoh": 101 } },
+    { "income": 2999, "expected": { "single": 299, "mfj": 299, "mfs": 299, "hoh": 299 } },
+    { "income": 3000, "expected": { "single": 303, "mfj": 303, "mfs": 303, "hoh": 303 } },
+    { "income": 11925, "expected": { "single": 1193, "mfj": 1193, "mfs": 1193, "hoh": 1193 } },
+    { "income": 23850, "expected": { "single": 2627, "mfj": 2388, "mfs": 2627, "hoh": 2525 } },
+    { "income": 25300, "expected": { "single": 2801, "mfj": 2562, "mfs": 2801, "hoh": 2699 } },
+    { "income": 48475, "expected": { "single": 5579, "mfj": 5340, "mfs": 5579, "hoh": 5477 } },
+    { "income": 48500, "expected": { "single": 5590, "mfj": 5346, "mfs": 5590, "hoh": 5483 } },
+    { "income": 64899, "expected": { "single": 9187, "mfj": 7308, "mfs": 9187, "hoh": 7448 } },
+    { "income": 68900, "expected": { "single": 10078, "mfj": 7794, "mfs": 10078, "hoh": 8339 } },
+    { "income": 96950, "expected": { "single": 16249, "mfj": 11163, "mfs": 16249, "hoh": 14510 } },
+    { "income": 99999, "expected": { "single": 16909, "mfj": 11823, "mfs": 16909, "hoh": 15170 } }
+  ],
+  "tcwCases": [
+    { "status": "single", "income": 150000, "expected": 28847 },
+    { "status": "single", "income": 260000, "expected": 60547 },
+    { "status": "single", "income": 700000, "expected": 216020 },
+    { "status": "mfj", "income": 300000, "expected": 57694 },
+    { "status": "mfj", "income": 600000, "expected": 149095 },
+    { "status": "mfs", "income": 100000, "expected": 16914 },
+    { "status": "mfs", "income": 400000, "expected": 110031 },
+    { "status": "hoh", "income": 200000, "expected": 39324 }
+  ]
+}

@@ -18,6 +18,23 @@ Source key (all fetched 2026-12-03 unless noted):
 - [FICA-ABROAD] https://www.irs.gov/individuals/international-taxpayers/social-security-tax-consequences-of-working-abroad
 - [OBBBA-FS] IRS fact sheet FS-2025-03: https://www.irs.gov/newsroom/one-big-beautiful-bill-act-tax-deductions-for-working-americans-and-seniors
 
+Added in slice T2 (all read 2026-12-03, PDFs downloaded and their text extracted):
+- [RP25-32-PDF] https://www.irs.gov/pub/irs-drop/rp-25-32.pdf (same document as [RP25-32]; Sections 4.01 tables, 4.05 CTC, 4.14 standard deduction)
+- [RP24-40] Rev. Proc. 2024-40, 2025 tables (used only to test the Tax Table method against the printed 2025 table): https://www.irs.gov/pub/irs-drop/rp-24-40.pdf
+- [I1040-2025] 2025 Instructions for Form 1040 (the 2026 instructions are not yet published): https://www.irs.gov/instructions/i1040gi
+- [F1040-2026] 2026 Form 1040 ("Created 11/17/26"): https://www.irs.gov/pub/irs-pdf/f1040.pdf
+- [S1-2026] 2026 Schedule 1: https://www.irs.gov/pub/irs-pdf/f1040s1.pdf
+- [S1A-2026] 2026 Schedule 1-A: https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf
+- [S3-2026] 2026 Schedule 3: https://www.irs.gov/pub/irs-pdf/f1040s3.pdf
+- [S3A-DRAFT] 2026 Schedule 3-A, early release DRAFT ("Created 6/24/26"): https://www.irs.gov/pub/irs-dft/f1040s3a--dft.pdf (the final name f1040s3a.pdf returned 404)
+- [S8812-2026] 2026 Schedule 8812 ("Created 8/18/26"): https://www.irs.gov/pub/irs-pdf/f1040s8.pdf
+- [I8812-2025] 2025 Instructions for Schedule 8812 (Credit Limit Worksheet A, Earned Income Chart and Worksheet): https://www.irs.gov/pub/irs-pdf/i1040s8.pdf and https://www.irs.gov/instructions/i1040s8
+- [SB-2026] 2026 Schedule B: https://www.irs.gov/pub/irs-pdf/f1040sb.pdf
+- [F2555-2026] 2026 Form 2555 ("Created 9/18/26"): https://www.irs.gov/pub/irs-pdf/f2555.pdf
+- [F1062] Form 1062 (December 2025), deferral of tax on farmland sales: https://www.irs.gov/pub/irs-pdf/f1062.pdf
+- [F8959] Form 8959 (2025), Additional Medicare Tax: https://www.irs.gov/pub/irs-pdf/f8959.pdf
+- [FBAR-DUE] FinCEN FBAR due date notices: https://www.fincen.gov/system/files/shared/FBAR_Due_Date_20190306.pdf and https://www.fincen.gov/system/files/shared/FBAR_Due_Date_Clarification_PD02-02-2018.pdf
+
 ---
 
 ## 1. Forms this user may need
@@ -26,18 +43,20 @@ Source key (all fetched 2026-12-03 unless noted):
 |---|---|---|---|
 | 1040 (and 1040-SR) | Always. A US citizen or resident files if worldwide gross income (including excluded foreign earned income) is at or above the filing threshold for the filing status (Charts A-C of the 1040 instructions). | 2026 Form 1040 PDF posted on irs.gov; instructions on the page are still the 2025 ones | [P54] ch. 1; https://www.irs.gov/forms-pubs/about-form-1040 |
 | Schedule 1 | Additional income, adjustments to income. Foreign earned income exclusion is entered here as a negative on the additional-income part, via Form 2555. | 2026 PDF posted | https://www.irs.gov/pub/irs-pdf/f1040s1.pdf |
-| Schedule 1-A | New schedule listed on the 1040 page for additional deductions (OBBBA deductions: tips, overtime, car loan interest, senior). Needed only if the user claims one. | Listed on the Form 1040 page; contents not read | https://www.irs.gov/forms-pubs/about-form-1040 |
+| Schedule 1-A | New schedule for additional deductions (OBBBA deductions: tips, overtime, car loan interest, senior). Needed only if the user claims one. Its total goes to Form 1040 line 13a. Its MAGI (Part I) adds back Form 2555 lines 45 and 50. | 2026 PDF posted and read (Part I); the deduction parts are not implemented | [S1A-2026] |
 | Schedule 2 | Additional taxes (for example AMT, or additional taxes). Rarely needed for this user. | 2026 PDF posted | https://www.irs.gov/pub/irs-pdf/f1040s2.pdf |
 | Schedule 3 | Nonrefundable credits, including the foreign tax credit when Form 1116 is used. | 2026 PDF posted | https://www.irs.gov/pub/irs-pdf/f1040s3.pdf |
 | Form 2555 | The user elects the foreign earned income exclusion and/or housing exclusion. Requires a foreign tax home plus bona fide residence or physical presence. Not allowed for US Government employee income abroad. | 2026 Form 2555 and 2026 instructions posted | [I2555]; https://www.irs.gov/forms-pubs/about-form-2555 |
 | Form 1116 | The user claims the foreign tax credit beyond the election to skip the form (the skip-form election only covers passive income reported on a payee statement and at most $300, $600 joint). Wages are general category income. | Only the 2025 Form 1116 and 2025 instructions are posted (page reviewed 20-Jul-2026). The 2026 version is not yet published. | [I1116]; https://www.irs.gov/forms-pubs/about-form-1116 |
-| Schedule B, Part III | Foreign accounts and trusts questions (line 7a, 7b FBAR/country list, line 8 foreign trust). Required to answer when the user has a financial interest in or signature authority over foreign accounts, including when Schedule B is otherwise not needed. | 2026 Schedule B PDF posted | https://www.irs.gov/pub/irs-pdf/f1040sb.pdf (the Part III line content is UNVERIFIED, not read) |
+| Schedule B, Part III | Foreign accounts and trusts questions (line 7a foreign account, FBAR question, line 8 foreign trust). The form says Part III must be completed if the filer (a) had over $1,500 of taxable interest or ordinary dividends, (b) had a foreign account, or (c) had a foreign trust relationship. Part I notes: if line 4 is over $1,500, complete Part III. | 2026 Schedule B PDF read (line 7a says "At any time during 2026") | SOURCED: [SB-2026] |
 | Form 8938 | Specified foreign financial assets above the threshold in section 2.5. Attached to the return. | Current PDF is Rev. November 2021 (no 2026 revision) | [I8938]; https://www.irs.gov/pub/irs-pdf/f8938.pdf |
 | FBAR (FinCEN Form 114) | Aggregate value of foreign financial accounts exceeds $10,000 at any time in the calendar year. Not filed with the IRS return; filed with FinCEN through BSA E-Filing. Individuals may e-file without registering. Paper is not the normal route (the FinCEN page describes electronic filing only). Israeli bank accounts, pension and savings plans are the usual triggers. | Final | https://www.fincen.gov/report-foreign-bank-and-financial-accounts |
 | Form 8833 | A treaty-based return position that overrides the Code is taken (Section 6114). Example: re-sourcing income under Article 26 treaty relief where disclosure is required. Whether the Article 26(2) re-sourcing for a US citizen resident in Israel needs Form 8833 is something [I1116] says to determine; the exact trigger is UNVERIFIED. | Current PDF is Rev. December 2022 | [I1116]; https://www.irs.gov/pub/irs-pdf/f8833.pdf |
 | Form 4868 | The user cannot file by the automatic extended date (June 15, 2027). Extends the filing date to October 15; it does not extend time to pay. | Current | [ABROAD] |
 | Form 1040-ES | Tax not covered by withholding and expected balance due is large enough. For a W-2 employee abroad this arises when US withholding is low and Israeli-sourced or other income exists. Threshold rule is UNVERIFIED (not read). | 2026 1040-ES PDF posted (file dated 13-Feb-2026) | https://www.irs.gov/pub/irs-pdf/f1040es.pdf |
-| Schedule 8812 | Child tax credit claim. | Not fetched | UNVERIFIED |
+| Schedule 8812 | Child tax credit, credit for other dependents, additional child tax credit. | 2026 form read; 2026 instructions not yet published, so Credit Limit Worksheet A and the Earned Income Chart come from the 2025 instructions | SOURCED: [S8812-2026]; worksheets [I8812-2025] |
+| Schedule 3-A | Federal public benefit (refunded portion of refundable credits). Form 1040 line 32b. The 2026 Form 1040 says to attach it whenever line 27a, 28, 29 or 30 has an amount. For a US citizen, US national or qualified alien (or a spouse who is one) line 8 is 0, so line 32b is 0. | DRAFT only (final PDF 404 on 2026-12-03) | DRAFT: [S3A-DRAFT]; [F1040-2026] |
+| Form 1062 | Form 1040 line 24b. Election to defer tax on gain from selling qualified farmland to qualified farmers (section 1062). Not relevant to a W-2 filer: line 24b is 0. | Rev. December 2025 | SOURCED: [F1062]; [F1040-2026] |
 
 ## 2. 2026 figures
 
@@ -63,9 +82,23 @@ Ordinary tax brackets, taxable income over the lower figure ([RP25-32] Section 4
 | 35% | $256,225 | $512,450 | $256,200 | $256,225 |
 | 37% | $640,600 | $768,700 | $640,600 | $384,350 |
 
+Bracket bases (tax at the start of each band, SOURCED [RP25-32-PDF] Section 4.01 tables): Single 0 / 1,240 / 5,800 / 17,966 / 41,024 / 58,448 / 192,979.25. MFJ and surviving spouse 0 / 2,480 / 11,600 / 35,932 / 82,048 / 116,896 / 206,583.50. Head of household 0 / 1,770 / 7,740 / 16,155 / 39,207 / 56,631 / 191,171. MFS as Single through 58,448 at 35%, then 103,291.75 plus 37% over 384,350.
+Aged or blind (SOURCED [RP25-32-PDF] Section 4.14(3)): $1,650 per condition; $2,050 if the individual is also unmarried and not a surviving spouse. Dependent standard deduction (Section 4.14(2)): the greater of $1,350 or $450 plus earned income (not implemented in T2; the engine flags it).
+
 Child tax credit ([RP25-32] Section 4.05): maximum $2,200 per qualifying child; refundable portion (additional child tax credit) up to $1,700.
-Rule: the additional (refundable) child tax credit cannot be claimed in a year in which the foreign earned income exclusion, housing exclusion or housing deduction is claimed. Earned income credit is also unavailable with the FEIE. Source: [P54] ch. 4, "Effect of Choosing the Exclusions and Deduction". Claiming the credit in a later year counts as a revocation of the election ([P54] ch. 4). The nonrefundable $2,200 part can still be claimed (inference from the above; the nonrefundable part is not stated on the page read, so treat as UNVERIFIED until the 2026 Schedule 8812 instructions are read).
-The OBBBA SSN requirements for the child tax credit are UNVERIFIED (not read).
+Rule: the additional (refundable) child tax credit cannot be claimed in a year in which the foreign earned income exclusion, housing exclusion or housing deduction is claimed. Earned income credit is also unavailable with the FEIE. Source: [P54] ch. 4, "Effect of Choosing the Exclusions and Deduction". Claiming the credit in a later year counts as a revocation of the election ([P54] ch. 4).
+
+Schedule 8812 for 2026 (SOURCED: [S8812-2026], read line by line):
+- The nonrefundable child tax credit and credit for other dependents remain available with Form 2555. Line 2b adds Form 2555 lines 45 and 50 back to AGI for the phase-out only, and the Part II-A caution reads "If you file Form 2555, you cannot claim the additional child tax credit". The ban covers the refundable part (ACTC) only.
+- Line 4 counts qualifying children under 17 "with the required social security number"; line 5 is line 4 times $2,200. Line 6 counts other dependents (including children without the required SSN); line 7 is line 6 times $500.
+- Line 9: $400,000 married filing jointly, $200,000 for all other filing statuses (so a qualifying surviving spouse uses $200,000).
+- Line 10: line 3 minus line 9; if more than zero and not a multiple of $1,000, the next multiple of $1,000. Line 11: line 10 times 5%.
+- Line 12: line 8 minus line 11 if line 8 is more; otherwise stop, no credit. Line 13: Credit Limit Worksheet A. Line 14: smaller of 12 and 13, to Form 1040 line 19.
+- Part II-A: 16a = 12 minus 14; 16b = qualifying children times $1,700; 17 = smaller of 16a and 16b; 18a earned income; 19 = 18a minus $2,500 if more; 20 = 19 times 15%. If 16b is less than $5,100: line 27 = smaller of 17 and 20. If 16b is $5,100 or more and 20 is at least 17: line 27 = 17; otherwise Part II-B.
+- Part II-B: 21 = W-2 boxes 4 and 6 (spouse included if MFJ); 22 = Schedule 1 line 15 plus Schedule 2 lines 16c and 17c; 23 = 21 + 22; 24 = Form 1040 line 27a plus Schedule 3 line 11; 25 = 23 minus 24, not below 0; 26 = larger of 20 and 25; 27 = smaller of 17 and 26, to Form 1040 line 28.
+- Credit Limit Worksheet A (SOURCED from [I8812-2025], 2025 edition; the 2026 instructions are not yet published): line 1 = Form 1040 line 18; line 2 = Schedule 3 lines 1, 2, 3, 4, 5b, 6d, 6f, 6l and 6m (line 1 is the foreign tax credit, so the FTC is taken before the CTC); line 3 = 1 minus 2; line 4 = Credit Limit Worksheet B or 0 (Worksheet B applies only with Forms 8396, 8839, 5695 Part I or 8859 and only when not filing Form 2555); line 5 = 3 minus 4, to Schedule 8812 line 13.
+- Line 18a for a W-2 employee not taking the EIC (SOURCED [I8812-2025], Earned Income Chart and Earned Income Worksheet): Form 1040 line 1z plus nontaxable combat pay, minus Schedule 1 line 15 and excluded Medicaid waiver payments.
+The OBBBA rule that the taxpayer (not only the child) must have an SSN is UNVERIFIED (the 2026 form does not print it; the 2026 instructions are not out).
 
 ### 2.2 Foreign earned income exclusion and housing (SOURCED)
 
@@ -99,7 +132,9 @@ A taxpayer qualifies for the abroad thresholds if the tax home is in a foreign c
 Penalty for failure to file: $10,000, plus up to $50,000 additional continuation penalty ([I8938]).
 
 ### 2.4 FBAR (SOURCED)
-Threshold: aggregate value of foreign financial accounts exceeds $10,000 at any time during the calendar year. Filing: BSA E-Filing (online), individuals may file without registering. Source: https://www.fincen.gov/report-foreign-bank-and-financial-accounts and [ABROAD]. FBAR due date and automatic extension are not stated on the pages read: UNVERIFIED (check the FinCEN due-date page before coding).
+Threshold: aggregate value of foreign financial accounts exceeds $10,000 at any time during the calendar year. Filing: BSA E-Filing (online), individuals may file without registering. Source: https://www.fincen.gov/report-foreign-bank-and-financial-accounts and [ABROAD].
+Due date (SOURCED: [FBAR-DUE]): April 15, set by Public Law 114-41 section 2006(b)(11). FinCEN grants an automatic extension to October 15 every year; no request is needed. When the date falls on a Saturday, Sunday or legal holiday it moves to the next business day, following the federal income tax rule. For calendar year 2026: April 15, 2027, automatically extended to October 15, 2027 (weekday check is arithmetic, not quoted).
+The FinCEN page also lists Israel-related FBAR filing relief notices from 2023 and 2024; their applicability to 2026 is UNVERIFIED.
 
 ### 2.5 OBBBA changes relevant to 2026 ([OBBBA-FS], fact sheet dated July 2025, tax years 2025 to 2028)
 
@@ -131,7 +166,24 @@ All from [I2555] and [P54] ch. 4 unless stated.
 
 ### 4.1 Mechanics
 - FEIE removes up to $132,900 (2026) of foreign earned income from taxable income. No credit or deduction is allowed for items related to the excluded amount. Foreign tax on excluded income cannot be credited or deducted ([P54] ch. 4, 5).
-- Stacking rule: tax on the non-excluded income is computed at the rates that would apply as if the excluded income were included. The IRS directs the filer to use the Foreign Earned Income Tax Worksheet in the 1040 instructions ([P54] ch. 4, Reminders, and Estimated Tax). The exact wording of the rule was not retrieved: the worksheet itself is UNVERIFIED for 2026. The IRS page confirms only the worksheet exists.
+- Stacking rule: tax on the non-excluded income is computed at the rates that would apply as if the excluded income were included. SOURCED from the Foreign Earned Income Tax Worksheet (Line 16) in [I1040-2025]; the 2026 Form 2555 lines 45 and 50 [F2555-2026] still direct the filer to that worksheet, but the 2026 instructions text is not yet published, so the 2025 wording is used and the engine reports it. Worksheet (ordinary income only, no capital gains):
+  - If Form 1040 line 15 is zero, do not complete the worksheet (tax is 0).
+  - 1 = Form 1040 line 15. 2a = Form 2555 lines 45 and 50 (both spouses if joint). 2b = itemized deductions or exclusions not allowed because they relate to excluded income. 2c = 2a minus 2b, not below 0. 3 = 1 + 2c.
+  - 4 = tax on line 3 (Tax Table, Tax Computation Worksheet, or a capital gains worksheet, whichever applies). 5 = tax on line 2c (Tax Table if under $100,000, otherwise Tax Computation Worksheet). 6 = 4 minus 5, not below 0, to Form 1040 line 16.
+
+### 4.1a Tax Table, Tax Computation Worksheet and rounding (SOURCED: [I1040-2025]; 2026 table not yet published)
+- Taxable income under $100,000: use the Tax Table. $100,000 or more: Tax Computation Worksheet (rate times income minus a subtraction amount, which equals the Rev. Proc. formula).
+- The 2026 Tax Table is not published. The engine rebuilds it from the 2025 method: the tax for a row is the bracket tax on the row midpoint, rounded half up to whole dollars. Rows: [0, 5), [5, 15), [15, 25), then $25 rows to $3,000, then $50 rows to $100,000. This method reproduced all 2,062 rows of the printed 2025 Tax Table with 2025 brackets [RP24-40], 0 mismatches. It is an INFERENCE for 2026 (method SOURCED for 2025, not yet confirmed for 2026).
+- Rounding: amounts may be rounded to whole dollars (drop under 50 cents, raise 50 to 99 cents); when adding two or more amounts for one line, include cents and round only the total ([I1040-2025], "Rounding Off to Whole Dollars").
+
+### 4.1b Other 2026 Form 1040 lines read for T2 (SOURCED: [F1040-2026] unless stated)
+- Line 9 = 1z + 2b + 3b + 4b + 5b + 6b + 7a + 8. Line 8 = Schedule 1 line 10. The FEIE is Schedule 1 line 8d, entered as a negative ([S1-2026]; [F2555-2026] line 45). The housing deduction is Schedule 1 line 24j ([F2555-2026] line 50).
+- Line 14 = 12e + 12f + 13a + 13b. Line 15 = 11b minus 14, not below 0.
+- Line 20 = Schedule 3 line 8, which adds lines 1 to 4, 5a and 7; Schedule 3 line 1 is the foreign tax credit ([S3-2026]).
+- Line 24b = Form 1062 line 15 (farmland deferral, [F1062]); line 24c = 24a + 24b.
+- Line 32a = 27a + 28 + 29 + 30 + 31; 32b = Schedule 3-A; 32c = 32a minus 32b; 33 = 25d + 26 + 32c.
+- Schedule 3-A (DRAFT, [S3A-DRAFT]): line 6 = (32a minus 31) minus (24a minus Schedule 2 line 20) if positive. Line 8: if the filer or spouse is a U.S. citizen, U.S. national or qualified alien, enter 0 on line 32b. Whether a green card holder is a "qualified alien" (8 U.S.C. 1641(b)(1), lawful permanent resident) is UNVERIFIED: the statute was not read.
+- Additional Medicare Tax thresholds (SOURCED: [F8959], 2025 form, line 5): $250,000 MFJ, $125,000 MFS, $200,000 all others. The T2 engine does not compute this tax; it flags returns over the threshold.
 - FTC (Form 1116) credits foreign income tax paid or accrued against US tax on foreign-source income, capped by the limitation (US tax times foreign-source income over worldwide income). Wages from services abroad are general category income ([I1116]). Excess credit carries back 1 year and forward 10 years; no carryover for section 951A category ([I1116]). The credit is reduced by tax allocable to FEIE-excluded income, by the fraction in [I1116].
 - Cannot double dip: foreign tax allocable to excluded income gives no credit. A partial approach is possible: exclude part of the income and credit the foreign tax on the rest ([P54] ch. 4).
 
@@ -227,14 +279,19 @@ Texas, Florida and Washington: no wage income tax return (UNVERIFIED).
 | 4868 | https://www.irs.gov/pub/irs-pdf/f4868.pdf | posted 2025-12-30; tax year label not confirmed (the 2026 version is probably not yet out) |
 | 1040-ES | https://www.irs.gov/pub/irs-pdf/f1040es.pdf | 2026 version posted (2026-02-13) |
 
-The draft directory (https://www.irs.gov/pub/irs-dft/) returned 404 for each of these file names. Draft versions use a "--dft" naming style not tested here.
+The draft directory (https://www.irs.gov/pub/irs-dft/) returned 404 for each of these file names. Draft versions use a "--dft" naming style: https://www.irs.gov/pub/irs-dft/f1040s3a--dft.pdf worked for Schedule 3-A (2026-12-03).
+Also read for T2: 2026 Schedule 8812 (Created 8/18/26), 2026 Schedule 1-A, 2026 Form 2555 (Created 9/18/26, line 37 prints $132,900), Form 1062 (Rev. December 2025), Form 8959 (2025).
 
 ## 9. Open items for the next research pass
+Resolved in slice T2 (2026-12-03): Foreign Earned Income Tax Worksheet (2025 text, section 4.1), Tax Table method (section 4.1a), Schedule 8812 (2026 form, section 2.1), nonrefundable CTC with Form 2555 (section 2.1), FBAR due date (section 2.4), Schedule B Part III trigger (section 1), Form 1040 lines 24b and 32b (sections 1 and 4.1b).
+
+Still open:
 1. Confirm no US-Israel totalization agreement on https://www.ssa.gov/international/status.html (blocked to the fetcher; use a browser).
-2. Read the 2026 Form 1040 and Form 8812 instructions when published (stacking worksheet, CTC with FEIE, SSN rules).
-3. Read Pub 514 (not fetched) for FTC details: carryover, separate categories, credit limit formula.
-4. Read the 1040 instructions for Schedule B Part III, line 7 wording.
+2. Read the 2026 Form 1040 and Schedule 8812 instructions when published: confirm the Foreign Earned Income Tax Worksheet, the Tax Table (compare every row with the engine), Credit Limit Worksheet A, the Earned Income Chart, and the taxpayer SSN rule for the CTC.
+3. Final Schedule 3-A (only a draft exists) and whether a green card holder is a "qualified alien" (8 U.S.C. 1641).
+4. Read Pub 514 (not fetched) for FTC details: carryover, separate categories, credit limit formula.
 5. Verify every state form number and the no-income-tax list against state sites.
-6. Confirm the SALT cap figure on irs.gov or the statute.
-7. Treaty Article 17(2) day-count conditions and Form 8833 trigger for Article 26(2).
-8. Israeli side (Bituach Leumi, tax rates) is out of scope and UNVERIFIED here.
+6. Confirm the SALT cap figure on irs.gov or the statute (not needed while the engine uses only the standard deduction).
+7. Treaty Article 17(2) day-count conditions and Form 8833 trigger for Article 26(2) (needed for T3 and T4, not T2).
+8. Schedule 1-A deductions (senior, tips, overtime, car loan interest), Additional Medicare Tax (Form 8959), EIC, line 12f charitable deduction and the dependent standard deduction are not computed by the T2 engine; it flags them.
+9. Israeli side (Bituach Leumi, tax rates) is out of scope and UNVERIFIED here.

@@ -1,0 +1,36 @@
+{
+  "id": "f09-single-feie-mixed-methods",
+  "title": "Single, partial exclusion: worksheet line 4 uses the Tax Computation Worksheet, line 5 the Tax Table",
+  "taxpayer": "Invented person: Sky Sampleton, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "single",
+    "wages": 120000,
+    "taxableInterest": 0,
+    "federalWithholding": 4000,
+    "excludedForeignEarnedIncome": 90000
+  },
+  "derivation": [
+    "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; FEI Tax Worksheet, Tax Table and Tax Computation Worksheet https://www.irs.gov/instructions/i1040gi",
+    "Line 1z = 120,000. Line 8 = -90,000. Line 9 = 30,000. Line 11b = 30,000. Line 12e = 16,100. Line 15 = 13,900.",
+    "FEI Tax Worksheet: line 1 = 13,900; 2c = 90,000; line 3 = 103,900.",
+    "Line 4: 103,900 is 100,000 or more, so TCW. Single 22% over 50,400, base 5,800: 5,800 + 22% x 53,500 = 5,800 + 11,770 = 17,570. Same by the TCW form layout: 103,900 x 22% = 22,858 minus the subtraction amount (50,400 x 22% - 5,800 = 5,288) = 17,570.",
+    "Line 5: 90,000 is below 100,000, so the Tax Table. Row 90,000 to 90,050, midpoint 90,025: 5,800 + 22% x 39,625 = 5,800 + 8,717.50 = 14,517.50, rounded 14,518.",
+    "Line 6 = 17,570 - 14,518 = 3,052. Line 16 = 3,052. Line 24c = 3,052.",
+    "Line 33 = 4,000. Line 34 = 4,000 - 3,052 = 948. Line 35a = 948."
+  ],
+  "expected": {
+    "lines.9": 30000,
+    "lines.15": 13900,
+    "feiWorksheet.3": 103900,
+    "feiWorksheet.4": 17570,
+    "feiWorksheet.5": 14518,
+    "feiWorksheet.6": 3052,
+    "lines.16": 3052,
+    "lines.24c": 3052,
+    "lines.34": 948,
+    "lines.35a": 948
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "TAX_TABLE_2026_INFERRED"],
+  "expectedNeedsReview": false
+}

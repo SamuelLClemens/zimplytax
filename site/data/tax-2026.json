@@ -1,0 +1,135 @@
+{
+  "taxYear": 2026,
+  "notes": "Every figure is { value, source }. Bracket tables are arrays of { over, ratePct, base } under one source: tax = base + ratePct% x (income - over). Amounts are US dollars. See docs/tax-rules-2026.md for the reading of each source.",
+  "standardDeduction": {
+    "single": { "value": 16100, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "mfj": { "value": 32200, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "qss": { "value": 32200, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "mfs": { "value": 16100, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "hoh": { "value": 24150, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" }
+  },
+  "additionalStandardDeduction": {
+    "perConditionMarried": { "value": 1650, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf", "note": "Section 4.14(3): each condition (age 65 or older, blind); also used by a qualifying surviving spouse" },
+    "perConditionUnmarried": { "value": 2050, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf", "note": "Section 4.14(3): unmarried and not a surviving spouse (single, head of household)" }
+  },
+  "brackets": {
+    "single": {
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 12400, "ratePct": 12, "base": 1240 },
+        { "over": 50400, "ratePct": 22, "base": 5800 },
+        { "over": 105700, "ratePct": 24, "base": 17966 },
+        { "over": 201775, "ratePct": 32, "base": 41024 },
+        { "over": 256225, "ratePct": 35, "base": 58448 },
+        { "over": 640600, "ratePct": 37, "base": 192979.25 }
+      ]
+    },
+    "mfj": {
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 24800, "ratePct": 12, "base": 2480 },
+        { "over": 100800, "ratePct": 22, "base": 11600 },
+        { "over": 211400, "ratePct": 24, "base": 35932 },
+        { "over": 403550, "ratePct": 32, "base": 82048 },
+        { "over": 512450, "ratePct": 35, "base": 116896 },
+        { "over": 768700, "ratePct": 37, "base": 206583.5 }
+      ]
+    },
+    "qss": {
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 24800, "ratePct": 12, "base": 2480 },
+        { "over": 100800, "ratePct": 22, "base": 11600 },
+        { "over": 211400, "ratePct": 24, "base": 35932 },
+        { "over": 403550, "ratePct": 32, "base": 82048 },
+        { "over": 512450, "ratePct": 35, "base": 116896 },
+        { "over": 768700, "ratePct": 37, "base": 206583.5 }
+      ]
+    },
+    "hoh": {
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 17700, "ratePct": 12, "base": 1770 },
+        { "over": 67450, "ratePct": 22, "base": 7740 },
+        { "over": 105700, "ratePct": 24, "base": 16155 },
+        { "over": 201750, "ratePct": 32, "base": 39207 },
+        { "over": 256200, "ratePct": 35, "base": 56631 },
+        { "over": 640600, "ratePct": 37, "base": 191171 }
+      ]
+    },
+    "mfs": {
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "value": [
+        { "over": 0, "ratePct": 10, "base": 0 },
+        { "over": 12400, "ratePct": 12, "base": 1240 },
+        { "over": 50400, "ratePct": 22, "base": 5800 },
+        { "over": 105700, "ratePct": 24, "base": 17966 },
+        { "over": 201775, "ratePct": 32, "base": 41024 },
+        { "over": 256225, "ratePct": 35, "base": 58448 },
+        { "over": 384350, "ratePct": 37, "base": 103291.75 }
+      ]
+    }
+  },
+  "taxTable": {
+    "source": "https://www.irs.gov/instructions/i1040gi",
+    "note": "INFERENCE for 2026: the 2026 Tax Table is not yet published. The 2025 table equals the bracket tax at the midpoint of each row, rounded to whole dollars, for every one of 2,062 rows checked (docs/tax-rules-2026.md section 4.1a). Taxable income of upperLimit or more uses the Tax Computation Worksheet, which equals the bracket formula.",
+    "upperLimit": { "value": 100000, "source": "https://www.irs.gov/instructions/i1040gi" },
+    "bands": {
+      "source": "https://www.irs.gov/instructions/i1040gi",
+      "value": [
+        { "from": 0, "to": 5, "width": 5 },
+        { "from": 5, "to": 25, "width": 10 },
+        { "from": 25, "to": 3000, "width": 25 },
+        { "from": 3000, "to": 100000, "width": 50 }
+      ]
+    }
+  },
+  "childTaxCredit": {
+    "perChild": { "value": 2200, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "perOtherDependent": { "value": 500, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "phaseOutThresholdMfj": { "value": 400000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "phaseOutThresholdOther": { "value": 200000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "phaseOutRatePct": { "value": 5, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "phaseOutStep": { "value": 1000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" }
+  },
+  "additionalChildTaxCredit": {
+    "perChild": { "value": 1700, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "earnedIncomeFloor": { "value": 2500, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "ratePct": { "value": 15, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" },
+    "partIIBThreshold": { "value": 5100, "source": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf" }
+  },
+  "feie": {
+    "maximumExclusion": { "value": 132900, "source": "https://www.irs.gov/pub/irs-pdf/f2555.pdf" },
+    "baseHousingAmount": { "value": 21264, "source": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf" },
+    "defaultHousingLimit": { "value": 39870, "source": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf" },
+    "housingLimitIsrael": {
+      "source": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf",
+      "value": { "telAviv": 50800, "jerusalemAndWestBank": 49000, "beerSheva": 61800 }
+    }
+  },
+  "scheduleB": {
+    "partIThreshold": { "value": 1500, "source": "https://www.irs.gov/pub/irs-pdf/f1040sb.pdf" }
+  },
+  "additionalMedicareThreshold": {
+    "mfj": { "value": 250000, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },
+    "mfs": { "value": 125000, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },
+    "other": { "value": 200000, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" }
+  },
+  "fbar": {
+    "aggregateThreshold": { "value": 10000, "source": "https://www.fincen.gov/report-foreign-bank-and-financial-accounts" },
+    "dueDate": { "value": "2027-04-15", "source": "https://www.fincen.gov/system/files/shared/FBAR_Due_Date_20190306.pdf" },
+    "automaticExtensionDate": { "value": "2027-10-15", "source": "https://www.fincen.gov/system/files/shared/FBAR_Due_Date_Clarification_PD02-02-2018.pdf" }
+  },
+  "form8938Abroad": {
+    "unmarriedYearEnd": { "value": 200000, "source": "https://www.irs.gov/instructions/i8938" },
+    "unmarriedAnyTime": { "value": 300000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfjYearEnd": { "value": 400000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfjAnyTime": { "value": 600000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfsYearEnd": { "value": 200000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfsAnyTime": { "value": 300000, "source": "https://www.irs.gov/instructions/i8938" }
+  }
+}

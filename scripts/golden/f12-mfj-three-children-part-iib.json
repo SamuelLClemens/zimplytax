@@ -1,0 +1,48 @@
+{
+  "id": "f12-mfj-three-children-part-iib",
+  "title": "Married filing jointly, three children, very low wages: Schedule 8812 Part II-B (withheld FICA beats 15% of earned income)",
+  "taxpayer": "Invented couple: Sam and Pat Placeholder, SSNs 000-00-0000 and 000-00-0001. Children invented. Not real data.",
+  "input": {
+    "filingStatus": "mfj",
+    "wages": 4000,
+    "taxableInterest": 0,
+    "federalWithholding": 0,
+    "socialSecurityTaxWithheld": 248,
+    "medicareTaxWithheld": 58,
+    "qualifyingChildren": 3
+  },
+  "derivation": [
+    "Sources: 2026 Schedule 8812 https://www.irs.gov/pub/irs-pdf/f1040s8.pdf; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Schedule 3-A DRAFT https://www.irs.gov/pub/irs-dft/f1040s3a--dft.pdf",
+    "Line 1z = 4,000. Line 11b = 4,000. Line 12e = 32,200. Line 15 = 0. Line 16 = 0. Line 18 = 0.",
+    "Schedule 8812: line 4 = 3; line 5 = 6,600; line 8 = 6,600; line 9 = 400,000; line 10 = 0; line 12 = 6,600. Line 13 = 0. Line 14 = 0.",
+    "Part II-A: 16a = 6,600. 16b = 3 x 1,700 = 5,100. Line 17 = 5,100. 18a = 4,000. Line 19 = 1,500. Line 20 = 15% x 1,500 = 225.",
+    "16b is 5,100 or more, and line 20 (225) is less than line 17 (5,100), so go to Part II-B.",
+    "Part II-B: line 21 = W-2 box 4 + box 6 = 248 + 58 = 306. Line 22 = 0 (no Schedule 1 line 15, no Schedule 2 lines 16c or 17c). Line 23 = 306. Line 24 = 1040 line 27a (0) + Schedule 3 line 11 (0) = 0. Line 25 = 306. Line 26 = larger of 225 and 306 = 306. Line 27 = smaller of 5,100 and 306 = 306.",
+    "1040 line 28 = 306. Line 32a = 306.",
+    "Schedule 3-A line 6 = 306 - 0 = 306. Citizenship input is not given, so the engine keeps line 32b at 0 (the filer profile of this app is a US citizen or green card holder) and raises a review flag asking for the line 8 answer. Line 32c = 306. Line 33 = 306.",
+    "Line 24c = 0. Line 34 = 306. Line 35a = 306."
+  ],
+  "expected": {
+    "lines.15": 0,
+    "schedule8812.8": 6600,
+    "schedule8812.14": 0,
+    "schedule8812.partIIA.16b": 5100,
+    "schedule8812.partIIA.17": 5100,
+    "schedule8812.partIIA.20": 225,
+    "schedule8812.partIIB.21": 306,
+    "schedule8812.partIIB.23": 306,
+    "schedule8812.partIIB.24": 0,
+    "schedule8812.partIIB.25": 306,
+    "schedule8812.partIIB.26": 306,
+    "schedule8812.27": 306,
+    "lines.28": 306,
+    "lines.32a": 306,
+    "schedule3A.6": 306,
+    "lines.32b": 0,
+    "lines.33": 306,
+    "lines.35a": 306
+  },
+  "expectedReviewFlags": ["SCHEDULE_3A_DRAFT", "SCHEDULE_3A_STATUS_MISSING"],
+  "expectedInfoFlags": ["CREDIT_LIMIT_WORKSHEET_2025_TEXT"],
+  "expectedNeedsReview": true
+}

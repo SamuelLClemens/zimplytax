@@ -1,0 +1,44 @@
+{
+  "id": "f11-hoh-actc-earned-income-cap",
+  "title": "Head of household, two children, low wages: additional child tax credit limited by 15% of earned income over 2,500",
+  "taxpayer": "Invented person: Alex Imaginary, SSN 000-00-0000. Children invented. Not real data.",
+  "input": {
+    "filingStatus": "hoh",
+    "wages": 12010,
+    "taxableInterest": 0,
+    "federalWithholding": 0,
+    "qualifyingChildren": 2,
+    "federalPublicBenefitEligible": true
+  },
+  "derivation": [
+    "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; 2026 Schedule 8812 https://www.irs.gov/pub/irs-pdf/f1040s8.pdf; Schedule 3-A DRAFT https://www.irs.gov/pub/irs-dft/f1040s3a--dft.pdf; rounding to whole dollars per the 2025 instructions https://www.irs.gov/instructions/i1040gi",
+    "Line 1z = 12,010. Line 11b = 12,010. Line 12e = 24,150. Line 15 = 0. Line 16 = 0. Line 18 = 0.",
+    "Schedule 8812: line 3 = 12,010; line 5 = 4,400; line 8 = 4,400; line 10 = 0; line 12 = 4,400. Credit Limit Worksheet A line 5 = 0. Line 14 = 0. 1040 line 19 = 0.",
+    "Part II-A: 16a = 4,400 - 0 = 4,400. 16b = 2 x 1,700 = 3,400. Line 17 = 3,400.",
+    "Line 18a = 12,010. Line 19 = 12,010 - 2,500 = 9,510. Line 20 = 15% x 9,510 = 1,426.50, rounded half up to 1,427 (whole-dollar rounding: 50 cents or more rounds up).",
+    "16b (3,400) is less than 5,100: line 27 = smaller of 3,400 and 1,427 = 1,427. 1040 line 28 = 1,427.",
+    "Line 32a = 1,427. Schedule 3-A: 1a = 1,427; line 2 = 1,427; line 3 = line 24a = 0; line 5 = 0; line 6 = 1,427. The filer is a US citizen, US national or qualified alien (input true): line 32b = 0. Line 32c = 1,427.",
+    "Line 25d = 0. Line 33 = 1,427. Line 24c = 0. Line 34 = 1,427. Line 35a = 1,427."
+  ],
+  "expected": {
+    "lines.15": 0,
+    "lines.16": 0,
+    "schedule8812.12": 4400,
+    "schedule8812.14": 0,
+    "schedule8812.partIIA.16a": 4400,
+    "schedule8812.partIIA.17": 3400,
+    "schedule8812.partIIA.19": 9510,
+    "schedule8812.partIIA.20": 1427,
+    "schedule8812.27": 1427,
+    "lines.28": 1427,
+    "lines.32a": 1427,
+    "schedule3A.6": 1427,
+    "lines.32b": 0,
+    "lines.33": 1427,
+    "lines.34": 1427,
+    "lines.35a": 1427
+  },
+  "expectedReviewFlags": ["SCHEDULE_3A_DRAFT"],
+  "expectedInfoFlags": ["CREDIT_LIMIT_WORKSHEET_2025_TEXT"],
+  "expectedNeedsReview": true
+}

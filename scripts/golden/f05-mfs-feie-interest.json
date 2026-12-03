@@ -1,0 +1,50 @@
+{
+  "id": "f05-mfs-feie-interest",
+  "title": "Married filing separately, FEIE at the cap, taxable interest over 1,500, Israeli bank account",
+  "taxpayer": "Invented person: Taylor Fixture, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "mfs",
+    "wages": 160000,
+    "taxableInterest": 2500,
+    "federalWithholding": 7000,
+    "excludedForeignEarnedIncome": 132900,
+    "hasForeignAccount": true,
+    "spouseItemizes": false
+  },
+  "derivation": [
+    "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; 2026 Schedule B https://www.irs.gov/pub/irs-pdf/f1040sb.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; FEI Tax Worksheet https://www.irs.gov/instructions/i1040gi; Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+    "Line 1z = 160,000. Line 2b = 2,500. Line 8 = -132,900. Line 9 = 160,000 + 2,500 - 132,900 = 29,600. Line 11b = 29,600.",
+    "Line 12e = MFS standard deduction 16,100 (spouse does not itemize). Line 15 = 29,600 - 16,100 = 13,500.",
+    "FEI Tax Worksheet: line 1 = 13,500; 2c = 132,900; line 3 = 146,400.",
+    "Line 4 (TCW): MFS 24% band over 105,700, base 17,966: 17,966 + 24% x (146,400 - 105,700) = 17,966 + 24% x 40,700 = 17,966 + 9,768 = 27,734.",
+    "Line 5 (TCW): 17,966 + 24% x (132,900 - 105,700) = 17,966 + 6,528 = 24,494.",
+    "Line 6 = 27,734 - 24,494 = 3,240. 1040 line 16 = 3,240. Line 22 = 3,240. Line 24c = 3,240.",
+    "Line 25a = 7,000. Line 33 = 7,000. Line 34 = 7,000 - 3,240 = 3,760. Line 35a = 3,760.",
+    "Schedule B: line 4 interest 2,500 is over 1,500, so Part I is required and Part III must be completed; the filer also has a foreign account. Schedule B is required.",
+    "Form 8959: the MFS threshold is 125,000. Medicare wages (taken as box 1 wages, 160,000) are over it, so Additional Medicare Tax may be due; the engine does not compute it in this slice and raises a review flag."
+  ],
+  "expected": {
+    "lines.2b": 2500,
+    "lines.9": 29600,
+    "lines.11b": 29600,
+    "lines.12e": 16100,
+    "lines.15": 13500,
+    "feiWorksheet.3": 146400,
+    "feiWorksheet.4": 27734,
+    "feiWorksheet.5": 24494,
+    "feiWorksheet.6": 3240,
+    "lines.16": 3240,
+    "lines.24c": 3240,
+    "lines.33": 7000,
+    "lines.34": 3760,
+    "lines.35a": 3760,
+    "lines.37": 0,
+    "scheduleB.required": true,
+    "scheduleB.partIRequired": true,
+    "scheduleB.partIIIRequired": true,
+    "scheduleB.4": 2500
+  },
+  "expectedReviewFlags": ["ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED"],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT"],
+  "expectedNeedsReview": true
+}

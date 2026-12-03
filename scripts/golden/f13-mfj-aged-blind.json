@@ -1,0 +1,39 @@
+{
+  "id": "f13-mfj-aged-blind",
+  "title": "Married filing jointly, taxpayer 65 and blind, spouse 65, main home in the US: additional standard deduction",
+  "taxpayer": "Invented couple: Lee and Dana Sample, SSNs 000-00-0000 and 000-00-0001. Not real data.",
+  "input": {
+    "filingStatus": "mfj",
+    "wages": 60000,
+    "taxableInterest": 0,
+    "federalWithholding": 3000,
+    "taxpayerAge65": true,
+    "taxpayerBlind": true,
+    "spouseAge65": true,
+    "spouseBlind": false,
+    "mainHomeInUSMoreThanHalfYear": true
+  },
+  "derivation": [
+    "Sources: Rev. Proc. 2025-32 sections 4.14(1) and 4.14(3) https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Tax Table method https://www.irs.gov/instructions/i1040gi; 2026 Schedule 1-A https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+    "Line 1z = 60,000. Line 11b = 60,000.",
+    "Line 12e = MFJ basic 32,200 + 3 conditions (taxpayer 65, taxpayer blind, spouse 65) x 1,650 (married) = 32,200 + 4,950 = 37,150.",
+    "Line 15 = 60,000 - 37,150 = 22,850.",
+    "Tax Table row 22,850 to 22,900, midpoint 22,875. MFJ 10% band (up to 24,800): 10% x 22,875 = 2,287.50, rounded 2,288. Line 16 = 2,288. Line 24c = 2,288.",
+    "Line 33 = 3,000. Line 34 = 3,000 - 2,288 = 712. Line 35a = 712.",
+    "Review flags: Schedule 1-A (enhanced deduction for seniors) applies to filers 65 or older and its amounts are UNVERIFIED, so line 13a is left at 0 and flagged; main home in the US means the earned income credit may apply and is not computed."
+  ],
+  "expected": {
+    "lines.11b": 60000,
+    "lines.12e": 37150,
+    "lines.13a": 0,
+    "lines.15": 22850,
+    "lines.16": 2288,
+    "lines.24c": 2288,
+    "lines.27a": 0,
+    "lines.34": 712,
+    "lines.35a": 712
+  },
+  "expectedReviewFlags": ["SCHEDULE_1A_NOT_COMPUTED", "EIC_NOT_COMPUTED"],
+  "expectedInfoFlags": ["TAX_TABLE_2026_INFERRED"],
+  "expectedNeedsReview": true
+}

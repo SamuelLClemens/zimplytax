@@ -10,7 +10,7 @@ and trademark questions go to Omer Hanegbi or Omri Siri.
 - `python3 scripts/check.py`: parse, size, bytes, manifest, network, dashes, vendor all ok.
 
 ## 2. Sourcing audit of `site/data/tax-2026.json`
-Method: a script read every figure. 46 figures, 0 without a `source` URL, all 12 distinct source
+Method: a script read every figure. 46 figures at audit time (Form 8938 entries added by PR 17 after the audit are not yet in this audit; G2 should include them), 0 without a `source` URL, all 12 distinct source
 URLs also appear in `docs/tax-rules-2026.md`. Independent source count below is what the rules doc
 cites for that group (distinct documents; an IRB page and its PDF count once). This audit did NOT
 re-fetch the pages; it checks the file against the research doc.

@@ -147,6 +147,13 @@
       "example": "A trip from March 2 to March 12: pick those two dates and tap \"Add these days\". No trips: just tap Next."
     },
     {
+      "id": "travelDaysLost", "type": "count", "title": "Besides the days you just tapped, on how many days were you in the air or at sea for part of the day on a trip to or from the US?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "max": 60,
+      "explain": "A full day abroad is 24 hours from midnight to midnight, and time over the ocean does not count as time in a foreign country. The day you land after a flight from the US can still be lost if you landed after midnight or spent part of that day in the air. Count each such day that you did not already tap. This matters only when you count days outside the US. If you are not sure, count the day you landed.",
+      "example": "You flew from the US on June 10 and landed in Israel at 9:00 a.m. on June 11: June 11 is not a full day abroad, so count 1 for this trip (June 10 is already on your calendar)."
+    },
+    {
       "id": "qualifyingDays", "type": "count", "title": "How many days of 2026 did you live in Israel as your home?",
       "showIf": [{ "q": "test", "op": "is", "value": "bfr" }, { "q": "citizenship", "op": "in", "value": ["citizen", "greencard-treaty"] }],
       "max": 365,

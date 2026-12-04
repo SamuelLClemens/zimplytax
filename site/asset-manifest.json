@@ -1,5 +1,5 @@
 {
- "version": "a1277966dc",
+ "version": "e740e151e5",
  "files": {
   "index.html": "518b14e5f3da",
   "sw.js": "ef09ce6bd493",
@@ -16,7 +16,7 @@
   "js/lib/dom.js": "0d3adf888672",
   "js/lib/i18n.js": "0f74e6af2d3a",
   "js/lib/idb.js": "90b2b02301b1",
-  "js/lib/interview.js": "dd4e62f84add",
+  "js/lib/interview.js": "e414f8fcc794",
   "js/lib/ocr.js": "8f9c8c2de3a3",
   "js/lib/saved.js": "350b6085a68c",
   "js/lib/ui.js": "bff35656167e",
@@ -40,7 +40,7 @@
   "js/tax/tax-function.js": "3c587a86c700",
   "data/form-maps.json": "af6820240e6b",
   "data/i18n/en.json": "120cb138c6a9",
-  "data/interview.json": "b5fae5fc6e10",
+  "data/interview.json": "17fbfa54d9e0",
   "data/tax-2026.json": "883305fdfb1f",
   "forms/2026/f1040.pdf": "b9c7d6f60273",
   "forms/2026/f1040s1.pdf": "975a0829bf95",

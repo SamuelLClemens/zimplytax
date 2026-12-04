@@ -43,7 +43,8 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
 - Repo root: `scripts/check.py` (guards), `scripts/build-manifest.py`, `scripts/test_engine.js`.
 
 ## Hard rules
-- Never commit to `main`. Branch `feat/*`, PR, the owner merges.
+- Never commit to `main`. Branch `feat/*`, PR, then Claude merges its own PR once CI is green and
+  cleans up (owner rule, 2026-12-04). Never bypass a check.
 - Accuracy first. Every tax figure lives in `data/tax-2026.json` with a source. No magic numbers
   in `js/tax/`. A rule without an IRS or treaty source is labelled UNVERIFIED in the doc and is
   not shipped.

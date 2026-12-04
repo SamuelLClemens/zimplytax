@@ -66,6 +66,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 | T5 | No analytics, no server functions | No data collection; nothing to leak to |
 | T6 | Engine figures only from `data/tax-2026.json`, each with a source URL | Accuracy; yearly updates touch data, not code |
 | T7 | Live now with a practice banner until G1 and G2 (owner, 2026-12-03) | Visible early, but unreviewed output is not filed |
+| T9 | Pilot before any lawyer or tax professional (owner, 2026-12-04) | No reviewer exists yet. Every rule needs several cited primary sources; anything with fewer stays UNVERIFIED and is not shipped. The practice banner stays; G1 (Omer Hanegbi or Omri Siri) comes after the pilot |
 | T8 | Private repo for now | Matches ZimPost; making it public later lets anyone check the privacy promise (owner choice) |
 
 ## Gates and owner steps
@@ -74,9 +75,14 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 - G2 Accuracy: a tax professional who serves Americans in Israel reviews the golden fixtures.
 - G3 Final 2026 IRS PDFs: field maps wait for final versions (Form 1116 was still 2025 on 2026-12-03).
 - G4 Domain: buy zimplytax.com when ready.
-- G5 Cloudflare: create the Pages project from this repo (output `site`, no build command) and add
+- G5 Cloudflare (DONE 2026-12-04, live at https://zimplytax.zimpost.com/ and zimplytax.pages.dev, version f04c296d24): create the Pages project from this repo (output `site`, no build command) and add
   the custom domain `zimplytax.zimpost.com`. One tiny step per message, with links and field values.
 - G6 GitHub Actions on this repo, so guards and golden tests block PRs.
+
+## Status (2026-12-04)
+- T1 merged (PR 1), T2 merged (PR 2). G5 done. Next: T3.
+- Scheduled task `zimplytax-pull-final-irs-forms` (Mondays, January and February) pulls the final
+  IRS PDFs for the tax year into this repo on a branch with a PR. This serves G3 and the yearly refresh.
 
 ## Slice roadmap (one slice per session in `/Users/zim/Claude Code/ZimplyTax`, branch `feat/<n>-<name>`)
 Each slice: guards green, done criterion shown on the real screen (headless Chrome over CDP at 375

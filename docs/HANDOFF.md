@@ -11,22 +11,14 @@
 - Open: GitHub repo (private) and first commit; G1 legal, G2 tax professional, G3 final 2026
   PDFs, G4 zimplytax.com, G5 Cloudflare project and subdomain, G6 GitHub Actions.
 
-## Next: slice T1, skeleton that deploys
-Needs the GitHub repo first (owner step). Open a new session in `/Users/zim/Claude Code/ZimplyTax`
-on Sonnet and paste:
+## 2026-12-04: T1 and T2 merged, G5 done
+- T1 (PR 1) and T2 (PR 2) are merged. The Cloudflare Pages project exists and is live at
+  https://zimplytax.zimpost.com/ (also zimplytax.pages.dev), manifest version f04c296d24,
+  practice banner present (checked with curl).
+- Owner decision: pilot before any lawyer or tax professional; every rule needs several cited
+  primary sources; banner stays (PLAN decision T9).
+- Open: UNVERIFIED lines in `docs/tax-rules-2026.md` (101, 137, 150), G1, G2, G3, G4, G6, slices T3 to T10.
 
-```
-/slice
-Slice T1 of docs/PLAN.md: skeleton that deploys. Everything shipped goes in site/. Build
-site/index.html with the CSP meta from the plan, css/tokens.css (bright playful palette, light
-and dark), css/app.css, js/app.js router, js/screens/welcome.js with a friendly guide character
-(SVG file in icons/), the name "ZimplyTax" and a "Let's start" button, a "Practice version, not
-for filing yet" banner, a visible version line, sw.js reading asset-manifest.json, an update
-banner on return to the app that never reloads by itself, manifest.webmanifest with relative
-start_url and scope. Add the network-call guard to scripts/check.py. Verify with headless Chrome
-at 1440 and 375, offline reload, a same-origin-only network log, and the guard failing on a
-planted outside fetch. Branch feat/1-skeleton, PR. Then walk the owner through G5 (Cloudflare
-Pages project from this repo, output site, no build command, custom domain
-zimplytax.zimpost.com) one tiny step per message, and add the "ZimplyTax" link in ZimPost by a
-separate PR in /Users/zim/Claude Code/MyDay. Then /handoff. Start no other sessions.
-```
+## Next: slice T3, FEIE and Form 2555
+Start with `/slice` for T3 in `/Users/zim/Claude Code/ZimplyTax` after the UNVERIFIED lines the
+slice needs are sourced.

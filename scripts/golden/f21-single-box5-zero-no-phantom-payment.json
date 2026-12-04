@@ -1,0 +1,37 @@
+{
+  "id": "f21-single-box5-zero-no-phantom-payment",
+  "title": "Single, box 5 typed as 0 with box 6 filled: no Form 8959, nothing on line 25c, and a review flag",
+  "taxpayer": "Invented person: Alex Fixture, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "single",
+    "wages": 85000,
+    "taxableInterest": 0,
+    "federalWithholding": 9000,
+    "medicareWages": 0,
+    "medicareTaxWithheld": 1232.5
+  },
+  "derivation": [
+    "Sources: Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf and its instructions, Who Must File https://www.irs.gov/instructions/i8959; IRS Topic 560 https://www.irs.gov/taxtopics/tc560; IRS questions and answers for the Additional Medicare Tax https://www.irs.gov/businesses/small-businesses-self-employed/questions-and-answers-for-the-additional-medicare-tax; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Line 1z = 85,000. Line 11b = 85,000. Line 12e = 16,100. Line 15 = 68,900.",
+    "Line 16 (Tax Table row 68,900 to 68,950, midpoint 68,925): single 22% band over 50,400, base 5,800: 5,800 + 22% x 18,525 = 5,800 + 4,075.50 = 9,875.50, rounded to 9,876.",
+    "Box 5 = 0 and box 6 = 1,233 do not fit together. Box 5 is not over 200,000, so Form 8959 is not required and the employer cannot have withheld Additional Medicare Tax: line 25c = 0. The return is flagged for review (MEDICARE_WITHHOLDING_MISMATCH).",
+    "Line 22 = 9,876. Line 24c = 9,876. Line 25a = 9,000. Line 25d = 9,000. Line 33 = 9,000. Line 33 is less than line 24c, so line 34 = 0 and line 37 = 9,876 - 9,000 = 876."
+  ],
+  "expected": {
+    "lines.15": 68900,
+    "lines.16": 9876,
+    "form8959": null,
+    "lines.24c": 9876,
+    "lines.25c": 0,
+    "lines.25d": 9000,
+    "lines.33": 9000,
+    "lines.34": 0,
+    "lines.35a": 0,
+    "lines.37": 876
+  },
+  "expectedReviewFlags": [
+    "MEDICARE_WITHHOLDING_MISMATCH"
+  ],
+  "expectedInfoFlags": [],
+  "expectedNeedsReview": true
+}

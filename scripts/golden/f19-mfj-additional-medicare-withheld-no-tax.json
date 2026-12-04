@@ -1,0 +1,43 @@
+{
+  "id": "f19-mfj-additional-medicare-withheld-no-tax",
+  "title": "Joint, one W-2 of 240,000: no Additional Medicare Tax is due, the 360 the employer withheld comes back on line 25c",
+  "taxpayer": "Invented people: Dana and Lee Fixture, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "mfj",
+    "wages": 240000,
+    "taxableInterest": 0,
+    "federalWithholding": 40000,
+    "medicareWages": 240000,
+    "medicareTaxWithheld": 3840
+  },
+  "derivation": [
+    "Sources: Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf and its instructions, Who Must File https://www.irs.gov/instructions/i8959; IRS Topic 560 https://www.irs.gov/taxtopics/tc560; IRS questions and answers for the Additional Medicare Tax https://www.irs.gov/businesses/small-businesses-self-employed/questions-and-answers-for-the-additional-medicare-tax; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Line 1z = 240,000. Line 11b = 240,000. Line 12e = 32,200. Line 15 = 207,800.",
+    "Line 16 (over 100,000, tax computation): joint 22% band over 100,800, base 11,600: 11,600 + 22% x (207,800 - 100,800) = 11,600 + 22% x 107,000 = 11,600 + 23,540 = 35,140.",
+    "Form 8959 must be filed: box 5 on one W-2 (240,000) is over 200,000. Line 1 = 240,000; line 4 = 240,000; line 5 = 250,000; line 6 = 0; line 7 = 0; line 18 = 0. Form 1040 line 23 = 0, no Schedule 2.",
+    "Part V: the employer withheld 0.9% of the pay over 200,000 = 0.9% x 40,000 = 360, so box 6 = 1.45% x 240,000 + 360 = 3,480 + 360 = 3,840. Line 19 = 3,840; line 20 = 240,000; line 21 = 3,480; line 22 = 360; line 24 = 360. Form 1040 line 25c = 360.",
+    "Line 22 = 35,140. Line 24c = 35,140. Line 25a = 40,000. Line 25d = 40,360. Line 33 = 40,360. Line 34 = 40,360 - 35,140 = 5,220. Line 35a = 5,220."
+  ],
+  "expected": {
+    "lines.15": 207800,
+    "lines.16": 35140,
+    "form8959.6": 0,
+    "form8959.7": 0,
+    "form8959.19": 3840,
+    "form8959.21": 3480,
+    "form8959.22": 360,
+    "form8959.24": 360,
+    "lines.23": 0,
+    "lines.24c": 35140,
+    "lines.25c": 360,
+    "lines.25d": 40360,
+    "lines.33": 40360,
+    "lines.34": 5220,
+    "lines.35a": 5220
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": [
+    "FORM_8959_2025_EDITION"
+  ],
+  "expectedNeedsReview": false
+}

@@ -1,5 +1,5 @@
 {
- "version": "4ba838c041",
+ "version": "6e6258a35c",
  "files": {
   "index.html": "5df05ce58cce",
   "sw.js": "ef09ce6bd493",
@@ -32,7 +32,7 @@
   "js/screens/save.js": "be87fd1c4aef",
   "js/screens/w2.js": "88494d5b2bd5",
   "js/screens/welcome.js": "aabd7946f587",
-  "js/tax/federal.js": "3fade6377c41",
+  "js/tax/federal.js": "89413fdc10d7",
   "js/tax/feie.js": "09bb87ae739a",
   "js/tax/form8938.js": "31c9a2ca3b05",
   "js/tax/ftc.js": "77a66274a786",
@@ -41,7 +41,7 @@
   "data/form-maps.json": "af6820240e6b",
   "data/i18n/en.json": "120cb138c6a9",
   "data/interview.json": "c6d28884a74d",
-  "data/tax-2026.json": "f9876b1226c7",
+  "data/tax-2026.json": "883305fdfb1f",
   "forms/2026/f1040.pdf": "b9c7d6f60273",
   "forms/2026/f1040s1.pdf": "975a0829bf95",
   "forms/2026/f1040s1a.pdf": "d9fa8bcd087b",

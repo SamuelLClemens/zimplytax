@@ -129,7 +129,8 @@
   },
   "additionalMedicare": {
     "ratePerMille": { "value": 9, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },
-    "regularMedicareRatePer10000": { "value": 145, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" }
+    "regularMedicareRatePer10000": { "value": 145, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },
+    "employerWithholdingThreshold": { "value": 200000, "source": "https://www.irs.gov/instructions/i8959" }
   },
   "seniorDeduction": {
     "maximumPerPerson": { "value": 6000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf" },

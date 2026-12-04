@@ -53,7 +53,7 @@
     },
     {
       "id": "wages", "type": "money", "title": "How much pay does your W-2 show in box 1?",
-      "explain": "Your US employer gives you a form called W-2. Box 1 is the pay that counts for tax. If you have more than one W-2, add box 1 of all of them. The photo helper comes later.",
+      "explain": "Your US employer gives you a form called W-2. Box 1 is the pay that counts for tax. If you have more than one W-2, add box 1 of all of them. Or take a picture of it with the button below: it is read on your device and never sent anywhere.",
       "example": "A W-2 that shows 85,000.00 in box 1: type 85000."
     },
     {

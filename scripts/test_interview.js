@@ -93,6 +93,9 @@ function check(name, cond, detail) {
     check('F4: box 1 over but box 5 under the threshold does not flag it', !flagsOf({ ...answers, wages: 210000, medicareWages: 150000 }).includes('ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED'));
     check('F4: tips or overtime now reach the Schedule 1-A flag', flagsOf({ ...answers, qualifiedTipsOrOvertime: true }).includes('SCHEDULE_1A_NOT_COMPUTED'));
     check('F4: age 65 still flags Schedule 1-A', flagsOf({ ...answers, taxpayerAge65: true }).includes('SCHEDULE_1A_NOT_COMPUTED'));
+    check('F8: a joint return with spouse pay is flagged', flagsOf({ ...answers, status: 'mfj', spouseHasPay: true }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED'));
+    check('F8: a joint return without spouse pay, and a single return, are not flagged', !flagsOf({ ...answers, status: 'mfj', spouseHasPay: false }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED') && !flagsOf({ ...answers, status: 'single', spouseHasPay: true }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED'));
+    check('F8: the spouse pay question shows only for mfj', ids({ status: 'mfj' }).includes('spouseHasPay') && !ids({ status: 'single' }).includes('spouseHasPay'));
     check('F4: both new questions are asked and block until answered', firstUnanswered(graph, { ...answers, medicareWages: undefined }).id === 'medicareWages' && firstUnanswered(graph, { ...answers, qualifiedTipsOrOvertime: undefined }).id === 'qualifiedTipsOrOvertime');
   }
   check('foreign trust question is asked and maps to the input', ids(answers).includes('foreignTrust') && toOptimizerInput(answers).ret.foreignTrust === false && toOptimizerInput({ ...answers, foreignTrust: true }).ret.foreignTrust === true);

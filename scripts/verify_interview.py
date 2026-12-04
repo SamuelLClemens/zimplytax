@@ -104,6 +104,8 @@ try:
         ok(f"edit adds the spouse question {w}", "interview/spouseAge65" in hashid(), hashid())
         c.value("document.querySelector('input[value=no]').click()"); submit()
         c.value("document.querySelector('input[value=no]').click()"); submit()
+        ok(f"edit also asks whether the spouse had pay {w}", "interview/spouseHasPay" in hashid(), hashid())
+        c.value("document.querySelector('input[value=no]').click()"); submit()
         ok(f"edit returns to review {w}", hashid() == "#/review", hashid())
         c.value("[...document.querySelectorAll('.answer-row a')][0].click()"); c.sleep(300)
         c.value("document.querySelector('input[value=single]').click()"); submit(); c.sleep(300)

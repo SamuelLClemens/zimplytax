@@ -135,8 +135,7 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 
 ## Not in T2
 
-- Form 1116 computation: the FTC is a plain input (slice T4). Form 2555 is now `site/js/tax/feie.js` (below).
-- Picking the lowest-tax option between the FEIE and the FTC.
+- Form 1116 and the optimizer are slice T4 (below). Form 2555 is now `site/js/tax/feie.js` (below).
 - EIC, Schedule 1-A, the dependent standard deduction, itemized deductions and Additional
   Medicare Tax are not computed. Each is flagged instead.
 - The engine does not compute dividends, capital gains or the Qualified Dividends and Capital
@@ -161,3 +160,18 @@ dollars; lines 35 and 39 are decimals to three places), `foreignEarnedIncome`, `
 Not computed: meals and lodging excluded under section 119 (line 25, flagged), the housing
 deduction (self-employed only), the housing carryover, the waiver for war or unrest.
 Tests: `jsc -m scripts/test_feie.js` (11 hand-derived cases, one chained into the 1040 engine).
+
+## Foreign tax credit and optimizer (slice T4): `ftc.js`, `optimize.js`
+
+`computeForm1116(ret, ctx)` fills Form 1116 (general category, Israel, lines of the 2025 edition,
+flagged `FORM_1116_2025_EDITION`): lines 1a to 7 with the pro rata standard deduction (lines 3d
+and 3e include income excluded on Form 2555), line 12 removes foreign tax allocable to excluded
+income, lines 14 to 24, then 28, 33, 35. `ret` is a `computeReturn` result built with a 0 credit.
+`optimize({ ret, feie, israeliTax, ftcCarryover }, figures)` runs three full returns and picks the
+largest net refund (total payments minus total tax): B credit only, A exclusion only, C
+exclusion plus credit on the rest. Ties go to B, then A, then C. It returns `winner`, `options`
+(net, tax, credit, carryover, whether the additional child tax credit is allowed, the Form 2555 and
+1116 lines), and plain-words `explanation`. A failed Form 2555 test leaves only B.
+Assumptions: Israeli tax is entered in US dollars and is all on the foreign wages; interest is
+US-source; no itemized deductions; passive income and other categories are not computed.
+Tests: `jsc -m scripts/test_optimize.js` (7 hand-derived cases where each method wins).

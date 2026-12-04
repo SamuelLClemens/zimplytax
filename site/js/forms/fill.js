@@ -60,6 +60,10 @@ export function fillOne(pdfDoc, map, item, input) {
     }
   }
   const check = (name, on) => { if (on) { form.getCheckBox(find(name)).check(); written.push({ line: name, field: name, text: "checked" }); } };
+  for (const key of item.boxes || []) {
+    if (!map.boxes || !map.boxes[key]) throw new Error("no check box named " + key + " in the map of " + item.id);
+    check(map.boxes[key], true);
+  }
   if (item.id === "f1040") {
     check(map.status[input.filingStatus], true);
     for (const [flag, name] of Object.entries(map.flags)) check(name, input[flag] === true && (flag === "spouseItemizes" ? input.filingStatus === "mfs" : !(flag.startsWith("spouse") && input.filingStatus !== "mfj")));
@@ -85,7 +89,7 @@ export function fillOne(pdfDoc, map, item, input) {
 // Returns { combined, perForm: { id: bytes (fillable, for read-back) }, written, forms: [{id,title,edition}] }.
 export async function buildPdfs(ctx) {
   const { PDFDocument } = await import(PDFLIB);
-  const items = selectForms(ctx.option, ctx.input)
+  const items = selectForms(ctx.option, ctx.input, ctx.figures)
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const sb = items.find((i) => i.id === "f1040sb");
   if (sb && sb.partIII && ctx.fbarRequired !== undefined) sb.partIII.fbar = ctx.fbarRequired;

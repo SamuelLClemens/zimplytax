@@ -3,7 +3,7 @@
 // box, printed parentheses plus a minus sign, a made-up 0 on a line the engine did not compute.
 // The PDF read-back itself runs in Chrome (scripts/verify_forms.py).
 // Run: `node scripts/test_forms.js` or `jsc -m scripts/test_forms.js` from the repo root.
-import { selectForms, blankLines, unmappedLines } from '../site/js/forms/select.js';
+import { selectForms, blankLines, unmappedLines, schedule8812Item } from '../site/js/forms/select.js';
 import { splitCountries } from '../site/js/forms/fill.js';
 import { computeReturn } from '../site/js/tax/federal.js';
 import { optimize } from '../site/js/tax/optimize.js';
@@ -123,6 +123,72 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
     }
   }
   check('every non-zero line on every form has a field', bad === '', bad);
+}
+
+// 8. Schedule 8812 Yes/No boxes: each answer follows from the numbers printed on the form.
+{
+  const boxesOf = (n) => { const input = golden(n + '.json'); return forms(asOption(input), input) .f1040s8; };
+  const withFig = (n) => { const input = golden(n + '.json'); return Object.fromEntries(selectForms(asOption(input), input, figures).map((i) => [i.id, i])).f1040s8; };
+  const f04 = withFig('f04-hoh-two-children-actc');
+  const f04s = asOption(golden('f04-hoh-two-children-actc.json')).result.schedule8812;
+  check('8812: line 12 Yes when line 8 is more than line 11', f04s['8'] > f04s['11'] && f04.boxes.includes('line12Yes') && !f04.boxes.includes('line12No'), JSON.stringify(f04.boxes));
+  check('8812: line 19 Yes when line 18a is more than $2,500', f04s.partIIA['18a'] > 2500 && f04.boxes.includes('line19Yes'), JSON.stringify(f04.boxes));
+  check('8812: Yes boxes always come with a field name in the map', f04.boxes.every((b) => maps.f1040s8.boxes[b]));
+  const f12 = withFig('f12-mfj-three-children-part-iib');
+  check('8812: 16b at or over $5,100 ticks Yes', f12.values['16b'] >= 5100 && f12.boxes.includes('line16bYes') && !f12.boxes.includes('line16bNo'), JSON.stringify(f12.boxes) + ' 16b=' + f12.values['16b']);
+  check('8812: 16b under $5,100 ticks No', f04.values['16b'] < 5100 && f04.boxes.includes('line16bNo') && !f04.boxes.includes('line16bYes'), JSON.stringify(f04.boxes));
+  check('8812: without the figures the 16b box stays blank', !boxesOf('f04-hoh-two-children-actc').boxes.some((b) => b.startsWith('line16b')));
+  const base = { '8': 2000, '11': 0, partIIA: null };
+  check('8812: line 12 No when line 8 is not more than line 11', schedule8812Item({ ...base, '8': 500, '11': 500 }, figures).boxes.join() === 'line12No');
+  check('8812: no part II boxes before the engine reached them', schedule8812Item(base, figures).boxes.join() === 'line12Yes');
+  const low = schedule8812Item({ ...base, partIIA: { '16a': 1000, '16b': 1700, '17': 1000, '18a': 2000, '19': 0, '20': 0 } }, figures);
+  check('8812: line 19 No when 18a is not over $2,500, and line 19 stays blank', low.boxes.includes('line19No') && low.blank.includes('19'), JSON.stringify(low));
+  check('8812: nothing ticked for line 19 and 16b when part II-A stopped early', schedule8812Item({ ...base, partIIA: { '16a': 0 } }, figures).boxes.join() === 'line12Yes');
+  check('8812: map has Yes and No for each of the three questions', ['line12', 'line19', 'line16b'].every((q) => maps.f1040s8.boxes[q + 'Yes'] && maps.f1040s8.boxes[q + 'No']));
+}
+
+// 9. Form 1116: general category box, and the foreign tax in Part II column (t) as well as the total (u).
+{
+  check('1116: the general category box is in the map', typeof (maps.f1116.boxes || {}).generalCategory === 'string' && /c1_1\[1\]$/.test(maps.f1116.boxes.generalCategory));
+  const l8 = [].concat(maps.f1116.text['8']);
+  check('1116: line 8 fills column (t), column (u) of row A and the total line', l8.includes('f1_60[0]') && l8.includes('f1_61[0]') && l8.includes('f1_82[0]'), l8.join(','));
+  const fx = JSON.parse(readText('scripts/fixtures/forms-cases.json')).cases.find((c) => c.id === 'o2-credit-covers-tax');
+  const o = optimize(fx.input, figures).options.find((x) => x.id === 'B');
+  const item = selectForms(o, fx.input.ret, figures).find((i) => i.id === 'f1116');
+  check('1116: the item asks for the general category box', item && item.boxes.join() === 'generalCategory');
+}
+
+// 10. Form 1116 left out when it would say nothing (credit 0 and no taxes available for credit on line 14); kept when it carries tax forward.
+{
+  const cases = JSON.parse(readText('scripts/fixtures/forms-cases.json')).cases;
+  const pick = (id, opt) => { const c = cases.find((x) => x.id === id); return selectForms(optimize(c.input, figures).options.find((x) => x.id === opt), c.input.ret, figures).some((i) => i.id === 'f1116'); };
+  const o2c = optimize(cases.find((x) => x.id === 'o2-credit-covers-tax').input, figures).options.find((x) => x.id === 'C').form1116;
+  check('1116 zero credit: test case has credit 0 and line 14 of 0', o2c.credit === 0 && o2c.lines['14'] === 0);
+  check('1116 zero credit, line 14 of 0: left out', pick('o2-credit-covers-tax', 'C') === false);
+  check('1116 zero credit, line 14 of 0 (another case): left out', pick('o6-us-workdays', 'C') === false);
+  const o7c = optimize(cases.find((x) => x.id === 'o7-mfj-spouse-flags').input, figures).options.find((x) => x.id === 'C');
+  check('1116 zero credit but 3,280 carried forward: kept', o7c.credit === 0 && o7c.form1116.lines['14'] > 0 && pick('o7-mfj-spouse-flags', 'C') === true);
+  check('1116 with a credit: kept', pick('o2-credit-covers-tax', 'B') === true);
+}
+
+// 11. Form 2555 line 25 (meals and lodging, section 119) is not computed by the engine, so it stays blank.
+{
+  const fx = JSON.parse(readText('scripts/fixtures/forms-cases.json')).cases[0];
+  const o = optimize(fx.input, figures).options.find((x) => x.form2555 && x.form2555.lines);
+  const item = selectForms(o, fx.input.ret, figures).find((i) => i.id === 'f2555');
+  check('2555: line 25 is blank (flag MEALS_LODGING_NOT_COMPUTED)', item && item.blank.join() === '25', item && item.blank.join());
+  check('2555: line 26 is still printed', item && maps.f2555.text['26'] && typeof item.values['26'] === 'number');
+  check('blank rule: the flag names line 25', JSON.stringify(blankLines([{ code: 'MEALS_LODGING_NOT_COMPUTED' }])) === '["25"]');
+}
+
+// 12. unmappedLines no longer ignores zero lines, except those a map lists as blank when zero.
+{
+  const m = { text: { a: 'x' }, blankWhenZero: ['z'] };
+  check('unmappedLines: a non-zero line without a field is reported', unmappedLines(m, { a: 1, b: 5 }).join() === 'b');
+  check('unmappedLines: a zero line without a field is reported', unmappedLines(m, { a: 1, b: 0 }).join() === 'b');
+  check('unmappedLines: a listed zero line is allowed', unmappedLines(m, { a: 1, z: 0 }).length === 0);
+  check('unmappedLines: a listed line that is not zero is reported', unmappedLines(m, { z: 3 }).join() === 'z');
+  check('unmappedLines: mapped lines are fine at zero', unmappedLines(m, { a: 0 }).length === 0);
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

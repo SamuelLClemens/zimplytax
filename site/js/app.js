@@ -5,26 +5,43 @@ import { loadStrings, t } from "./lib/i18n.js";
 import { isDirty, watchInputs } from "./lib/dirty.js";
 import { initUpdates } from "./lib/update.js";
 import { welcome } from "./screens/welcome.js";
-import { start } from "./screens/start.js";
+import { interview } from "./screens/interview.js";
+import { review } from "./screens/review.js";
+import { result } from "./screens/result.js";
 import { privacy, notFound } from "./screens/privacy.js";
 
 const ROUTES = {
   "": welcome,
   "/": welcome,
-  "/start": start,
+  "/start": interview,
+  "/interview": interview,
+  "/review": review,
+  "/result": result,
   "/privacy": privacy,
 };
 
 const view = document.getElementById("view");
 
-function currentPath() {
-  const hash = location.hash.replace(/^#/, "");
-  return hash.split("?")[0];
+// "#/interview/wages?edit=1" gives path "/interview", id "wages", query edit=1.
+function currentRoute() {
+  const [path, query = ""] = location.hash.replace(/^#/, "").split("?");
+  const m = path.match(/^(\/[^/]*)(?:\/(.+))?$/);
+  return { path: m ? m[1] : path, id: m ? m[2] : undefined, query: new URLSearchParams(query) };
 }
 
-function render() {
-  const screen = ROUTES[currentPath()] || notFound;
-  clear(view).append(screen());
+let token = 0;
+async function render() {
+  const route = currentRoute();
+  const screen = ROUTES[route.path] || notFound;
+  const mine = ++token;
+  let node;
+  try {
+    node = await screen(route);
+  } catch (err) {
+    node = notFound();
+  }
+  if (mine !== token) return; // a newer navigation won
+  clear(view).append(node);
   const heading = view.querySelector("h1");
   document.title = heading ? `${heading.textContent} | ZimplyTax` : "ZimplyTax";
   window.scrollTo(0, 0);

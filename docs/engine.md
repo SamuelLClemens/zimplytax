@@ -175,3 +175,17 @@ exclusion plus credit on the rest. Ties go to B, then A, then C. It returns `win
 Assumptions: Israeli tax is entered in US dollars and is all on the foreign wages; interest is
 US-source; no itemized deductions; passive income and other categories are not computed.
 Tests: `jsc -m scripts/test_optimize.js` (7 hand-derived cases where each method wins).
+
+## Interview (slice T5): `data/interview.json`, `js/lib/interview.js`
+
+`interview.json` is the question graph: `questions` in order, each with `id`, `type` (`choice`,
+`yesno`, `money`, `count`, `calendar`, `accounts`, `info`), `title`, `explain`, `example`, and an
+optional `showIf` (a list of `{ q, op, value }`, all must hold; ops `is`, `isNot`, `in`, `gt`, `yes`,
+`no`). `interview.js` is pure: `visibleQuestions`, `firstUnanswered`, `validate`, and
+`toOptimizerInput(answers)`, which builds the `optimize()` input. Answers live in memory only
+(`lib/answers.js`); saving is T8. Mapping notes: days abroad = 365 minus the days tapped on the
+calendar (any part of a day in the US counts as a US day), `foreignWorkdays` = total workdays minus
+US workdays, `mainHomeInUSMoreThanHalfYear` = more than 182 US days, `federalPublicBenefitEligible`
+is true (version 1 users are citizens or green card holders). Routes: `#/interview/<id>` (add
+`?edit=1` to come back through the review), `#/review`, `#/result`.
+Tests: `jsc -m scripts/test_interview.js`. Screen proof: `python3 -I scripts/verify_interview.py site OUT`.

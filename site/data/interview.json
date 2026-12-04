@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no). A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Words are plain on purpose.",
+  "questions": [
+    {
+      "id": "status", "type": "choice", "title": "How will you file?",
+      "options": [
+        { "value": "single", "label": "On my own (single)" },
+        { "value": "mfj", "label": "Married, filing together" },
+        { "value": "mfs", "label": "Married, filing separately" },
+        { "value": "hoh", "label": "On my own, with a child I take care of (head of household)" },
+        { "value": "qss", "label": "My spouse died in the last two years and I have a child at home" }
+      ],
+      "explain": "Your filing status is like a team name for the tax form. It changes how big your tax-free amount is. If you are not sure, most single people pick the first one.",
+      "example": "A person who is not married picks \"On my own (single)\"."
+    },
+    {
+      "id": "taxpayerAge65", "type": "yesno", "title": "Were you 65 or older at the end of 2026?",
+      "explain": "People who are 65 or older get a little extra tax-free amount.",
+      "example": "Born on or before January 1, 1962: answer yes."
+    },
+    {
+      "id": "taxpayerBlind", "type": "yesno", "title": "Are you blind?",
+      "explain": "Legally blind people get a little extra tax-free amount. If this does not fit you, answer no.",
+      "example": "Most people answer no."
+    },
+    {
+      "id": "spouseAge65", "type": "yesno", "title": "Was your spouse 65 or older at the end of 2026?",
+      "showIf": [{ "q": "status", "op": "is", "value": "mfj" }],
+      "explain": "A spouse who is 65 or older adds a little extra tax-free amount when you file together.",
+      "example": "Born on or before January 1, 1962: answer yes."
+    },
+    {
+      "id": "spouseBlind", "type": "yesno", "title": "Is your spouse blind?",
+      "showIf": [{ "q": "status", "op": "is", "value": "mfj" }],
+      "explain": "A legally blind spouse adds a little extra tax-free amount when you file together.",
+      "example": "Most people answer no."
+    },
+    {
+      "id": "canBeClaimedAsDependent", "type": "yesno", "title": "Can someone else list you on their tax form as a dependent?",
+      "explain": "A dependent is a person that someone else supports, like a student that a parent supports. If this is true for you, the rules change and I will ask you to double check.",
+      "example": "An adult who pays their own bills answers no."
+    },
+    {
+      "id": "qualifyingChildren", "type": "count", "title": "How many children under 17 do you take care of, who have a US Social Security number?",
+      "explain": "Each child under 17 on December 31, 2026 with a Social Security number that is valid for work can bring a tax credit (a discount on your tax). A child without that number does not count here.",
+      "example": "Two children, ages 5 and 9, both with Social Security numbers: type 2."
+    },
+    {
+      "id": "otherDependents", "type": "count", "title": "How many other people do you support who do not count in the last question?",
+      "explain": "This can be an older child, or a parent you support, or a child with no Social Security number. They bring a smaller credit.",
+      "example": "A 19-year-old student that you support: type 1. None: type 0."
+    },
+    {
+      "id": "wages", "type": "money", "title": "How much pay does your W-2 show in box 1?",
+      "explain": "Your US employer gives you a form called W-2. Box 1 is the pay that counts for tax. If you have more than one W-2, add box 1 of all of them. The photo helper comes later.",
+      "example": "A W-2 that shows 85,000.00 in box 1: type 85000."
+    },
+    {
+      "id": "federalWithholding", "type": "money", "title": "How much US income tax did your employer already pay for you (W-2 box 2)?",
+      "explain": "Employers send part of your pay to the IRS during the year. Box 2 on the W-2 shows how much. Many people living in Israel have 0 here.",
+      "example": "Box 2 shows 6,200.00: type 6200. Nothing there: type 0."
+    },
+    {
+      "id": "socialSecurityTaxWithheld", "type": "money", "title": "How much Social Security tax was taken from your pay (W-2 box 4)?",
+      "explain": "This is a separate tax for retirement. It is used to check one of the child credits.",
+      "example": "Box 4 shows 5,270.00: type 5270."
+    },
+    {
+      "id": "medicareTaxWithheld", "type": "money", "title": "How much Medicare tax was taken from your pay (W-2 box 6)?",
+      "explain": "This is a separate tax for health care for older people. It is used to check one of the child credits.",
+      "example": "Box 6 shows 1,232.50: type 1232.50."
+    },
+    {
+      "id": "taxableInterest", "type": "money", "title": "How much interest did your US bank or savings pay you in 2026?",
+      "explain": "Interest is the small amount a bank pays you for keeping money there. Banks send a form 1099-INT when it is $10 or more. Do not count interest from Israeli accounts here.",
+      "example": "Your US savings account paid $120: type 120. None: type 0."
+    },
+    {
+      "id": "estimatedTaxPayments", "type": "money", "title": "Did you send any tax payments to the IRS yourself during 2026?",
+      "explain": "Some people pay the IRS directly during the year, in four payments. If you never did, type 0.",
+      "example": "Four payments of 500: type 2000."
+    },
+    {
+      "id": "taxHomeForeign", "type": "yesno", "title": "Was your home base for work outside the US in 2026?",
+      "explain": "Your tax home is the place where you work. Answer yes if your work place was in Israel (or another country), even if you work for a US company from there. Answer no if you worked mostly in the US.",
+      "example": "You work from your apartment in Tel Aviv for a company in New York: yes."
+    },
+    {
+      "id": "test", "type": "choice", "title": "Which of these fits you best?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "options": [
+        { "value": "bfr", "label": "I lived in Israel as my real home for the whole year" },
+        { "value": "ppt", "label": "I did not move there for good, but I was outside the US for almost all of the year" },
+        { "value": "none", "label": "Neither one fits me" }
+      ],
+      "explain": "To skip US tax on your pay earned abroad, the IRS wants one of two proofs. The first is that your real home was abroad for the full year. The second is that you were outside the US for at least 330 full days in a row of 12 months. If you are not sure, choose the second and mark your days on the calendar next.",
+      "example": "A person who moved to Haifa in 2019 and has lived there since: the first one."
+    },
+    {
+      "id": "usDays", "type": "calendar", "title": "Tap each day of 2026 that you were in the United States.",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "explain": "Tap a day to mark it. Tap again to unmark. To add a whole trip, pick the first and last day and tap \"Add these days\". A day that you spent any part of in the US counts as a US day. Days at sea or in the air between countries do not count as US days.",
+      "example": "A trip from March 2 to March 12: pick those two dates and tap \"Add these days\". No trips: just tap Next."
+    },
+    {
+      "id": "qualifyingDays", "type": "count", "title": "How many days of 2026 did you live in Israel as your home?",
+      "showIf": [{ "q": "test", "op": "is", "value": "bfr" }],
+      "max": 365,
+      "explain": "If you lived there the whole year, type 365. If you moved there during the year, count the days since you moved.",
+      "example": "You moved on April 1: type 275."
+    },
+    {
+      "id": "totalWorkdays", "type": "count", "title": "On how many days did you work for your employer in 2026?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "min": 1, "max": 366,
+      "explain": "Count every day you worked, wherever you were. Do not count weekends, holidays and vacation. A full year is often about 250 days.",
+      "example": "Five days a week for 50 weeks: type 250."
+    },
+    {
+      "id": "usWorkdays", "type": "count", "title": "On how many of those days did you work while you were in the United States?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "max": 366,
+      "explain": "Pay for work done on US soil is still taxed in the US. Only the part of your pay earned abroad can be set free. If you never worked in the US, type 0.",
+      "example": "A 2-week work trip to New York: type 10."
+    },
+    {
+      "id": "claimHousing", "type": "yesno", "title": "Did your employer pay or add anything to your pay for your housing in Israel?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "explain": "There is an extra tax-free amount for rent and some other housing costs, but only for the part your employer paid for or added to your pay. If you paid your own rent from normal pay, answer no.",
+      "example": "Your company adds 2,000 a month for rent: yes."
+    },
+    {
+      "id": "housingExpenses", "type": "money", "title": "How much did your housing cost in total in 2026, in US dollars?",
+      "showIf": [{ "q": "claimHousing", "op": "yes" }],
+      "explain": "Count rent, utilities (not phone and TV), insurance and similar things for the place you live. Do not count buying a home or paying a mortgage.",
+      "example": "Rent 2,500 a month plus 150 utilities: type 31800."
+    },
+    {
+      "id": "employerProvidedHousing", "type": "money", "title": "How much of that housing money came from your employer, in US dollars?",
+      "showIf": [{ "q": "claimHousing", "op": "yes" }],
+      "explain": "This is the amount your employer paid for you or added to your pay for housing during the year.",
+      "example": "Your company adds 2,000 a month: type 24000."
+    },
+    {
+      "id": "housingLocation", "type": "choice", "title": "Where in Israel is your home?",
+      "showIf": [{ "q": "claimHousing", "op": "yes" }],
+      "options": [
+        { "value": "telAviv", "label": "Tel Aviv area" },
+        { "value": "jerusalemAndWestBank", "label": "Jerusalem" },
+        { "value": "beerSheva", "label": "Beer Sheva" },
+        { "value": "other", "label": "Somewhere else" }
+      ],
+      "explain": "The IRS has a cap on housing costs for each city. Cities not on its list use a general cap.",
+      "example": "An apartment in Ramat Gan: Tel Aviv area."
+    },
+    {
+      "id": "israeliTax", "type": "money", "title": "How much income tax did you pay to Israel on your pay for 2026, in US dollars?",
+      "explain": "This is the tax from your pay slips or your Israeli yearly report, not National Insurance (Bituach Leumi) and not health tax. Change shekels to dollars with the yearly average rate from the IRS website. If you do not know yet, type 0, and come back to change it.",
+      "example": "You paid 40,000 shekels and the rate is 3.6: type 11111. None: type 0."
+    },
+    {
+      "id": "ftcCarryover", "type": "money", "title": "Do you have unused foreign tax from earlier years that you could carry forward?",
+      "explain": "In earlier years, you may have paid more foreign tax than the US allowed as a credit. The extra can be kept for later years. If you never filed Form 1116, you have none. Type 0.",
+      "example": "Your last return said 3,000 carried forward: type 3000."
+    },
+    {
+      "id": "accounts", "type": "accounts", "title": "List your bank and savings accounts outside the US.",
+      "explain": "If all your accounts outside the US held more than $10,000 together at any moment in 2026, you must also fill in a separate form called the FBAR on the FinCEN website. I cannot file it for you, but I will give you the numbers. For each account, type the bank name and the most money it held at any time in 2026, in US dollars. Include Israeli savings plans and pension accounts.",
+      "example": "Bank Hapoalim, country Israel, highest balance 18000. Tap \"Add another account\" for the next one. No accounts: tap Next."
+    },
+    {
+      "id": "lastState", "type": "choice", "title": "Which US state did you live in last?",
+      "options": [
+        { "value": "FL", "label": "Florida" },
+        { "value": "other", "label": "Another state, or I am not sure" }
+      ],
+      "explain": "Some states can still ask for a tax return from people who left but kept ties there. For now I know only Florida, which has no state income tax.",
+      "example": "You lived in Miami before you moved: Florida."
+    },
+    {
+      "id": "stateNote", "type": "info", "title": "Your state may need its own return.",
+      "showIf": [{ "q": "lastState", "op": "is", "value": "other" }],
+      "body": "I only prepare the US federal return for now. Some states keep asking for a return after you move away. Please check your last state's tax website before you finish.",
+      "explain": "A state return is a different form than the federal one. Adding states is planned for later.",
+      "example": ""
+    }
+  ]
+}

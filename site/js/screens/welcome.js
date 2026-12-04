@@ -18,6 +18,6 @@ export function welcome() {
       card("sky", "✎", "welcome.card3.title", "welcome.card3.text")),
     h("p", {}, t("welcome.who")),
     h("div", { class: "actions" },
-      h("a", { class: "btn wide", href: "#/start" }, t("welcome.start")),
+      h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
       h("a", { class: "link", href: "#/privacy" }, t("welcome.privacy"))));
 }

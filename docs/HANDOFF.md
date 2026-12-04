@@ -1,28 +1,49 @@
-# Handoff: 2026-12-04 (T13 audit fixes)
+# Handoff: 2026-12-04 (full audit and its fixes)
 
 ## Shipped
-- T13 (`feat/13-audit-fixes`): F16 pdf-lib kept at install so the forms work offline; F10 verify_polish seed and screens; F14 answer-relation validation with tests. Shipped meanwhile by other PRs: F1, F4 inputs and F13 (PR 27), F8 warning (PR 29), Schedule 1-A senior deduction, Form 8959 and Schedule 2 (PR 30, which settled F12). Manifest rebuilt after the rebase on PR 30. `check.py` no longer scans `.claude/` worktrees for dashes.
-- T12 Phase 0 audit of v1: `docs/audit-v1.md` (what was checked with measured results, 16 findings F1 to F16 each with a proposed fix, UNVERIFIED list U1 to U9, missing forms, G1/G2 questions, proposed slices T13 to T16). No engine, form or site change. Practice banner STAYS.
-- Earlier: T11 form gaps (PR 22), T10 launch gate, T7 form fixes, Form 8938 worksheet, T1 to T9.
+- Full audit report: `docs/audit-2026-12-04-full.md` (PR 40). Delta on top of `docs/audit-v1.md`: code, security, design on real screens, live site, engineering health. Findings A to R, each with a measured value.
+- Finding A, Form 8959 filed only when required | PR 33 | 299fa96
+- Finding C, updates never discard interview answers | PR 34 | 4dbab91
+- Finding B, Form 2555 line 34 includes the salary, with a golden test | PR 37 | 00b787b
+- Findings D and E in part, CI runs the interview and W-2 tests, `site/_headers` forbids framing | PR 38 | db46847
+- Finding I, the forms screen "left blank" list names only forms in the file | PR 41 | b1cf439
+- By other sessions today: W-2 box 5 (PR 35), late filing research (PR 36), F6 travel days (PR 32), states research (PR 39). Earlier: T1 to T13, T15.
 
-## Verified (2026-12-04, branch `feat/13-audit-fixes` after the rebase on PR 30)
-- `check.py` all ok. `jsc -m` all 8 `scripts/test_*.js` ALL PASS. `verify_interview.py site OUT`: ALL PASS including the offline PDF, 52 requests all same-origin. `verify_shell.py site OUT`: 57 of 57. `verify_polish.py . OUT`: 406 of 406, 54 requests all same-origin.
+## Scores (a judgment against the evidence, not a statement that the app is fit for filing: G1 and G2 are open)
+| Area | Before | After |
+|---|---|---|
+| Code | 7.5 | 8.0 |
+| Security | 7.5 | 8.5 |
+| Design | 7.5 | 7.5 |
+| Functionality | 6.5 | 8.5 |
+| Tax accuracy | 6.0 | 7.5 |
+| Overall | 7.0 | 8.0 |
 
-## Verified (2026-12-04, branch `feat/12-audit-v1`)
-- `check.py` all ok. `jsc -m` all 8 `scripts/test_*.js` ALL PASS. `check_form_maps.py` (pypdf, no `-I`): 151 fields, 0 missing. `verify_forms.py`: 34 returns, 2480 comparisons PASS. `verify_shell.py site OUT`: 57 of 57. `verify_store.py`, `verify_interview.py site OUT`, `verify_w2.py site OUT`: ALL PASS. All network logs same-origin (46 to 63 requests per run).
-- `verify_polish.py` as committed: 346 of 366 (stale seed lacks `foreignTrust`, finding F10). Scratch copy with the seed fixed and `#/forms`, `#/disclaimer` added: 406 of 406.
-- Sources read verbatim: Rev. Proc. 2025-32, Notice 2026-25, 2026 Forms 2555, Schedule 8812 and B, 2025 Form 8959, FinCEN due-date PDFs, i2555, i8938. Not read: 2026 Tax Table, Schedule 1-A.
+## Verified (2026-12-04)
+- Local, on the PR 41 branch: `check.py` 7 of 7 guards ok. `jsc -m` all 8 `scripts/test_*.js` ALL PASS. `verify_interview.py site OUT`: 68 of 68 (was 66), 52 requests all same-origin.
+- Live after PR 41 (headless Chrome over CDP): manifest `0860fe06bf` equals `main`, 169 s after the merge. Forms screen at 375 and 1440 px with an invented person (29 answers in memory): the file holds Form 1040, Schedule 1 and Form 2555; the "left blank" list has 4 items and names only Form 2555; 0 forms named that are not in the file; banner shown; no sideways scroll.
+- Live update flow across a real deploy (375 px, one answer in memory, page opened on `e740e151e5`): update bar shown, page not reloaded, 1 answer kept, "Update now" then loads `0860fe06bf`.
+- Design: 56 screenshots (375 and 1440, light and dark), 0 with sideways scroll, banner on 56 of 56. Filled PDF: 11 pages rendered, practice stamp on 11 of 11.
+- PRs 33, 34, 37 and 38 were each checked live after their deploy (see the report, section 4).
 
-## Top findings (see the audit for the rest)
-- F1: bona fide residence offered to green card holders; the instructions allow it only for a citizen or national of a treaty country. F4: Schedule 1-A, Form 8959 and EIC ship as not computed. F2: Form 2555 Parts I to III left blank. F16: forms cannot be made offline until made once online (pdf-lib not precached). F10: `verify_polish.py` seed stale. F1 fix is a treaty-country citizen or national question, not Israel only.
+## Not done / known issues
+- Audit backlog, no sign-off needed, in `docs/PLAN.md` ("Audit 2026-12-04 backlog"): F next, then the rest of D, O, J, K, L, M, N, P, Q, G, E3, E5, R.
+- R (new, low): the version line shows the newest manifest version while the old page still runs (measured live: footer `0860fe06bf` before "Update now").
+- None of the 6 `scripts/verify_*.py` proofs runs in CI (they need Chrome); only `check.py` and the 8 test files do.
+- F2 and F3 (Form 2555 Parts I to III, form maps) belong to the master session's slices, not started here.
+- Finding H (Schedule 8812 line 21): UNVERIFIED until the 2026 instructions are read; not shipped.
 
 ## Open decisions (need the owner)
-1. G2 reviewer: name not yet given | recommended: name one before launch
-2. G1 sign-off: route is Omer Hanegbi or Omri Siri (`docs/launch-gate.md` section 4)
-3. Which next slice: Form 2555 Parts II and III (F2), then the rest of Schedule 1-A (tips, overtime) once sourced (U5)
-4. Form 8938 filled PDF | recommended: keep the worksheet until G2
+1. G1 sign-off: disclaimer and refund wording, liability, name and trademark, and whether the 8 pt grey practice stamp on the PDF is prominent enough | route: Omer Hanegbi or Omri Siri through the owner, not answered here
+2. G2 reviewer: golden returns, F5, F7, F8 per-spouse questions, the rest of F4, U1 to U9 | recommended: name the reviewer before launch
+3. E4: the passcode rule (length, or a strength check; the minimum is 8 characters today) | owner decides
+4. E2: whether to remove `access-control-allow-origin: *` with a `_headers` rule | owner decides
+5. F15: exchange-rate help for shekel amounts (needs a sourced rate) | recommended: wait for G2
+6. Finding H: fix once the 2026 Schedule 8812 instructions are read, or leave it to G2
+7. Form 8938 filled PDF | recommended: keep the worksheet until G2
 
 ## Next session prompt
 > Model: Sonnet. Effort: low.
 > Open in: /Users/zim/Claude Code/ZimplyTax
-> Read CLAUDE.md, docs/HANDOFF.md and docs/audit-v1.md section 6 and 9. Read audit-v1.md section 10. Build T14 (F2: fill Form 2555 Parts II and III from the answers) on a branch with golden tests; build the map from the real PDF.
+> Read CLAUDE.md, docs/HANDOFF.md and the "Audit 2026-12-04 backlog" section of docs/PLAN.md. Check with the owner whether T14 (F2: fill Form 2555 Parts II and III from the answers, map built from the real PDF, golden tests) is still free; if so build T14, otherwise take backlog finding F from docs/audit-2026-12-04-full.md.
+> Done when: the PR is merged on green and the change is checked on the live site at 375 and 1440 px. Out of scope: anything waiting on G1 or G2, CSP changes, any rule without an IRS or treaty source.

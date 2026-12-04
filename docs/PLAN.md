@@ -150,6 +150,7 @@ Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (P
 - M, N: desktop uses a 610 px column; grey radio buttons in dark mode; default file picker on the save screen; button sizes differ.
 - P: `verify_polish.py` uses fixed waits and crashed under heavy load (line 226); wait for the Lock button instead.
 - Q: `CLAUDE.md` still says to paste output "until GitHub Actions runs here"; the `verify_forms.py` docstring names a PDF it does not write.
+- R: the version line shows the newest manifest version while the old page still runs (measured live, PR 41 deploy); show the running version until the update is applied.
 - G: constants outside `tax-2026.json` (365, 366, `THOUSANDTHS`); none is a tax amount.
 - E3, E5: unknown paths answer 200 with the app page; `sw.js` does not check file hashes on install.
 Open, needs the owner or a source (not built until then):

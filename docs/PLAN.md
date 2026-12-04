@@ -81,7 +81,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 - G4 Domain: buy zimplytax.com when ready.
 - G5 Cloudflare (DONE 2026-12-04, live at https://zimplytax.zimpost.com/ and zimplytax.pages.dev, version f04c296d24): create the Pages project from this repo (output `site`, no build command) and add
   the custom domain `zimplytax.zimpost.com`. One tiny step per message, with links and field values.
-- G6 GitHub Actions on this repo, so guards and golden tests block PRs.
+- G6 GitHub Actions on this repo, so guards and golden tests block PRs. DONE: `.github/workflows/guards.yml` runs `check.py` and 8 test files on every PR (measured 2026-12-04, PR 38).
 
 ## Status (2026-12-04)
 - T1 to T8 merged (PRs 1, 2, 5, 6, 8, 10, 13, and the T8 PR). T7 used the 2026 IRS PDFs that exist (Form 1116 is still 2025). G5 done. T9 polish built (PR for `feat/9-polish`, proof `scripts/verify_polish.py`: 366 checks at 375 and 1440 px, light and dark). T10 launch gate prepared (2026-12-04, `docs/launch-gate.md`): golden suites and guards pass, sourcing audit done, draft disclaimer screen at `#/disclaimer`. G1 and G2 are NOT signed (G2 reviewer to be named; G1 route: owner). The practice banner stays. T11 (2026-12-04, `feat/11-form-gaps`) closed the form gaps from the independent review: 8812 Yes/No boxes, Form 1116 category box and column (t), Form 2555 line 25 blank, zero-line check, zero-credit Form 1116. T12 (2026-12-04, `feat/12-audit-v1`): Phase 0 audit written, `docs/audit-v1.md`, 16 findings (T13 to T16 proposed there), T13 (PR 28) fixed F10, F14, F16; PR 27 shipped F1 and F13; PR 29 the F8 warning; PR 30 (T15) Schedule 1-A senior deduction, Form 8959 and Schedule 2 (F4, which also settled F12). Next: owner picks the finding slice; G1 and G2 still unsigned, banner stays.
@@ -138,6 +138,26 @@ and 1440) or in test output, PR, then `/handoff`.
 - **T9 Fun and polish (Sonnet).** Celebrations, character moods, dark mode, accessibility, safe
   areas, reduced motion.
 - **T10 Accuracy and launch gate (Opus).** G1 and G2 signed, disclaimer screen, banner removed.
+
+## Audit 2026-12-04 backlog (report: `docs/audit-2026-12-04-full.md`; letters are its findings)
+Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38). Open, no sign-off needed, highest first:
+- I: the forms screen "left blank" list names forms that are not in the file (next fix).
+- F: a screen error shows "not found" (`app.js` catch); `result.js` shows raw engine error text. Show an honest error screen with a way back.
+- D rest: `check_form_maps.py` (needs pypdf) and the six `verify_*.py` browser proofs do not run in CI.
+- O: add a test that every page of the combined PDF carries the practice stamp (measured by hand: 11 of 11).
+- J: money fields show bare digits (120000); the review screen shows $120,000.
+- K: at 375 px the calendar is 4,711 px long and the review 4,141 px (28 rows, no groups).
+- L: "What does this mean?" is a plain link, not the "explain it to me" bubble of the brief.
+- M, N: desktop uses a 610 px column; grey radio buttons in dark mode; default file picker on the save screen; button sizes differ.
+- P: `verify_polish.py` uses fixed waits and crashed under heavy load (line 226); wait for the Lock button instead.
+- Q: `CLAUDE.md` still says to paste output "until GitHub Actions runs here"; the `verify_forms.py` docstring names a PDF it does not write.
+- G: constants outside `tax-2026.json` (365, 366, `THOUSANDTHS`); none is a tax amount.
+- E3, E5: unknown paths answer 200 with the app page; `sw.js` does not check file hashes on install.
+Open, needs the owner or a source (not built until then):
+- H: Schedule 8812 line 21 ignores the Additional Medicare Tax worksheet. UNVERIFIED until the 2026 instructions are read; needs a golden return.
+- E4: passcode rule (`MIN_PASSCODE = 8`, eight digits pass). E2: `access-control-allow-origin: *` from Cloudflare Pages.
+- G1: whether the PDF practice stamp (8 pt, grey, top left) is prominent enough. G2: F5, F7, F8 per-spouse questions, the rest of F4, U1 to U9.
+- F15: exchange-rate help for shekel amounts (needs a sourced rate).
 
 ## Later
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.

@@ -67,7 +67,7 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
   the exact link and field values. Claude never types or sees passwords or keys.
 
 ## Verify (proof, not claims)
-- Guards: `python3 scripts/check.py` (parse, size, bytes, manifest, network, dashes). Must pass
+- Guards: `python3 scripts/check.py` (parse, size, bytes, manifest, network, dashes, vendor). Must pass
   before a PR.
 - Shell proof: `python3 -I scripts/verify_shell.py site OUT_DIR` (needs the tool sandbox off;
   drivers in `~/Library/Caches/nomadic-audit/`). Screens at 375 and 1440 in light and dark,

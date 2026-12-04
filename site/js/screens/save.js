@@ -1,0 +1,138 @@
+// "Save my answers": opt-in save on this device (passcode-locked), restore, backup file, delete everything.
+import { h } from "../lib/dom.js";
+import { getAnswers, replaceAnswers } from "../lib/answers.js";
+import { markClean } from "../lib/dirty.js";
+import { vault, status } from "../lib/saved.js";
+
+const WRONG = "That passcode did not work, or the file was changed. Nothing was changed.";
+const MESSAGES = {
+  weak: "Use at least 8 characters.",
+  mismatch: "The two passcodes are not the same.",
+  bad: WRONG,
+  format: "That is not a ZimplyTax file.",
+  newer: "That file is from a newer version of ZimplyTax. Update this page first.",
+  none: "Nothing is saved on this device.",
+  unsupported: "This browser cannot save here. You can still download a backup file.",
+  io: "I could not read or write the saved copy. Nothing was changed. Try again.",
+};
+const say = (err) => MESSAGES[err && err.code] || "Something went wrong. Nothing was changed.";
+
+function passField(id, label, autocomplete) {
+  const input = h("input", { class: "text-in", id, type: "password", autocomplete, spellcheck: "false", autocapitalize: "off" });
+  return { input, el: h("label", { class: "field", for: id }, label, input) };
+}
+
+// One small form: fields, a button, and a place for the result. run() gets the field values.
+function panel(title, intro, fields, buttonText, run, extra) {
+  const msg = h("p", { class: "field-error", role: "alert" });
+  const ok = h("p", { class: "note", role: "status", hidden: true });
+  const button = h("button", { type: "submit", class: "btn small" }, buttonText);
+  const form = h("form", { class: "panel", novalidate: true, onsubmit: async (e) => {
+    e.preventDefault();
+    msg.textContent = ""; ok.hidden = true; button.disabled = true;
+    try {
+      const done = await run(...fields.map((f) => f.input));
+      if (done) { ok.textContent = done; ok.hidden = false; }
+      markClean();
+    } catch (err) { msg.textContent = say(err); }
+    finally { button.disabled = false; }
+  } },
+    h("h2", {}, title), h("p", {}, intro), fields.map((f) => f.el), extra || null, msg, ok, button);
+  return form;
+}
+
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+export async function save() {
+  let saved;
+  try { saved = await vault.hasSaved(); }
+  catch (e) {
+    return h("section", { class: "save" }, h("h1", { tabindex: "-1" }, "Save my answers"),
+      h("p", { class: "field-error", role: "alert" }, say(e)),
+      h("div", { class: "actions" }, h("a", { class: "link", href: "#/" }, "Back to the start")));
+  }
+  const blocks = [];
+
+  if (saved && !vault.isUnlocked()) {
+    const p1 = passField("restore-pass", "Your passcode", "current-password");
+    blocks.push(panel("Open what I saved", "There are answers saved on this device. Type your passcode to open them. This replaces any answers on the screen now.", [p1], "Open my answers",
+      async (pass) => {
+        const content = await vault.unlock(pass.value);
+        replaceAnswers(content.answers);
+        location.hash = "#/review";
+      }));
+  }
+
+  // A locked save is never replaced from here: open it first, or delete it on purpose below.
+  const mayReplace = !saved || vault.isUnlocked();
+  const a = passField("save-pass", "Choose a passcode (8 or more characters)", "new-password");
+  const b = passField("save-pass2", "Type it again", "new-password");
+  if (mayReplace) blocks.push(panel(saved ? "Save again with a new passcode" : "Save on this device",
+    "Your answers are locked with this passcode and kept only in this browser. I cannot read them, and I cannot reset the passcode. If you forget it, delete the save and start again.",
+    [a, b], "Save my answers", async (p, q) => {
+      await vault.save(p.value, q.value, getAnswers());
+      status.lastSaved = new Date();
+      p.value = ""; q.value = "";
+      return "Saved. I will keep it up to date while this page is open.";
+    }));
+
+  if (!mayReplace) blocks.push(h("p", { class: "note" }, "Answers are already saved here. Open them above, or delete everything below to start over."));
+  const e1 = passField("export-pass", "Choose a passcode for the file (8 or more characters)", "new-password");
+  const e2 = passField("export-pass2", "Type it again", "new-password");
+  blocks.push(panel("Download a backup file",
+    "A locked file you keep yourself, for example to move your answers to another device or address. Only the passcode opens it.",
+    [e1, e2], "Download the file", async (p, q) => {
+      const text = await vault.exportText(p.value, q.value, getAnswers());
+      download("zimplytax-backup.json", text);
+      p.value = ""; q.value = "";
+      return "The file was downloaded.";
+    }));
+
+  const file = h("input", { class: "text-in", id: "import-file", type: "file", accept: "application/json,.json" });
+  const fileField = { input: file, el: h("label", { class: "field", for: "import-file" }, "Backup file", file) };
+  const i1 = passField("import-pass", "The file's passcode", "current-password");
+  blocks.push(panel("Open a backup file", "This replaces the answers you see now.", [fileField, i1], "Open the file",
+    async (f, pass) => {
+      const chosen = f.files && f.files[0];
+      if (!chosen) return "Choose a file first.";
+      if (chosen.size > 2000000) { const err = new Error("big"); err.code = "format"; throw err; }
+      const content = await vault.importText(await chosen.text(), pass.value);
+      vault.lock();   // a backup never writes to the saved copy: turn autosave off before the answers change
+      replaceAnswers(content.answers);
+      location.hash = "#/review";
+      return "";
+    }));
+
+  const sure = h("button", { type: "button", class: "btn small", hidden: true }, "Yes, delete everything");
+  const ask = h("button", { type: "button", class: "btn small ghost" }, "Delete everything");
+  const done = h("p", { class: "note", role: "status", hidden: true });
+  const fail = h("p", { class: "field-error", role: "alert" });
+  ask.addEventListener("click", () => { ask.hidden = true; sure.hidden = false; sure.focus(); });
+  sure.addEventListener("click", async () => {
+    sure.disabled = true; fail.textContent = "";
+    try {
+      await vault.deleteAll();
+      replaceAnswers({});
+      status.lastSaved = null;
+      markClean();
+      sure.hidden = true; ask.hidden = false; done.hidden = false;
+      done.textContent = "Everything is deleted from this device.";
+    } catch (err) { fail.textContent = say(err); }
+    finally { sure.disabled = false; }
+  });
+  blocks.push(h("div", { class: "panel" },
+    h("h2", {}, "Delete everything"),
+    h("p", {}, "Removes your saved answers and the answers on screen from this device. It cannot be undone."),
+    fail, done, ask, sure));
+
+  return h("section", { class: "save" },
+    h("h1", { tabindex: "-1" }, "Save my answers"),
+    h("p", { class: "lead" }, "Saving is your choice. Nothing is saved unless you do it here."),
+    blocks,
+    h("div", { class: "actions" }, h("a", { class: "link", href: "#/" }, "Back to the start")));
+}

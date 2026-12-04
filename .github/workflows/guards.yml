@@ -26,3 +26,6 @@ jobs:
       - name: Optimizer golden tests
         if: ${{ always() && hashFiles('scripts/test_optimize.js') != '' }}
         run: node scripts/test_optimize.js
+      - name: Encrypted save tests
+        if: ${{ always() && hashFiles('scripts/test_store.js') != '' }}
+        run: node scripts/test_store.js

@@ -23,5 +23,6 @@ export async function review() {
     h("div", { class: "actions" },
       open ? h("a", { class: "btn wide", href: "#/interview/" + open.id + "?edit=1" }, "Answer the open questions")
         : h("a", { class: "btn wide", href: "#/result" }, "Show my result"),
+      h("a", { class: "link", href: "#/save" }, "Save my answers on this device"),
       h("a", { class: "link", href: "#/" }, "Back to the start")));
 }

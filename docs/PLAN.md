@@ -80,7 +80,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 - G6 GitHub Actions on this repo, so guards and golden tests block PRs.
 
 ## Status (2026-12-04)
-- T1 to T6 merged (PRs 1, 2, 5, 6, 8, 10). G5 done. Next: T7 (needs G2 name and G3 final PDFs) or T8.
+- T1 to T8 merged (PRs 1, 2, 5, 6, 8, 10, 13, and the T8 PR). T7 used the 2026 IRS PDFs that exist (Form 1116 is still 2025). G5 done. Next: T9 polish, then T10.
 - Scheduled task `zimplytax-pull-final-irs-forms` (Mondays, January and February) pulls the final
   IRS PDFs for the tax year into this repo on a branch with a PR. This serves G3 and the yearly refresh.
 

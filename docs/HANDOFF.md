@@ -1,32 +1,26 @@
 # Handoff: 2026-12-04
 
 ## Shipped
-- T6 W-2 photo | PR 10 (merge 886c692): screen `#/w2` (`js/screens/w2.js`), reader loader `js/lib/ocr.js`, pure parser `js/lib/w2.js` (OCR words to boxes 1, 2, 4, 6), button on the wages question. Tesseract.js 7.0.0 self-hosted in `site/js/vendor/tesseract-7.0.0/`, pinned by `SHA256SUMS` (guard `vendor`) and listed in `docs/PLAN.md`.
-- Earlier: T5 interview (PR 8), T3 and T4 engine, G5 live (PRs 3 to 9).
-
-## How it works
-- Lazy: no reader file is requested until a picture is chosen. `build-manifest.py` skips `js/vendor/`; `sw.js` caches it on first use in `zimplytax-vendor`.
-- Reader runs in sparse-text mode (page segmentation 11); default mode skipped the number cells.
-- Confirm screen per box with a crop; empty or misread boxes are typed. "I will type the numbers myself" uses the same screens. A second W-2 is added to the first.
-- Proof files: `scripts/make_sample_w2.py` (fictional picture), `scripts/fixtures/`, `scripts/test_w2.js`, `scripts/verify_w2.py`.
+- T8 encrypted save, export, import | `site/js/lib/crypto.js`, `vault.js`, `idb.js`, `saved.js`, `site/js/screens/save.js` (route `#/save`), `docs/storage.md`, tests `scripts/test_store.js`, `scripts/verify_store.py`. Built in the master session because the sub-session could not start (folder not trusted in the app).
+- Earlier: T1 to T6 (PRs 1 to 11), sub-sessions plan `docs/SUBSESSIONS.md` (PR 12), T7 filled forms (PR 13, built by another session; not re-reviewed here).
 
 ## Verified
-- `check.py` all ok (new check `vendor`); `jsc -m` test_w2, test_interview, test_engine, test_feie, test_optimize: ALL PASS.
-- `python3 -I scripts/verify_w2.py site OUT` (headless Chrome, 375 and 1440): 60 checks ALL PASS; sample reads 120000, 5000, 7440, 1740; net log (workers included): only same-origin. `verify_interview.py` ALL PASS.
+- `check.py` all ok; `jsc -m` test_engine, test_feie, test_optimize, test_interview, test_w2, test_store: ALL PASS (test_store runs only the pure cases under jsc; CI runs all with node).
+- `python3 -I scripts/verify_store.py . OUT` in headless Chrome at 1440 and 375: ALL PASS (test_store.js 67+ cases in Chrome, save, autosave nonce, close and restore, wrong passcode, backup, import on a fresh profile, delete, no sideways scroll, taps 44 px or more, same-origin net log).
+- Independent Opus review of the crypto: no cryptographic defect. Fixed from it: delete in one tab now locks the other tabs (BroadcastChannel), opening a backup locks autosave, a locked save cannot be replaced from the save panel, writes are serialised, an unreadable store is an error not "empty", delete waits for a write in flight.
 
 ## Not done / known issues
-- Only a synthetic W-2 was tested. Real photos (skew, glare, crumpled paper, other layouts) are untested; the confirm screens are the safety net. First load downloads about 14 MB (reader plus English data).
-- Answers are in memory only (T8 saves). Boxes 3 and 5 are not read (not needed by the engine).
-- `git push` of the 14 MB commit failed once ("hung up") until `http.postBuffer` was raised in this clone.
-- Another session switched this shared checkout to `main` mid-slice; the commit was moved to the branch before pushing. Check `git branch --show-current` before every commit.
-- Standing owner rule: merge own PRs with `gh pr merge N --squash --delete-branch` once green; worked for PR 10.
+- Not covered: a real second browser tab (the other-tab delete is tested by a message from the same page); passcode fields are not cleared after unlock (the screen is replaced); there is no Lock button.
+- Form 1116 is the 2025 edition; FBAR and MAGI rules have one source each; overtime under the FEIE is UNVERIFIED.
+- `test_w2.js` and `test_interview.js` are not in the CI workflow yet.
 
 ## Open decisions (need the owner)
-1. G2 tax professional name (before T7) | recommended: pick now
-2. G3 final 2026 IRS PDFs (scheduled task pulls them Mondays in Jan and Feb) | recommended: keep
+1. G2 who reviews the golden returns (needed before T7) | recommended: name them now
+2. G3 final 2026 IRS PDFs (scheduled task pulls them in Jan and Feb) | recommended: keep
+3. G1 sign-off route: the organization rule sends legal questions to Omer Hanegbi or Omri Siri | recommended: keep until the owner says otherwise here
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/ZimplyTax
-> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for slice T7 (filled forms) only if G3 final PDFs exist; otherwise T8 (encrypted save, export, import; Opus reviews the crypto).
-> Done when: see the slice entry in docs/PLAN.md.
+> Read CLAUDE.md, docs/SUBSESSIONS.md and docs/HANDOFF.md. Run /slice for slice T9: fun and polish (celebrations, guide moods, dark mode, accessibility, safe areas, reduced motion), proved at 375 and 1440 px in light and dark.
+> Out of scope: PDFs (T7, needs G3), launch gate (T10).

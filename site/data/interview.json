@@ -72,6 +72,16 @@
       "example": "Box 6 shows 1,232.50: type 1232.50."
     },
     {
+      "id": "medicareWages", "type": "money", "title": "How much pay was counted for Medicare (W-2 box 5)?",
+      "explain": "Box 5 is often the same as box 1 but can be higher, for example when you put money into a retirement plan at work. I use it to check whether an extra Medicare tax may apply to you. I do not work that tax out yet, but I will tell you if it may apply.",
+      "example": "Box 5 shows 152,000.00: type 152000."
+    },
+    {
+      "id": "qualifiedTipsOrOvertime", "type": "yesno", "title": "Did you get tips, or overtime pay above your normal hourly pay, in 2026?",
+      "explain": "A new US rule lets some tips and some overtime pay lower your tax. I do not work this out yet. If you answer yes, I will tell you that your tax may be lower than shown, so you can ask a tax professional.",
+      "example": "You work as a waiter and get tips: yes. A salary with no overtime: no."
+    },
+    {
       "id": "taxableInterest", "type": "money", "title": "How much interest did your US bank or savings pay you in 2026?",
       "explain": "Interest is the small amount a bank pays you for keeping money there. Banks send a form 1099-INT when it is $10 or more. Do not count interest from Israeli accounts here.",
       "example": "Your US savings account paid $120: type 120. None: type 0."
@@ -87,8 +97,19 @@
       "example": "You work from your apartment in Tel Aviv for a company in New York: yes."
     },
     {
-      "id": "test", "type": "choice", "title": "Which of these fits you best?",
+      "id": "citizenship", "type": "choice", "title": "Which of these describes you?",
       "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "options": [
+        { "value": "citizen", "label": "I am a US citizen" },
+        { "value": "greencard-treaty", "label": "I have a US green card, and I am also a citizen or national of a country that has an income tax treaty with the US" },
+        { "value": "greencard-other", "label": "I have a US green card, and I am not sure about a treaty country or I am not a citizen of one" }
+      ],
+      "explain": "One of the two proofs for skipping US tax on pay earned abroad, the real home abroad proof, is open to US citizens. It is open to green card holders only if they are also citizens or nationals of a country that has an income tax treaty in effect with the US. The other proof, counting days outside the US, is open to everyone. If you are not sure, choose the last answer: it is the safe one, and your days will decide.",
+      "example": "A person with a US passport: the first answer. A person with only a green card who is an Israeli citizen: ask a tax professional whether the treaty applies; if you cannot, choose the last answer."
+    },
+    {
+      "id": "test", "type": "choice", "title": "Which of these fits you best?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }, { "q": "citizenship", "op": "in", "value": ["citizen", "greencard-treaty"] }],
       "options": [
         { "value": "bfr", "label": "I lived in Israel as my real home for the whole year" },
         { "value": "ppt", "label": "I did not move there for good, but I was outside the US for almost all of the year" },
@@ -98,6 +119,16 @@
       "example": "A person who moved to Haifa in 2019 and has lived there since: the first one."
     },
     {
+      "id": "testPpt", "type": "choice", "title": "Which of these fits you best?",
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }, { "q": "citizenship", "op": "is", "value": "greencard-other" }],
+      "options": [
+        { "value": "ppt", "label": "I was outside the US for almost all of the year" },
+        { "value": "none", "label": "No, I was in the US too much" }
+      ],
+      "explain": "For you, the IRS proof is that you were outside the US for at least 330 full days in a row of 12 months. Mark your days on the calendar next, and I will count them.",
+      "example": "You lived in Haifa the whole year and visited the US for two weeks: the first one."
+    },
+    {
       "id": "usDays", "type": "calendar", "title": "Tap each day of 2026 that you were in the United States.",
       "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
       "explain": "Tap a day to mark it. Tap again to unmark. To add a whole trip, pick the first and last day and tap \"Add these days\". A day that you spent any part of in the US counts as a US day. Days at sea or in the air between countries do not count as US days.",
@@ -105,7 +136,7 @@
     },
     {
       "id": "qualifyingDays", "type": "count", "title": "How many days of 2026 did you live in Israel as your home?",
-      "showIf": [{ "q": "test", "op": "is", "value": "bfr" }],
+      "showIf": [{ "q": "test", "op": "is", "value": "bfr" }, { "q": "citizenship", "op": "in", "value": ["citizen", "greencard-treaty"] }],
       "max": 365,
       "explain": "If you lived there the whole year, type 365. If you moved there during the year, count the days since you moved.",
       "example": "You moved on April 1: type 275."

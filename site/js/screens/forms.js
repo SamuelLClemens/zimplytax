@@ -2,7 +2,7 @@
 // plus the FBAR worksheet (the FBAR is filed online by the person, never by this app).
 import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
-import { firstUnanswered, toOptimizerInput, fbarSummary } from "../lib/interview.js";
+import { firstUnanswered, toOptimizerInput, fbarSummary, effectiveTest } from "../lib/interview.js";
 import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { optimize } from "../tax/optimize.js";
 import { guide, setMood, confetti } from "../lib/ui.js";
@@ -48,7 +48,7 @@ function fbarWorksheet(answers) {
 }
 
 function form8938Worksheet(answers, figures) {
-  const c = form8938Check(answers.accounts, answers.status, livesAbroad(answers.taxHomeForeign, answers.test), figures);
+  const c = form8938Check(answers.accounts, answers.status, livesAbroad(answers.taxHomeForeign, effectiveTest(answers)), figures);
   const usd = (n) => "$" + n.toLocaleString("en-US");
   const need = c.verdict === "check";
   return h("section", { class: "alert-box" },

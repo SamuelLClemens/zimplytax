@@ -24,8 +24,8 @@ def ok(name, cond, detail=""):
 ANSWERS = {
     "status": "single", "taxpayerAge65": "no", "taxpayerBlind": "no", "canBeClaimedAsDependent": "no",
     "qualifyingChildren": "0", "otherDependents": "0", "wages": "120,000", "federalWithholding": "5000",
-    "socialSecurityTaxWithheld": "7440", "medicareTaxWithheld": "1740", "taxableInterest": "0",
-    "estimatedTaxPayments": "0", "taxHomeForeign": "yes", "test": "bfr", "qualifyingDays": "365",
+    "socialSecurityTaxWithheld": "7440", "medicareTaxWithheld": "1740", "medicareWages": "120,000", "qualifiedTipsOrOvertime": "no", "taxableInterest": "0",
+    "estimatedTaxPayments": "0", "taxHomeForeign": "yes", "citizenship": "citizen", "test": "bfr", "qualifyingDays": "365",
     "totalWorkdays": "250", "usWorkdays": "0", "claimHousing": "no", "israeliTax": "0", "ftcCarryover": "0", "foreignTrust": "no",
     "lastState": "other",
 }
@@ -53,7 +53,7 @@ try:
         def submit():
             c.value("document.querySelector('form.question').requestSubmit()"); c.sleep(250)
         def answer(qid, val):
-            if val in ("yes", "no") or qid in ("status", "test", "lastState", "housingLocation"):
+            if val in ("yes", "no") or qid in ("status", "citizenship", "test", "testPpt", "lastState", "housingLocation"):
                 c.value(f"document.querySelector('input[name=answer][value=\"{val}\"]').click()")
             else:
                 c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(val)}; i.dispatchEvent(new Event('input',{{bubbles:true}}))}})()""")

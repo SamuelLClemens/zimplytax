@@ -1,0 +1,134 @@
+{
+ "note": "Fictional inputs for the PDF read-back proof (scripts/verify_forms.py). Invented, round figures.",
+ "cases": [
+  {
+   "id": "o1-no-israeli-tax",
+   "input": {
+    "ret": {
+     "filingStatus": "single",
+     "wages": 120000,
+     "federalWithholding": 5000
+    },
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 260,
+     "foreignWorkdays": 260
+    },
+    "israeliTax": 0,
+    "ftcCarryover": 0
+   }
+  },
+  {
+   "id": "o2-credit-covers-tax",
+   "input": {
+    "ret": {
+     "filingStatus": "single",
+     "wages": 120000,
+     "federalWithholding": 0
+    },
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 260,
+     "foreignWorkdays": 260
+    },
+    "israeliTax": 40000,
+    "ftcCarryover": 0
+   }
+  },
+  {
+   "id": "o3-children-actc",
+   "input": {
+    "ret": {
+     "filingStatus": "hoh",
+     "wages": 30000,
+     "federalWithholding": 1000,
+     "qualifyingChildren": 2,
+     "federalPublicBenefitEligible": true,
+     "socialSecurityTaxWithheld": 1860,
+     "medicareTaxWithheld": 435,
+     "hasForeignAccount": true
+    },
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 260,
+     "foreignWorkdays": 260
+    },
+    "israeliTax": 500,
+    "ftcCarryover": 0
+   }
+  },
+  {
+   "id": "o4-over-cap-with-housing",
+   "input": {
+    "ret": {
+     "filingStatus": "single",
+     "wages": 200000,
+     "federalWithholding": 0,
+     "taxableInterest": 2000,
+     "hasForeignAccount": true
+    },
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 260,
+     "foreignWorkdays": 260,
+     "claimHousing": true,
+     "housingExpenses": 40000,
+     "housingLocation": "telAviv",
+     "employerProvidedHousing": 30000
+    },
+    "israeliTax": 30000,
+    "ftcCarryover": 0
+   }
+  },
+  {
+   "id": "o6-us-workdays",
+   "input": {
+    "ret": {
+     "filingStatus": "single",
+     "wages": 120000,
+     "federalWithholding": 0
+    },
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 120,
+     "foreignWorkdays": 100
+    },
+    "israeliTax": 15000,
+    "ftcCarryover": 0
+   }
+  },
+  {
+   "id": "o7-mfj-spouse-flags",
+   "input": {
+    "ret": {
+     "filingStatus": "mfj",
+     "wages": 150000,
+     "federalWithholding": 9000,
+     "taxpayerAge65": true,
+     "spouseBlind": true,
+     "otherDependents": 1,
+     "federalPublicBenefitEligible": true
+    },
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 260,
+     "foreignWorkdays": 260
+    },
+    "israeliTax": 20000,
+    "ftcCarryover": 1000
+   }
+  }
+ ]
+}

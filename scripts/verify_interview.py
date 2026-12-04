@@ -118,6 +118,21 @@ try:
         ok(f"result shows FBAR and state notes {w}", "FBAR" in text and "state" in text.lower())
         ok(f"practice banner still shown {w}", "Practice version" in c.value("document.body.innerText"))
         layout("result"); snap("result")
+        # forms: fill the PDFs on this device and get one combined file
+        c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Make my forms').click()"); c.sleep(400)
+        for _ in range(60):
+            if c.value("!!document.querySelector('a[download]')"):
+                break
+            c.sleep(500)
+        ok(f"forms screen offers a PDF download {w}", c.value("!!document.querySelector('a[download]')") is True, c.value("document.querySelector('[role=status]').textContent"))
+        done = c.value("document.querySelector('[role=status]').textContent")
+        import re as _re
+        m = _re.search(r"(\d+) forms, one file, (\d+) KB", done or "")
+        ok(f"combined PDF made on the device ({done}) {w}", bool(m) and int(m.group(2)) > 100, done)
+        ok(f"download link is a blob on this origin {w}", c.value("document.querySelector('a[download]').href.startsWith('blob:http://127.0.0.1')") is True)
+        ftext = c.value("document.getElementById('view').innerText")
+        ok(f"forms screen: Austin address, June 15, FBAR worksheet {w}", "Austin, TX 73301-0215" in ftext and "June 15, 2027" in ftext and "FBAR worksheet" in ftext and "$18,000" in ftext)
+        layout("forms"); snap("forms")
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
               or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]
     ok("no console errors", not errors, str(errors)[:300])

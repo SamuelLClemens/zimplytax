@@ -189,3 +189,15 @@ US workdays, `mainHomeInUSMoreThanHalfYear` = more than 182 US days, `federalPub
 is true (version 1 users are citizens or green card holders). Routes: `#/interview/<id>` (add
 `?edit=1` to come back through the review), `#/review`, `#/result`.
 Tests: `jsc -m scripts/test_interview.js`. Screen proof: `python3 -I scripts/verify_interview.py site OUT`.
+
+## Filled forms (slice T7): `js/forms/`, `data/form-maps.json`
+
+`select.js` decides which forms a chosen option needs (1040 always; Schedule 1 with an exclusion; Schedule 3 with a
+credit; Schedule B when required; 1116, 2555, 8812 when the engine produced them). `fill.js` fills the official PDFs
+in `site/forms/2026/` with pdf-lib (loaded only on the forms screen), saves each fillable form, then flattens copies into
+one combined PDF stamped "practice copy". `form-maps.json` maps engine line numbers to field names, built from the
+real files (`scripts/dump_pdf_fields.py` lists fields with the printed row text; `scripts/check_form_maps.py` checks
+every mapped field sits on the claimed line). Not filled: name, SSN, address, dependents, 2555 Parts I to V, 1116 header,
+Schedule B payer list (the person writes them; the screen says so). Form 1116 is the 2025 edition.
+Proof: `python3 -I scripts/verify_forms.py . OUT` reads every field back from the saved PDFs for 14 golden returns and
+18 option fillings (2,242 field comparisons) and checks that no non-zero engine line lacks a field.

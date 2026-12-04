@@ -1,0 +1,90 @@
+// Tests for the interview logic (slice T5): showIf, answer to optimizer input, validation, and a
+// full fictional run through the real optimizer. Fictional taxpayer only.
+// Run: `jsc -m scripts/test_interview.js` or `node scripts/test_interview.js` from the repo root.
+import { visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour } from '../site/js/lib/interview.js';
+import { optimize } from '../site/js/tax/optimize.js';
+import { rangeDays } from '../site/js/lib/calendar.js';
+
+const isJsc = typeof read === 'function' && typeof process === 'undefined';
+const fs = isJsc ? null : await import('node:fs');
+const out = (s) => (isJsc ? print(s) : console.log(s));
+function readText(path) {
+  for (const p of ['', '../']) {
+    try { return isJsc ? read(p + path) : fs.readFileSync(p + path, 'utf8'); } catch (e) { /* next */ }
+  }
+  throw new Error('Cannot read ' + path + ' (run from the repo root)');
+}
+const figures = JSON.parse(readText('site/data/tax-2026.json'));
+const graph = JSON.parse(readText('site/data/interview.json'));
+const ids = (a) => visibleQuestions(graph, a).map((q) => q.id);
+
+let failures = 0;
+function check(name, cond, detail) {
+  if (cond) out('PASS ' + name); else { failures++; out('FAIL ' + name + (detail ? ': ' + detail : '')); }
+}
+
+// 1. The graph itself is sound.
+{
+  const seen = new Set(); let bad = '';
+  for (const q of graph.questions) {
+    if (seen.has(q.id)) bad += 'duplicate ' + q.id + '; ';
+    seen.add(q.id);
+    if (!q.title || !q.explain || q.example === undefined) bad += q.id + ' lacks title, explain or example; ';
+    for (const c of q.showIf || []) if (!graph.questions.some((x) => x.id === c.q)) bad += q.id + ' showIf points at unknown ' + c.q + '; ';
+  }
+  check('graph: unique ids, explain and example on every question, showIf targets exist', bad === '', bad);
+}
+
+// 2. showIf behaviour.
+{
+  const base = ids({});
+  check('showIf: spouse questions hidden by default', !base.includes('spouseAge65') && !base.includes('housingExpenses') && !base.includes('usDays'));
+  check('showIf: spouse questions appear for mfj', ids({ status: 'mfj' }).includes('spouseAge65'));
+  const abroad = ids({ taxHomeForeign: true, test: 'ppt' });
+  check('showIf: abroad shows calendar and workdays, ppt hides qualifyingDays', abroad.includes('usDays') && abroad.includes('usWorkdays') && !abroad.includes('qualifyingDays'));
+  check('showIf: bfr shows qualifyingDays', ids({ taxHomeForeign: true, test: 'bfr' }).includes('qualifyingDays'));
+  check('showIf: housing follow-ups only when claimed', ids({ taxHomeForeign: true, claimHousing: true }).includes('housingLocation') && !ids({ taxHomeForeign: true, claimHousing: false }).includes('housingLocation'));
+  check('showIf: state note only for another state', ids({ lastState: 'other' }).includes('stateNote') && !ids({ lastState: 'FL' }).includes('stateNote'));
+  check('navigation: back from wages is the previous visible question', neighbour(graph, {}, 'wages', -1).id === 'otherDependents' && neighbour(graph, {}, 'status', -1) === null);
+}
+
+// 3. Validation.
+{
+  check('parseAmount: commas and dollar sign', parseAmount('$85,000.50') === 85000.5 && parseAmount('12a') === null && parseAmount('') === null && parseAmount('-5') === null);
+  const count = graph.questions.find((q) => q.id === 'totalWorkdays');
+  check('validate: count bounds', validate(count, '0') !== null && validate(count, '250') === null && validate(count, '400') !== null && validate(count, '2.5') !== null);
+  check('validate: accounts need a name and a balance', validate({ type: 'accounts' }, [{ name: '', maxBalance: 5 }]) !== null && validate({ type: 'accounts' }, [{ name: 'B', maxBalance: NaN }]) !== null && validate({ type: 'accounts' }, [{ name: 'B', maxBalance: 5 }]) === null);
+  const june = rangeDays(2026, '2026-03-02', '2026-03-12');
+  check('calendar: a trip of 11 days', june.length === 11 && rangeDays(2026, '2026-03-12', '2026-03-02').length === 0 && usDayCount([...june, june[0]]) === 11);
+  check('fbar: threshold is more than 10,000', !fbarSummary([{ maxBalance: 10000 }]).required && fbarSummary([{ maxBalance: 10001 }]).required);
+}
+
+// 4. A fictional person answers everything; the optimizer runs on the mapped input.
+{
+  const answers = {
+    status: 'single', taxpayerAge65: false, taxpayerBlind: false, canBeClaimedAsDependent: false,
+    qualifyingChildren: 0, otherDependents: 0, wages: 120000, federalWithholding: 5000,
+    socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, taxableInterest: 0, estimatedTaxPayments: 0,
+    taxHomeForeign: true, test: 'bfr', usDays: rangeDays(2026, '2026-03-02', '2026-03-12'), qualifyingDays: 365,
+    totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0,
+    accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }], lastState: 'FL'
+  };
+  check('flow: every visible question is answered', firstUnanswered(graph, answers) === null, String(firstUnanswered(graph, answers) && firstUnanswered(graph, answers).id));
+  const input = toOptimizerInput(answers);
+  check('mapping: days abroad is 365 minus US days, foreign account flagged', input.feie.fullDaysAbroad === 354 && input.ret.hasForeignAccount === true && input.feie.foreignWorkdays === 250);
+  const r = optimize(input, figures);
+  // Same numbers as golden o1 (wages 120,000, withholding 5,000, no Israeli tax): A wins with net 5,000, B is -12,570.
+  check('result: exclusion wins, net 5,000 against -12,570', r.winner === 'A' && r.options[1].net === 5000 && r.options[0].net === -12570, JSON.stringify(r.options.map((o) => o.net)));
+
+  const us = toOptimizerInput({ ...answers, taxHomeForeign: false });
+  const r2 = optimize(us, figures);
+  check('result: not abroad leaves only the credit', r2.winner === 'B' && r2.options[1].available === false);
+  const many = toOptimizerInput({ ...answers, test: 'ppt', usDays: rangeDays(2026, '2026-01-01', '2026-02-15') });
+  check('mapping: 46 US days gives 319 days abroad, under 330', many.feie.fullDaysAbroad === 319 && optimize(many, figures).options[1].available === false);
+}
+
+out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
+if (failures > 0) {
+  if (!isJsc) process.exitCode = 1;
+  throw new Error(failures + ' test(s) failed');
+}

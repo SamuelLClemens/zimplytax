@@ -1,0 +1,100 @@
+// One question per screen: progress, explain bubble, example, back and next.
+import { h } from "../lib/dom.js";
+import { loadGraph, getAnswers, setAnswer } from "../lib/answers.js";
+import { markClean } from "../lib/dirty.js";
+import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible } from "../lib/interview.js";
+import { buildCalendar } from "../lib/calendar.js";
+import { buildAccounts } from "../lib/accounts.js";
+
+const YEAR = 2026;
+
+function explainBlock(q) {
+  const panel = h("div", { class: "bubble explain", id: "explain-panel", hidden: true },
+    h("p", {}, q.explain), q.example ? h("p", { class: "example" }, "For example: " + q.example) : null);
+  const btn = h("button", { type: "button", class: "link-btn", "aria-expanded": "false", "aria-controls": "explain-panel",
+    onclick: () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+    } }, "What does this mean?");
+  return h("div", { class: "explain-wrap" }, btn, panel);
+}
+
+function choiceOptions(q, current) {
+  const opts = q.type === "yesno" ? [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }] : q.options;
+  const cur = q.type === "yesno" ? (current === true ? "yes" : current === false ? "no" : undefined) : current;
+  return h("fieldset", { class: "choices" }, opts.map((o, i) =>
+    h("label", { class: "choice" },
+      h("input", { type: "radio", name: "answer", value: o.value, checked: cur === o.value, "data-first": i === 0 ? "1" : null }),
+      h("span", {}, o.label))));
+}
+
+// Builds the input for a question and returns { el, read }: read() gives the value to store or throws via validate.
+function buildInput(q, current) {
+  if (q.type === "choice" || q.type === "yesno") {
+    const el = choiceOptions(q, current);
+    return { el, read: () => { const c = el.querySelector("input:checked"); return c ? c.value : undefined; },
+      store: (raw) => (q.type === "yesno" ? raw === "yes" : raw) };
+  }
+  if (q.type === "money" || q.type === "count") {
+    const input = h("input", { class: "text-in", id: "answer", name: "answer", type: "text",
+      inputmode: q.type === "money" ? "decimal" : "numeric", autocomplete: "off",
+      value: current === undefined ? "" : String(current), "aria-describedby": "answer-error" });
+    const el = h("label", { class: "field", for: "answer" }, q.type === "money" ? "Amount in US dollars" : "Number", input);
+    return { el, read: () => input.value, store: (raw) => (q.type === "money" ? parseAmount(raw) : Number(String(raw).trim())) };
+  }
+  if (q.type === "calendar") {
+    const selected = new Set(Array.isArray(current) ? current : []);
+    return { el: buildCalendar(YEAR, selected, () => {}), read: () => [...selected].sort(), store: (raw) => raw };
+  }
+  if (q.type === "accounts") {
+    const rows = (Array.isArray(current) ? current : []).map((a) => ({ ...a }));
+    const ui = buildAccounts(rows);
+    return { el: ui.el, read: () => ui.read(), store: (raw) => raw };
+  }
+  return { el: h("p", { class: "lead" }, q.body || ""), read: () => true, store: () => true };
+}
+
+export async function interview(params) {
+  const graph = await loadGraph();
+  const answers = getAnswers();
+  const editing = params.query.get("edit") === "1";
+  let q = graph.questions.find((x) => x.id === params.id);
+  if (!q || !isVisible(q, answers)) {
+    q = firstUnanswered(graph, answers) || visibleQuestions(graph, answers)[0];
+  }
+  const { index, total } = progress(graph, answers, q.id);
+  const prev = neighbour(graph, answers, q.id, -1);
+  const field = buildInput(q, answers[q.id]);
+  const error = h("p", { class: "field-error", id: "answer-error", role: "alert" });
+
+  const goNext = () => {
+    const next = editing ? firstUnanswered(graph, answers) : neighbour(graph, answers, q.id, 1);
+    location.hash = next ? "#/interview/" + next.id + (editing ? "?edit=1" : "") : "#/review";
+  };
+  const form = h("form", { class: "question", novalidate: true, onsubmit: (e) => {
+    e.preventDefault();
+    if (q.type !== "info") {
+      const raw = field.read();
+      const msg = validate(q, raw);
+      if (msg) { error.textContent = msg; return; }
+      setAnswer(q.id, field.store(raw));
+    }
+    markClean();
+    goNext();
+  } },
+    field.el, error,
+    h("div", { class: "nav" },
+      h("button", { type: "submit", class: "btn" }, "Next"),
+      editing ? h("a", { class: "link", href: "#/review" }, "Cancel, back to my answers")
+        : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, "Back")
+        : h("a", { class: "link", href: "#/" }, "Back to the start")));
+
+  return h("section", { class: "interview" },
+    h("div", { class: "progress-row" },
+      h("progress", { max: String(total), value: String(index), "aria-label": "Progress" }),
+      h("span", {}, "Question " + index + " of " + total)),
+    h("h1", { tabindex: "-1" }, q.title),
+    explainBlock(q),
+    form);
+}

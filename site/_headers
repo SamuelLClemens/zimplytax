@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers (docs/PLAN.md decision T10). Not part of the app: the service
+# worker does not cache this file and scripts/build-manifest.py does not list it.
+# X-Frame-Options: no other site may show ZimplyTax inside a frame (clickjacking).
+# Referrer-Policy: same value as the meta tag in index.html, for every file, not only the page.
+/*
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer

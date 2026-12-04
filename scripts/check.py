@@ -141,6 +141,11 @@ def check_network():
             errs.append("site/index.html: CSP must keep connect-src 'self'")
         if re.search(r"""<(script|link)[^>]+(src|href)=["'](?:https?:)?//""", text):
             errs.append("site/index.html: script or stylesheet from an outside host")
+    headers = SITE / "_headers"   # Cloudflare Pages response headers (docs/PLAN.md decision T10)
+    lines = [l.strip() for l in headers.read_text(encoding="utf-8").splitlines()] if headers.exists() else []
+    for want in ("X-Frame-Options: DENY", "Referrer-Policy: no-referrer"):
+        if want not in lines:
+            errs.append(f"site/_headers: must keep '{want}'")
     return errs
 
 DASH_SCAN_SUFFIX = {".js", ".json", ".html", ".css", ".md", ".py", ".yml", ".webmanifest"}

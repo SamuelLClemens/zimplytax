@@ -139,5 +139,13 @@
     "mfjAnyTime": { "value": 600000, "source": "https://www.irs.gov/instructions/i8938" },
     "mfsYearEnd": { "value": 200000, "source": "https://www.irs.gov/instructions/i8938" },
     "mfsAnyTime": { "value": 300000, "source": "https://www.irs.gov/instructions/i8938" }
+  },
+  "form8938US": {
+    "unmarriedYearEnd": { "value": 50000, "source": "https://www.irs.gov/instructions/i8938" },
+    "unmarriedAnyTime": { "value": 75000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfjYearEnd": { "value": 100000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfjAnyTime": { "value": 150000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfsYearEnd": { "value": 50000, "source": "https://www.irs.gov/instructions/i8938" },
+    "mfsAnyTime": { "value": 75000, "source": "https://www.irs.gov/instructions/i8938" }
   }
 }

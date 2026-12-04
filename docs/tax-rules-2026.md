@@ -128,6 +128,11 @@ A taxpayer qualifies for the abroad thresholds if the tax home is in a foreign c
 | MFS (abroad) | more than $200,000 | more than $300,000 |
 | For comparison, living in the US: unmarried | more than $50,000 | more than $75,000 |
 | US, MFJ | more than $100,000 | more than $150,000 |
+| US, MFS | more than $50,000 | more than $75,000 |
+
+Read in full on 2026-12-04 from the IRS page (header: Instructions for Form 8938, 11/2021, continuous use): all three US rows and all three abroad rows above. Abroad means a foreign tax home plus the bona fide residence test (an uninterrupted period that includes an entire tax year) or the physical presence test (330 full days in a 12-month period ending in the tax year). A financial account kept by a foreign financial institution is a specified foreign financial asset.
+
+How the app uses it (code: `site/js/tax/form8938.js`): the interview holds each account's highest balance only. The sum is an upper bound of the year-end and any-time totals, so a sum at or below the year-end limit proves the form is not needed; a higher sum gives "check", never "required". Bank accounts only: shares, pension and deferred pay plans are not counted and the screen says so. The app does not fill Form 8938: its Part V and VI need account numbers and per-asset detail the interview does not collect (and should not store). Status: UNVERIFIED for filled-form rules; the threshold check is SOURCED.
 
 Penalty for failure to file: $10,000, plus up to $50,000 additional continuation penalty ([I8938]).
 

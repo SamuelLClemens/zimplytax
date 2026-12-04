@@ -37,6 +37,12 @@
       "example": "Most people answer no."
     },
     {
+      "id": "spouseHasPay", "type": "yesno", "title": "Did your spouse also earn pay or other income in 2026?",
+      "showIf": [{ "q": "status", "op": "is", "value": "mfj" }],
+      "explain": "This version works out one person's pay, one set of tests and one exclusion. If your spouse earned pay too, I cannot finish a joint return. I will say so on the result screen and tell you to ask a tax professional.",
+      "example": "A spouse who stays home with no income: answer no."
+    },
+    {
       "id": "canBeClaimedAsDependent", "type": "yesno", "title": "Can someone else list you on their tax form as a dependent?",
       "explain": "A dependent is a person that someone else supports, like a student that a parent supports. If this is true for you, the rules change and I will ask you to double check.",
       "example": "An adult who pays their own bills answers no."

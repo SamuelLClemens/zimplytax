@@ -31,6 +31,7 @@ const FLAG_TEXT = {
   SCHEDULE_1A_NOT_COMPUTED: ['review', 'Schedule 1-A deductions (age 65 or older, tips, overtime) may apply; they are not computed and line 13a is 0, so your tax may be lower than shown. Ask a tax professional before filing.'],
   ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED: ['review', 'Medicare wages (W-2 box 5) are over the Form 8959 threshold; Additional Medicare Tax is not computed, so your tax may be higher than shown. Ask a tax professional before filing.'],
   DEPENDENT_FILER: ['review', 'The filer can be claimed as a dependent; the limited standard deduction for dependents is not computed.'],
+  MFJ_SPOUSE_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had pay or other income. This version works out one person\'s pay, one set of Form 2555 tests and one exclusion, so the joint return is incomplete. Ask a tax professional before filing.'],
   MFS_SPOUSE_ITEMIZES: ['review', 'The spouse itemizes, so the standard deduction is 0 and itemized deductions are not computed.'],
   PART_IIB_INPUT_MISSING: ['review', 'Schedule 8812 Part II-B needs W-2 boxes 4 and 6; line 27 was limited to line 20.'],
   FTC_EXCEEDS_TAX: ['review', 'The foreign tax credit entered is more than the tax on line 18; check Form 1116.'],
@@ -95,6 +96,7 @@ function readInput(input) {
     spouseBlind: input.spouseBlind === true,
     dependentFiler: input.canBeClaimedAsDependent === true,
     spouseItemizes: input.spouseItemizes === true,
+    spouseHasPay: input.spouseHasPay === true,
     mainHomeInUS: input.mainHomeInUSMoreThanHalfYear === true,
     hasForeignAccount: input.hasForeignAccount,
     foreignTrust: input.foreignTrust === true,
@@ -249,6 +251,7 @@ function reviewChecks(x, figures, flags) {
   if (x.excluded > x.wages) addFlag(flags, 'INPUT_INVALID');
   const persons = x.status === 'mfj' ? MFJ_PERSONS : 1;
   if (x.excluded > persons * fig(figures, 'feie.maximumExclusion')) addFlag(flags, 'EXCLUSION_ABOVE_FEIE_MAXIMUM');
+  if (x.status === 'mfj' && x.spouseHasPay) addFlag(flags, 'MFJ_SPOUSE_INCOME_NOT_COMPUTED');
   if (x.mainHomeInUS && x.excluded === 0) addFlag(flags, 'EIC_NOT_COMPUTED');
   const senior = x.taxpayerAge65 || (x.status === 'mfj' && x.spouseAge65);
   if (senior || x.tipsOrOvertime) addFlag(flags, 'SCHEDULE_1A_NOT_COMPUTED');

@@ -23,3 +23,6 @@ jobs:
       - name: Form 2555 golden tests
         if: ${{ always() && hashFiles('scripts/test_feie.js') != '' }}
         run: node scripts/test_feie.js
+      - name: Optimizer golden tests
+        if: ${{ always() && hashFiles('scripts/test_optimize.js') != '' }}
+        run: node scripts/test_optimize.js

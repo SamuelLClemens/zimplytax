@@ -163,5 +163,6 @@ guard that is stale; L = wording or hygiene.
 - F10 fixed: `verify_polish.py` seed has `foreignTrust`, screen list has `#/forms` and `#/disclaimer`: 406 of 406. `verify_shell.py` expects the vendor cache.
 - F12 fixed: PLAN line no longer lists Schedule 2.
 - F14 fixed: `validate(q, raw, answers)` rejects US workdays above all workdays and employer housing above total housing (2 new checks in `test_interview.js`).
-- F13 moved to T14 with F4: the box 5 question is one change with the Additional Medicare input.
-- Still open: F1 to F9, F11, F15, and all UNVERIFIED items.
+- F1 and F4 (inputs) and F13 (box 5) were shipped meanwhile by PR 27 (citizenship before the residence test, box 5 and tips or overtime questions). Computing Schedule 1-A, Form 8959 and the EIC is still open (needs sourced slices; U5).
+- `verify_polish.py` seed also gets the PR 27 answers (`medicareWages`, `qualifiedTipsOrOvertime`, `citizenship`).
+- Still open: F2, F3, F5 to F9, F11, F15, the F4 computations, and all UNVERIFIED items.

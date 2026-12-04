@@ -13,14 +13,17 @@ const AUSTIN = ["Department of the Treasury", "Internal Revenue Service", "Austi
 const CHARLOTTE = ["Internal Revenue Service", "P.O. Box 1303", "Charlotte, NC 28201-1303", "USA"];
 const money = (n) => "$" + n.toLocaleString("en-US");
 
+// Each item names the form it belongs to (a form id from data/form-maps.json), or null when it
+// applies to every file. Only the items whose form is in the file are shown.
 const BLANK = [
-  "Your name, Social Security number and home address at the top of each form (I do not ask for them, so they never sit on this device).",
-  "Your children's names and Social Security numbers on page 1 of Form 1040, if you have any.",
-  "On Form 2555: the identity and residence questions in Parts I to V, and the table of days in the US.",
-  "On Form 1116: the foreign country name and the income details at the top.",
-  "On Schedule B: the list of banks that paid you interest, if it is filled in.",
-  "Any line on a form that I did not fill and that applies to you."
+  [null, "Your name, Social Security number and home address at the top of each form (I do not ask for them, so they never sit on this device)."],
+  [null, "Your children's names and Social Security numbers on page 1 of Form 1040, if you have any."],
+  ["f2555", "On Form 2555: the identity and residence questions in Parts I to V, and the table of days in the US."],
+  ["f1116", "On Form 1116: the foreign country name and the income details at the top."],
+  ["f1040sb", "On Schedule B: the list of banks that paid you interest, if it is filled in."],
+  [null, "Any line on a form that I did not fill and that applies to you."]
 ];
+export const blankItems = (formIds) => BLANK.filter(([id]) => id === null || formIds.includes(id)).map(([, text]) => text);
 
 async function loadBytes(url) {
   const res = await fetch(url);
@@ -81,12 +84,14 @@ export async function forms() {
   const out = h("div", {});
   const mascot = guide("think", 96, "bob");
   const fbar = fbarSummary(answers.accounts);
+  const blank = h("ul", { class: "list" }, blankItems([]).map((b) => h("li", {}, b)));
   (async () => {
     try {
       const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures,
         maps: await (await fetch("data/form-maps.json")).json(), stamp: STAMP });
       const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
       setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); confetti();
+      blank.replaceChildren(...blankItems(res.forms.map((f) => f.id)).map((b) => h("li", {}, b)));
       status.textContent = "Done. " + res.forms.length + " forms, one file, " + Math.round(res.combined.length / 1024) + " KB.";
       out.append(
         h("a", { class: "btn wide", href: url, download: "zimplytax-2026-practice-forms.pdf" }, "Download my forms (PDF)"),
@@ -103,7 +108,7 @@ export async function forms() {
     h("p", { class: "practice-note" }, "Practice copy. Every page says so. Do not mail it yet."),
     status, out,
     h("h2", {}, "What I left blank for you"),
-    h("ul", { class: "list" }, BLANK.map((b) => h("li", {}, b))),
+    blank,
     h("h2", {}, "Sign and mail it"),
     h("ol", { class: "list" },
       h("li", {}, "Print the file. Check every line against your own papers."),

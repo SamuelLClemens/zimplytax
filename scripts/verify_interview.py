@@ -143,6 +143,13 @@ try:
         ok(f"download link is a blob on this origin {w}", c.value("document.querySelector('a[download]').href.startsWith('blob:http://127.0.0.1')") is True)
         ftext = c.value("document.getElementById('view').innerText")
         ok(f"forms screen: Austin address, June 15, FBAR worksheet {w}", "Austin, TX 73301-0215" in ftext and "June 15, 2027" in ftext and "FBAR worksheet" in ftext and "$18,000" in ftext)
+        # audit 2026-12-04, finding I: the "left blank" list names only forms that are in the file
+        lists = json.loads(c.value("""(() => { const uls = [...document.querySelectorAll('#view ul.list')];
+          const texts = (ul) => [...ul.querySelectorAll('li')].map((li) => li.textContent);
+          return JSON.stringify({ inFile: texts(uls[0]), blank: texts(uls[1]) }); })()"""))
+        named = [m.group(1) for m in (_re.match(r"On ((?:Form|Schedule) \S+):", t) for t in lists["blank"]) if m]
+        missing = [n for n in named if not any(t == n or t.startswith(n + " ") or t.startswith(n + ",") for t in lists["inFile"])]
+        ok(f"left-blank list names only forms in the file {w}", len(named) > 0 and not missing, f"named {named}, not in the file {missing}, file {lists['inFile']}")
         layout("forms"); snap("forms")
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
               or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error"

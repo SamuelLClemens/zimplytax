@@ -41,6 +41,9 @@ jobs:
       - name: Passcode hint tests
         if: ${{ always() && hashFiles('scripts/test_passhint.js') != '' }}
         run: node scripts/test_passhint.js
+      - name: Form 2555 words and dates tests
+        if: ${{ always() && hashFiles('scripts/test_f2555_text.js') != '' }}
+        run: node scripts/test_f2555_text.js
       - name: W-2 reader tests
         if: ${{ always() && hashFiles('scripts/test_w2.js') != '' }}
         run: node scripts/test_w2.js

@@ -130,7 +130,9 @@ export function toOptimizerInput(answers) {
     hasForeignAccount: Array.isArray(answers.accounts) && answers.accounts.length > 0,
     foreignTrust: typeof answers.foreignTrust === "boolean" ? answers.foreignTrust : undefined,
     mainHomeInUSMoreThanHalfYear: usDays > DAYS_IN_YEAR / 2,
-    federalPublicBenefitEligible: true
+    federalPublicBenefitEligible: true,
+    // Words and dates for Form 2555 Parts I to III (not used by the engine).
+    form2555Info: { test: effectiveTest(answers), citizenship: answers.citizenship, days: Array.isArray(answers.usDays) ? answers.usDays : [], year: 2026 }
   };
   const totalWorkdays = abroad ? n("totalWorkdays") : 260;
   const feie = {

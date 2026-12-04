@@ -245,3 +245,10 @@ p { margin: 0 0 var(--sp-3); }
 .grid { width: 100%; border-collapse: collapse; margin-bottom: var(--sp-3); font-size: var(--fs-s); }
 .grid th, .grid td { text-align: left; padding: var(--sp-2); border-bottom: 1px solid var(--line); }
 .grid .num { text-align: right; }
+
+/* Save screen (T8) */
+.panel { background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-4) var(--sp-4); margin: var(--sp-4) 0; display: grid; gap: var(--sp-2); }
+.panel h2 { margin: var(--sp-2) 0 0; }
+.panel .btn { justify-self: start; }
+.panel input[type="file"] { padding: var(--sp-3) var(--sp-4); min-height: 56px; }
+.btn[hidden], .note[hidden] { display: none; }

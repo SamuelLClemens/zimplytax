@@ -10,6 +10,8 @@ import { review } from "./screens/review.js";
 import { result } from "./screens/result.js";
 import { forms } from "./screens/forms.js";
 import { w2 } from "./screens/w2.js";
+import { save } from "./screens/save.js";
+import "./lib/saved.js";
 import { privacy, notFound } from "./screens/privacy.js";
 
 const ROUTES = {
@@ -21,6 +23,7 @@ const ROUTES = {
   "/result": result,
   "/forms": forms,
   "/w2": w2,
+  "/save": save,
   "/privacy": privacy,
 };
 

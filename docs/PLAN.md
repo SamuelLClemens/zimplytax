@@ -67,12 +67,15 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 | T6 | Engine figures only from `data/tax-2026.json`, each with a source URL | Accuracy; yearly updates touch data, not code |
 | T7 | Live now with a practice banner until G1 and G2 (owner, 2026-12-03) | Visible early, but unreviewed output is not filed |
 | T9 | Pilot before any lawyer or tax professional (owner, 2026-12-04) | No reviewer exists yet. Every rule needs several cited primary sources; anything with fewer stays UNVERIFIED and is not shipped. The practice banner stays; G1 (Omer Hanegbi or Omri Siri) comes after the pilot |
+| O1 | G2 for now: the owner reviews the golden returns; a visible "estimate, not tax advice" notice stays on the app (owner, 2026-12-04) | No professional is engaged yet. LAUNCH GATE: a paid tax professional (enrolled agent or CPA) checks the app before any public launch |
+| O2 | G1 for now: the owner signs legal items; each ships with a visible disclaimer (owner, 2026-12-04) | Owner decision; Claude still gives no legal advice |
+| O3 | Late filing of the 2025 return: later (owner, 2026-12-04) | Finish 2026 first; 2025 needs its own forms, figures and engine data. Backlog entry below |
 | T8 | Private repo for now | Matches ZimPost; making it public later lets anyone check the privacy promise (owner choice) |
 
 ## Gates and owner steps
 - G1 Legal (Omer Hanegbi or Omri Siri): disclaimer, "maximum refund" wording, liability, name and
   trademark. The practice banner stays until signed.
-- G2 Accuracy: a tax professional who serves Americans in Israel reviews the golden fixtures.
+- G2 Accuracy: a tax professional who serves Americans in Israel reviews the golden fixtures. Interim (O1): the owner reviews them and the app shows an "estimate, not tax advice" notice. LAUNCH GATE: an enrolled agent or CPA signs off before any public launch.
 - G3 Final 2026 IRS PDFs: field maps wait for final versions (Form 1116 was still 2025 on 2026-12-03).
 - G4 Domain: buy zimplytax.com when ready.
 - G5 Cloudflare (DONE 2026-12-04, live at https://zimplytax.zimpost.com/ and zimplytax.pages.dev, version f04c296d24): create the Pages project from this repo (output `site`, no build command) and add
@@ -136,5 +139,6 @@ and 1440) or in test output, PR, then `/handoff`.
 - **T10 Accuracy and launch gate (Opus).** G1 and G2 signed, disclaimer screen, banner removed.
 
 ## Later
+- Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.

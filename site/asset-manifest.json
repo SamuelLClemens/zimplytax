@@ -1,5 +1,5 @@
 {
- "version": "a74898e6c7",
+ "version": "c8165c9350",
  "files": {
   "index.html": "518b14e5f3da",
   "sw.js": "ef09ce6bd493",
@@ -33,7 +33,7 @@
   "js/screens/save.js": "1013e811898d",
   "js/screens/w2.js": "2b130f471f20",
   "js/screens/welcome.js": "aabd7946f587",
-  "js/tax/federal.js": "89413fdc10d7",
+  "js/tax/federal.js": "747a283ea60c",
   "js/tax/feie.js": "40385d6c9921",
   "js/tax/form8938.js": "31c9a2ca3b05",
   "js/tax/ftc.js": "77a66274a786",

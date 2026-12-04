@@ -29,3 +29,6 @@ jobs:
       - name: Encrypted save tests
         if: ${{ always() && hashFiles('scripts/test_store.js') != '' }}
         run: node scripts/test_store.js
+      - name: Form field map tests
+        if: ${{ always() && hashFiles('scripts/test_forms.js') != '' }}
+        run: node scripts/test_forms.js

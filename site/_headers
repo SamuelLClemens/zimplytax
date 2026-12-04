@@ -1,7 +1,10 @@
 # Cloudflare Pages response headers (docs/PLAN.md decision T10). Not part of the app: the service
 # worker does not cache this file and scripts/build-manifest.py does not list it.
 # X-Frame-Options: no other site may show ZimplyTax inside a frame (clickjacking).
+# Access-Control-Allow-Origin is detached (the leading !): Pages adds a wildcard by default, and no other
+# site has a reason to read these files (audit finding E2, owner decision 2026-12-04).
 # Referrer-Policy: same value as the meta tag in index.html, for every file, not only the page.
 /*
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
+  ! Access-Control-Allow-Origin

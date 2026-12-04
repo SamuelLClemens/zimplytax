@@ -98,6 +98,12 @@ try:
 
         # weak and mismatched passcodes are refused and write nothing
         T = "Save on this device"
+        ev("H.fill('save-pass','abc')"); c.sleep(100)
+        ok(f"{tag}: the hint asks for 8 characters", "8 or more" in ev("document.getElementById('save-pass-hint').textContent"))
+        ev("H.fill('save-pass','password1')"); c.sleep(100)
+        ok(f"{tag}: the hint calls a common passcode easy to guess", "easy to guess" in ev("document.getElementById('save-pass-hint').textContent"))
+        ev("H.fill('save-pass','blue tram eats seven pears')"); c.sleep(100)
+        ok(f"{tag}: the hint praises a long phrase", "Good" in ev("document.getElementById('save-pass-hint').textContent"))
         ev(f"H.fill('save-pass','short'); H.fill('save-pass2','short'); H.submit({json.dumps(T)})"); c.sleep(400)
         ok(f"{tag}: short passcode is refused", "at least 8" in ev(f"H.text({json.dumps(T)})") and ev("H.raw()") is None)
         ev(f"H.fill('save-pass',{json.dumps(P)}); H.fill('save-pass2',{json.dumps(Q)}); H.submit({json.dumps(T)})"); c.sleep(400)

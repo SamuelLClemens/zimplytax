@@ -1,5 +1,5 @@
 {
- "version": "44889baee9",
+ "version": "d4b752caeb",
  "files": {
   "index.html": "5df05ce58cce",
   "sw.js": "73940f6123b3",
@@ -54,9 +54,9 @@
   "icons/guide-cheer.svg": "1fa28afe0e67",
   "icons/guide-think.svg": "bbb16c9f4194",
   "icons/guide.svg": "6ca8b3b47c66",
-  "icons/icon-180.png": "5e6486a850f6",
-  "icons/icon-192.png": "b3a9eb5aed9e",
-  "icons/icon-512.png": "f3edd1d7489b",
-  "icons/icon.svg": "ddc6fabaf7a3"
+  "icons/icon-180.png": "0bec7b208ea3",
+  "icons/icon-192.png": "91999e0975ba",
+  "icons/icon-512.png": "2c9a62d084c3",
+  "icons/icon.svg": "310da09cd2db"
  }
 }

@@ -1,5 +1,5 @@
 {
- "version": "f04c296d24",
+ "version": "b736e53816",
  "files": {
   "index.html": "fd4b90834b60",
   "sw.js": "b64f7e07c4ba",
@@ -14,9 +14,10 @@
   "js/screens/start.js": "13d97a44b3d5",
   "js/screens/welcome.js": "450d4f2be128",
   "js/tax/federal.js": "4bbd33d6d833",
+  "js/tax/feie.js": "82b539005b86",
   "js/tax/tax-function.js": "3c587a86c700",
   "data/i18n/en.json": "df52266553d8",
-  "data/tax-2026.json": "643e79b6a9bf",
+  "data/tax-2026.json": "c625b1516caf",
   "manifest.webmanifest": "3718975032e2",
   "icons/guide.svg": "413711217aac",
   "icons/icon-180.png": "5e6486a850f6",

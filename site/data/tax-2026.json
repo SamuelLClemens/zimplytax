@@ -109,7 +109,15 @@
     "housingLimitIsrael": {
       "source": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf",
       "value": { "telAviv": 50800, "jerusalemAndWestBank": 49000, "beerSheva": 61800 }
-    }
+    },
+    "baseHousingDaily": { "value": 58.26, "source": "https://www.irs.gov/pub/irs-pdf/f2555.pdf" },
+    "defaultHousingDaily": { "value": 109.23, "source": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf" },
+    "housingDailyIsrael": {
+      "source": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf",
+      "value": { "telAviv": 139.18, "jerusalemAndWestBank": 134.25, "beerSheva": 169.32 }
+    },
+    "physicalPresenceMinimumDays": { "value": 330, "source": "https://www.irs.gov/instructions/i2555" },
+    "daysInTaxYear": { "value": 365, "source": "https://www.irs.gov/pub/irs-pdf/f2555.pdf" }
   },
   "scheduleB": {
     "partIThreshold": { "value": 1500, "source": "https://www.irs.gov/pub/irs-pdf/f1040sb.pdf" }

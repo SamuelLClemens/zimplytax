@@ -135,9 +135,29 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 
 ## Not in T2
 
-- Form 2555 and Form 1116 computations: the exclusion and the FTC are plain inputs.
+- Form 1116 computation: the FTC is a plain input (slice T4). Form 2555 is now `site/js/tax/feie.js` (below).
 - Picking the lowest-tax option between the FEIE and the FTC.
 - EIC, Schedule 1-A, the dependent standard deduction, itemized deductions and Additional
   Medicare Tax are not computed. Each is flagged instead.
 - The engine does not compute dividends, capital gains or the Qualified Dividends and Capital
   Gain Tax Worksheet.
+
+## Form 2555 (slice T3): `site/js/tax/feie.js`
+
+```js
+import { computeForm2555 } from './tax/feie.js';
+const f = computeForm2555(input, figures);
+// f.excludedForeignEarnedIncome (line 45) goes to computeReturn as excludedForeignEarnedIncome
+```
+
+Input: `taxHomeForeign`, `test` (`'bfr'`, `'ppt'` or `'none'`), `qualifyingDays` (default 365),
+`periodDays` and `fullDaysAbroad` (physical presence test, 330 full days minimum), `wages`
+(W-2 box 1), `totalWorkdays`, `foreignWorkdays` (foreign pay = wages times foreign over total
+workdays; pay for US days stays taxable), `claimHousing`, `housingExpenses`, `housingLocation`
+(`telAviv`, `jerusalemAndWestBank`, `beerSheva`, `other`), `employerProvidedHousing`,
+`deductionsRelatedToExcludedIncome`. Output: `qualified`, `lines` (Form 2555 line numbers, whole
+dollars; lines 35 and 39 are decimals to three places), `foreignEarnedIncome`, `usSourceWages`,
+`excludedForeignEarnedIncome`, `flags`. A failed test returns `qualified: false` and 0.
+Not computed: meals and lodging excluded under section 119 (line 25, flagged), the housing
+deduction (self-employed only), the housing carryover, the waiver for war or unrest.
+Tests: `jsc -m scripts/test_feie.js` (11 hand-derived cases, one chained into the 1040 engine).

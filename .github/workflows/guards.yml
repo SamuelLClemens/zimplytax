@@ -20,3 +20,6 @@ jobs:
       - name: Engine golden tests
         if: ${{ always() && hashFiles('scripts/test_engine.js') != '' }}
         run: node scripts/test_engine.js
+      - name: Form 2555 golden tests
+        if: ${{ always() && hashFiles('scripts/test_feie.js') != '' }}
+        run: node scripts/test_feie.js

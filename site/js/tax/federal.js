@@ -97,6 +97,7 @@ function readInput(input) {
     spouseItemizes: input.spouseItemizes === true,
     mainHomeInUS: input.mainHomeInUSMoreThanHalfYear === true,
     hasForeignAccount: input.hasForeignAccount,
+    foreignTrust: input.foreignTrust === true,
     benefitEligible: input.federalPublicBenefitEligible,
     tipsOrOvertime: input.qualifiedTipsOrOvertime === true
   };
@@ -239,7 +240,8 @@ function scheduleB(x, figures, flags) {
   const threshold = fig(figures, 'scheduleB.partIThreshold');
   const partIRequired = x.interest > threshold;
   if (x.hasForeignAccount === undefined || x.hasForeignAccount === null) addFlag(flags, 'FOREIGN_ACCOUNT_NOT_ANSWERED');
-  const partIIIRequired = partIRequired || x.hasForeignAccount === true;
+  // Part III is also required for a foreign trust distribution, grantor or transferor (Schedule B, Part III intro).
+  const partIIIRequired = partIRequired || x.hasForeignAccount === true || x.foreignTrust;
   return { required: partIRequired || partIIIRequired, partIRequired, partIIIRequired, '4': x.interest };
 }
 

@@ -67,8 +67,10 @@ function check(name, cond, detail) {
     socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, taxableInterest: 0, estimatedTaxPayments: 0,
     taxHomeForeign: true, test: 'bfr', usDays: rangeDays(2026, '2026-03-02', '2026-03-12'), qualifyingDays: 365,
     totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0,
-    accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }], lastState: 'FL'
+    accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }], foreignTrust: false, lastState: 'FL'
   };
+  check('foreign trust question is asked and maps to the input', ids(answers).includes('foreignTrust') && toOptimizerInput(answers).ret.foreignTrust === false && toOptimizerInput({ ...answers, foreignTrust: true }).ret.foreignTrust === true);
+  check('flow: a missing foreign trust answer keeps the interview open', firstUnanswered(graph, { ...answers, foreignTrust: undefined }).id === 'foreignTrust');
   check('flow: every visible question is answered', firstUnanswered(graph, answers) === null, String(firstUnanswered(graph, answers) && firstUnanswered(graph, answers).id));
   const input = toOptimizerInput(answers);
   check('mapping: days abroad is 365 minus US days, foreign account flagged', input.feie.fullDaysAbroad === 354 && input.ret.hasForeignAccount === true && input.feie.foreignWorkdays === 250);

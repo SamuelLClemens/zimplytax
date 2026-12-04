@@ -184,6 +184,7 @@ function additionalChildTaxCredit(s, lines, x, figures, flags) {
   const a = { '16a': s['12'] - s['14'] };
   s.partIIA = a;
   if (a['16a'] <= 0) return;
+  a['16bCount'] = x.children;   // the number printed in the box beside line 16b
   a['16b'] = x.children * fig(figures, 'additionalChildTaxCredit.perChild');
   if (a['16b'] <= 0) return;
   a['17'] = Math.min(a['16a'], a['16b']);

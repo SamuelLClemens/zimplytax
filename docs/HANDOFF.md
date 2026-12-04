@@ -1,26 +1,27 @@
 # Handoff: 2026-12-04
 
 ## Shipped
-- T9 fun and polish | guide moods (`site/icons/guide-cheer|think|calm.svg`, `site/js/lib/ui.js`), confetti on finishing the questions (review screen), on the result and on the finished forms, `prefers-reduced-motion` removes confetti and loops, dark-mode focus colour, named radio groups, errors focus the field with `aria-invalid`, hidden W-2 file inputs out of the Tab order, calendar months are h2, safe-area insets on banner, footer, update bar and sides, an announce live region, and a **Lock** button on `#/save` (shown only while unlocked; calls `vault.lock()`, autosave stops). Tests: lock cases in `scripts/test_store.js`; `scripts/verify_polish.py` (366 checks: contrast, names, heading order, Tab order and focus ring, moods, celebrations, reduced motion, insets 47/34/44, Lock, same-origin).
-- Earlier: T1 to T8 (PRs 1 to 14).
+- T7 form fixes after an independent Opus review | PR (this branch `fix/t7-form-defects`): Schedule 8812 line 16b dollar amount now goes to the result box (`f2_4`) and the child count to `f2_3` (engine key `16bCount`); Schedule 1 line 8d prints without a minus sign (the form prints the parentheses); Form 1116 line 1a fills column A and the total; Schedule B Part III is left blank when the foreign account question was not answered, and the FBAR box is ticked only when 7a is Yes; Form 1040 lines 27a, 13a and 23 stay blank when the engine flags them "not computed".
+- Stronger tests: `scripts/test_forms.js` (CI, node): no field shared by two lines, 16b split, 8d positive, 1116 1a, blank rules, Part III, every non-zero line mapped. `scripts/forms_harness.js`: an empty field is no longer read as 0, check boxes (filing status, 7a, FBAR) are read back, blank lines must be empty. `scripts/check_form_maps.py` exits 1 when a mapped field is missing from the PDF.
+- Earlier: T1 to T9 merged (PRs 1 to 15).
 
 ## Verified
-- `check.py` all ok; `jsc -m` test_engine, test_feie, test_optimize, test_interview, test_w2, test_store: ALL PASS.
-- Headless Chrome: `verify_polish.py`, `verify_interview.py`, `verify_w2.py`, `verify_store.py` all ALL PASS (polish at 1440 and 375, light and dark).
+- `check.py` all ok; `jsc -m` test_engine, test_feie, test_optimize, test_interview, test_forms: ALL PASS.
+- `python3 -I scripts/verify_forms.py . OUT` in headless Chrome: 32 filled returns, 2317 field comparisons, same-origin, ALL PASS.
 
 ## Not done / known issues
-- No manual theme toggle: dark follows the system (saving a preference would need storage, which stays opt-in).
-- Not checked with a real screen reader (VoiceOver); the checks are structural (names, order, live regions, focus).
-- Form 1116 is the 2025 edition; FBAR and MAGI rules have one source each; overtime under the FEIE is UNVERIFIED.
-- `test_w2.js`, `test_interview.js` and the verify scripts are not in the CI workflow yet.
+- Still open from the review: Form 8938 has no code (listed in PLAN, needs a slice); Schedule B Part III line 8 and the 7b country are not filled; 1040 line 12b and the 8812 Yes/No boxes are not ticked; Form 1116 general-category box and Part II column (t); Form 1116 kept with a zero credit in one case; Form 2555 line 25 blank rule; `unmappedLines` ignores zero lines.
+- UNVERIFIED (IRS instructions not read): Form 1116 line 3a contents (QBI and Schedule 1-A), whether Form 1116 Schedule B (carryover) is required, minus sign versus parentheses on 1040 line 8 and Schedule 1 lines 9 and 10.
+- Form 1116 is the 2025 edition: rebuild its map when the 2026 form is published (scheduled task pulls it in January and February).
+- Not covered: a real second browser tab for the cross-tab delete; `test_w2.js` and `test_interview.js` are not in CI.
 
 ## Open decisions (need the owner)
-1. G2 who reviews the golden returns (needed before T7) | recommended: name them now
-2. G3 final 2026 IRS PDFs (scheduled task pulls them in Jan and Feb) | recommended: keep
-3. G1 sign-off route: the organization rule sends legal questions to Omer Hanegbi or Omri Siri | recommended: keep until the owner says otherwise here
+1. G2 who reviews the golden returns (before the launch gate) | recommended: name them now
+2. G1 sign-off route: organization rule sends legal questions to Omer Hanegbi or Omri Siri | recommended: keep until the owner says otherwise in the chat
+3. Form 8938 slice | recommended: yes, next
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/ZimplyTax
-> Read CLAUDE.md, docs/SUBSESSIONS.md and docs/HANDOFF.md. Run /slice for slice T10: accuracy and launch gate (needs G1 and G2 sign-offs from the owner).
-> Out of scope: new features.
+> Read CLAUDE.md, docs/SUBSESSIONS.md and docs/HANDOFF.md. Close the remaining form gaps listed under Not done (start with Schedule B Part III line 8 and 7b, 1040 line 12b, the 8812 Yes/No boxes), then add Form 8938 if the owner agrees. Each with a test that can fail.
+> Out of scope: launch gate (T10), 2026 Form 1116 map (wait for the form).

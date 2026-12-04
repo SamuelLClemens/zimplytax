@@ -15,9 +15,12 @@ const fixture = await get("fixtures/forms-cases.json");
 const out = { cases: [], problems: [] };
 
 function expectedFor(map, key, v) {
+  if (map.printAbs && map.printAbs.includes(key)) v = Math.abs(v);
   if (map.fixed && map.fixed[key] !== undefined) return Number(v.toFixed(map.fixed[key]));
   return v;
 }
+// An empty field is NOT zero: Number("") is 0, which would hide an unwritten field.
+const num = (s) => (s === undefined || s === "" ? NaN : Number(s));
 
 async function check(id, option, input) {
   const items = selectForms(option, input);
@@ -30,22 +33,54 @@ async function check(id, option, input) {
     const back = await readBack(res.perForm[item.id]);
     for (const [key, v] of Object.entries(item.values)) {
       if (typeof v !== "number") continue;
+      if ((item.blank || []).includes(key)) {
+        // flagged "not computed": every field of the line must be empty
+        for (const name of [].concat((map.text || {})[key] || [])) {
+          const full = Object.keys(back).filter((n) => n === name || n.endsWith("." + name));
+          compared++;
+          if (full.length !== 1 || back[full[0]] !== "") out.problems.push(id + " " + item.id + " line " + key + ": should be blank, pdf has '" + back[full[0]] + "'");
+        }
+        continue;
+      }
       if (map.text && map.text[key]) {
         for (const name of [].concat(map.text[key])) {
           const full = Object.keys(back).filter((n) => n === name || n.endsWith("." + name));
-          const got = full.length === 1 ? Number(back[full[0]]) : NaN;
+          const got = full.length === 1 ? num(back[full[0]]) : NaN;
           compared++;
           if (got !== expectedFor(map, key, v)) out.problems.push(id + " " + item.id + " line " + key + ": engine " + v + ", pdf " + (full.length === 1 ? back[full[0]] : "missing"));
         }
       } else if (map.decimal && map.decimal[key]) {
         const [a, b] = map.decimal[key].map((name) => Object.keys(back).find((n) => n.endsWith("." + name)));
-        const got = Number(back[a] + "." + back[b]);
+        const got = back[a] === "" || back[b] === "" ? NaN : Number(back[a] + "." + back[b]);
         compared++;
         if (got !== Number(v.toFixed(3))) out.problems.push(id + " " + item.id + " line " + key + ": engine " + v + ", pdf " + got);
       }
     }
   }
-  const { PDFDocument } = await import("./js/vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js");
+  const { PDFDocument, PDFCheckBox } = await import("./js/vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js");
+  // Check boxes, read back from the saved files: filing status and Schedule B Part III.
+  const checked = async (fid) => {
+    const d = await PDFDocument.load(res.perForm[fid]);
+    return d.getForm().getFields().filter((f) => f instanceof PDFCheckBox && f.isChecked()).map((f) => f.getName());
+  };
+  const has = (names, leaf) => names.some((n) => n === leaf || n.endsWith("." + leaf));
+  if (items.some((i) => i.id === "f1040")) {
+    const on = await checked("f1040");
+    const want = maps.f1040.status[input.filingStatus];
+    if (!has(on, want)) out.problems.push(id + " f1040: filing status box not checked (" + input.filingStatus + ")");
+    for (const [s, leaf] of Object.entries(maps.f1040.status)) if (s !== input.filingStatus && has(on, leaf)) out.problems.push(id + " f1040: wrong filing status box checked (" + s + ")");
+    compared += 1;
+  }
+  const sb = items.find((i) => i.id === "f1040sb");
+  if (sb) {
+    const on = await checked("f1040sb");
+    const p = maps.f1040sb.partIII;
+    const wantYes = sb.partIII && sb.partIII.foreign === true, wantNo = sb.partIII && sb.partIII.foreign === false;
+    if (has(on, p.foreignAccountYes) !== !!wantYes) out.problems.push(id + " f1040sb: 7a Yes box " + (wantYes ? "not checked" : "checked by mistake"));
+    if (has(on, p.foreignAccountNo) !== !!wantNo) out.problems.push(id + " f1040sb: 7a No box " + (wantNo ? "not checked" : "checked by mistake"));
+    if (!wantYes && (has(on, p.fbarYes) || has(on, p.fbarNo))) out.problems.push(id + " f1040sb: FBAR box checked although 7a is not Yes");
+    compared += 3;
+  }
   const pages = (await PDFDocument.load(res.combined)).getPageCount();
   out.cases.push({ id, forms: res.forms.map((f) => f.id).join(" "), compared, pages, bytes: res.combined.length });
 }

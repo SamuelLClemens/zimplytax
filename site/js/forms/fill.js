@@ -36,8 +36,10 @@ export function fillOne(pdfDoc, map, item, input) {
   const find = resolver(form);
   const written = [];
   const put = (line, name, text) => { setText(form, find(name), text); written.push({ line, field: name, text }); };
-  for (const [key, v] of Object.entries(item.values)) {
-    if (typeof v !== "number") continue;
+  for (const [key, raw] of Object.entries(item.values)) {
+    if (typeof raw !== "number") continue;
+    if ((item.blank || []).includes(key)) continue;                       // flagged "not computed": leave blank
+    const v = map.printAbs && map.printAbs.includes(key) ? Math.abs(raw) : raw;   // the form prints the parentheses
     if (map.text && map.text[key]) {
       for (const name of [].concat(map.text[key])) put(key, name, formatValue(map, key, v));
     } else if (map.decimal && map.decimal[key]) {
@@ -55,7 +57,8 @@ export function fillOne(pdfDoc, map, item, input) {
   if (item.id === "f1040sb" && item.partIII) {
     const p = map.partIII;
     check(item.partIII.foreign ? p.foreignAccountYes : p.foreignAccountNo, true);
-    if (item.partIII.fbar !== undefined) check(item.partIII.fbar ? p.fbarYes : p.fbarNo, true);
+    // The FBAR question is only asked when the answer above is Yes.
+    if (item.partIII.foreign && item.partIII.fbar !== undefined) check(item.partIII.fbar ? p.fbarYes : p.fbarNo, true);
   }
   return written;
 }

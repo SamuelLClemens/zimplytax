@@ -140,8 +140,7 @@ and 1440) or in test output, PR, then `/handoff`.
 - **T10 Accuracy and launch gate (Opus).** G1 and G2 signed, disclaimer screen, banner removed.
 
 ## Audit 2026-12-04 backlog (report: `docs/audit-2026-12-04-full.md`; letters are its findings)
-Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38). Open, no sign-off needed, highest first:
-- I: the forms screen "left blank" list names forms that are not in the file (next fix).
+Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (PR 41: the forms screen "left blank" list names only forms that are in the file). Open, no sign-off needed, highest first:
 - F: a screen error shows "not found" (`app.js` catch); `result.js` shows raw engine error text. Show an honest error screen with a way back.
 - D rest: `check_form_maps.py` (needs pypdf) and the six `verify_*.py` browser proofs do not run in CI.
 - O: add a test that every page of the combined PDF carries the practice stamp (measured by hand: 11 of 11).

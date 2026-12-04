@@ -68,7 +68,7 @@ that does not run; L = hygiene.
 | F | M | Any error inside a screen shows "not found" | `app.js` lines 48 to 52 catch every exception and show the not-found screen; `result.js` shows the engine's raw error text | Open |
 | G | L | Constants outside `tax-2026.json` | 365 and 366 in `feie.js` and `lib/interview.js`, `THOUSANDTHS` in `feie.js`, further literals in `result.js`, `forms.js`, `screens/interview.js`. None is a tax amount; the day counts are calendar facts | Open |
 | H | M | Schedule 8812 line 21 ignores the Additional Medicare Tax worksheet | `federal.js` line 221 adds boxes 4 and 6 only. Population: three or more children, the foreign tax credit path, Medicare wages over 200,000. Effect on a return: unknown (no golden case yet). UNVERIFIED until the worksheet is read from the 2026 instructions | Open |
-| I | M | The forms screen tells the person to fill in forms that are not in the file | The file held Form 1040, Schedule 1, Schedule B and Form 2555; the "left blank" list still named Form 1116. The list is fixed text | Next fix (section 6) |
+| I | M | The forms screen tells the person to fill in forms that are not in the file | The file held Form 1040, Schedule 1, Schedule B and Form 2555; the "left blank" list still named Form 1116. The list was fixed text | Fixed, PR 41 |
 | J | M | Money fields show bare digits | The field shows 120000; the review screen shows $120,000 | Open |
 | K | M | Two phone screens are very long | At 375 px: calendar 4,711 px, review 4,141 px (28 rows, no groups). Next longest: forms 3,375 px | Open |
 | L | L | "What does this mean?" is a plain link | The project brief calls for an "explain it to me" bubble on every question. No icon, no bubble | Open |
@@ -131,13 +131,14 @@ https://www.ecfr.gov/current/title-26/section-1.911-4 (paragraph (d)(2)).
   8812 instructions; UNVERIFIED until read).
 - Owned by another slice: F2 (form-map slice of the master session).
 - Engineering backlog, no sign-off needed, listed in `docs/PLAN.md` under "Audit 2026-12-04
-  backlog": I, F, J, K, L, M, N, O, P, Q, G, E3, E5, the rest of D.
+  backlog": F, J, K, L, M, N, O, P, Q, G, E3, E5, the rest of D.
 
-## 6. Next fix
+## 6. Next fix (done in PR 41)
 
-Finding I is the highest open finding that needs no sign-off: it is on the main path (every
-person whose file has no Form 1116 sees it) and the cause is a fixed list. The fix builds the
-list from the forms that are in the file.
+Finding I was the highest open finding that needs no sign-off: it is on the main path (every
+person whose file has no Form 1116 saw it) and the cause was a fixed list. PR 41 builds the list
+from the forms that are in the file; `verify_interview.py` checks it at both widths (68 of 68).
+The next one in line is finding F.
 
 ## 7. Needs the owner
 

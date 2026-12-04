@@ -70,6 +70,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 | O1 | G2 for now: the owner reviews the golden returns; a visible "estimate, not tax advice" notice stays on the app (owner, 2026-12-04) | No professional is engaged yet. LAUNCH GATE: a paid tax professional (enrolled agent or CPA) checks the app before any public launch |
 | O2 | G1 for now: the owner signs legal items; each ships with a visible disclaimer (owner, 2026-12-04) | Owner decision; Claude still gives no legal advice |
 | O3 | Late filing of the 2025 return: later (owner, 2026-12-04) | Finish 2026 first; 2025 needs its own forms, figures and engine data. Backlog entry below |
+| T10 | `site/_headers` sends `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` (audit 2026-12-04, finding E) | Measured live on 2026-12-04: no frame protection, and the header said `strict-origin-when-cross-origin` while the page's meta tag says `no-referrer`. A meta tag cannot forbid framing, so it needs a response header. The CSP itself is unchanged; `scripts/check.py` (network guard) keeps both lines |
 | T8 | Private repo for now | Matches ZimPost; making it public later lets anyone check the privacy promise (owner choice) |
 
 ## Gates and owner steps

@@ -5,6 +5,7 @@ import { selectForms } from "./select.js";
 const PDFLIB = "../vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js";
 const ORDER = ["f1040", "f1040s1", "f1040s1a", "f1040s2", "f1040s3", "f1040sb", "f1116", "f2555", "f1040s8", "f8959"];
 const FONT_SIZE = 9;
+const SMALL_FONT = 7;
 
 export function money(v) {
   return String(v);
@@ -24,10 +25,10 @@ function resolver(form) {
   };
 }
 
-function setText(form, name, text) {
+function setText(form, name, text, size = FONT_SIZE) {
   const f = form.getTextField(name);
   f.setText(text);
-  f.setFontSize(FONT_SIZE);
+  f.setFontSize(size);
 }
 
 // Country names for line 7b: unique, joined by commas, first line up to 40 characters, the rest on the second line.
@@ -58,6 +59,13 @@ export function fillOne(pdfDoc, map, item, input) {
       put(key, whole, w);
       put(key, frac, f);
     }
+  }
+  // Words and dates (Form 2555 Parts I to III): only keys the map names; a key with no field is a bug.
+  for (const [key, text] of Object.entries(item.texts || {})) {
+    const name = map.strings && map.strings[key];
+    if (!name) throw new Error("no text field named " + key + " in the map of " + item.id);
+    setText(form, find(name), text, (map.smallStrings || []).includes(key) ? SMALL_FONT : FONT_SIZE);
+    written.push({ line: key, field: name, text });
   }
   const check = (name, on) => { if (on) { form.getCheckBox(find(name)).check(); written.push({ line: name, field: name, text: "checked" }); } };
   for (const key of item.boxes || []) {

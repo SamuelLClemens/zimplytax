@@ -39,6 +39,16 @@ for fid, m in maps.items():
                 if not ok:
                     bad += 1
                     print(f"CHECK {fid} line {key} -> {leaf}: row text '{(texts or ['?'])[0][-60:]}'")
+# Words and dates (map "strings"): the field must exist in the PDF.
+for fid, m in maps.items():
+    if not isinstance(m, dict) or not m.get("strings"):
+        continue
+    names = {str(a.get_object().get("/T")) for page in pypdf.PdfReader(ROOT / "site" / m["file"]).pages for a in page.get("/Annots", []) if a.get_object().get("/T") is not None}
+    for key, leaf in m["strings"].items():
+        checked += 1
+        if leaf not in names:
+            missing += 1
+            print(f"MISSING {fid} text {key} -> {leaf}: no such field in the PDF")
 # Check boxes (map "boxes"): the field must be a button in the PDF, and the printed word beside it must be the
 # answer the key claims (Yes or No to the right of a 8812 box; the category letter "d" to the left of the Form 1116 box).
 BOX_TEXT = {("f1040s8", "No"): ("right", "No"), ("f1040s8", "Yes"): ("right", "Yes"), ("f1116", "generalCategory"): ("left", "d")}

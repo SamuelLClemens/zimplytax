@@ -1,3 +1,5 @@
+import { part23Texts } from "./f2555-text.js";
+
 // Which forms a return needs, and the line values to print on each. Pure: no PDF code here.
 // option = one entry of optimize().options (the chosen method); input = the return input.
 
@@ -25,7 +27,7 @@ export function selectForms(option, input, figures) {
   // line 14 (taxes available for credit) is 0 as well, all the foreign tax belongs to excluded income and
   // the form says nothing: it is left out.
   if (option.form1116 && (option.form1116.credit > 0 || option.form1116.lines["14"] > 0)) out.push({ id: "f1116", values: option.form1116.lines, boxes: ["generalCategory"] });
-  if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines, blank: blankLines(option.form2555.flags) });
+  if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines, blank: blankLines(option.form2555.flags), texts: part23Texts(input && input.form2555Info) });
   if (r.schedule8812) out.push(schedule8812Item(r.schedule8812, figures));
   return out;
 }

@@ -116,6 +116,17 @@ async function check(id, option, input) {
       compared += 3;
     }
   }
+  // Form 2555 words and dates (Parts I to III): every mapped text field holds exactly what the item asks for, else it is empty.
+  for (const item of items) {
+    if (item.id !== "f2555") continue;
+    const back = await readBack(res.perForm.f2555);
+    for (const [key, leaf] of Object.entries(maps.f2555.strings)) {
+      const full = Object.keys(back).filter((n) => n === leaf || n.endsWith("." + leaf));
+      const want = (item.texts || {})[key] || "";
+      compared++;
+      if (full.length !== 1 || back[full[0]] !== want) out.problems.push(id + " f2555 text " + key + ": want '" + want + "', pdf '" + (full.length === 1 ? back[full[0]] : "missing") + "'");
+    }
+  }
   const pages = (await PDFDocument.load(res.combined)).getPageCount();
   out.cases.push({ id, forms: res.forms.map((f) => f.id).join(" "), compared, pages, bytes: res.combined.length });
 }

@@ -109,6 +109,7 @@ export function toOptimizerInput(answers) {
     spouseBlind: mfj && b("spouseBlind"),
     canBeClaimedAsDependent: b("canBeClaimedAsDependent"),
     hasForeignAccount: Array.isArray(answers.accounts) && answers.accounts.length > 0,
+    foreignTrust: typeof answers.foreignTrust === "boolean" ? answers.foreignTrust : undefined,
     mainHomeInUSMoreThanHalfYear: usDays > DAYS_IN_YEAR / 2,
     federalPublicBenefitEligible: true
   };

@@ -60,7 +60,8 @@
    "taxpayerAge65": "Page2[0].c2_5[0]",
    "taxpayerBlind": "Page2[0].c2_6[0]",
    "spouseAge65": "Page2[0].c2_7[0]",
-   "spouseBlind": "Page2[0].c2_8[0]"
+   "spouseBlind": "Page2[0].c2_8[0]",
+      "spouseItemizes": "Page2[0].c2_3[0]"
   }
  },
  "f1040s1": {
@@ -135,7 +136,11 @@
    "foreignAccountYes": "Page1[0].TagcorrectingSubform[0].c1_1[0]",
    "foreignAccountNo": "Page1[0].TagcorrectingSubform[0].c1_1[1]",
    "fbarYes": "Page1[0].c1_2[0]",
-   "fbarNo": "Page1[0].c1_2[1]"
+   "fbarNo": "Page1[0].c1_2[1]",
+    "countryLine1": "f1_65[0]",
+    "countryLine2": "f1_66[0]",
+    "trustYes": "Page1[0].c1_3[0]",
+    "trustNo": "Page1[0].c1_3[1]"
   }
  },
  "f2555": {

@@ -14,7 +14,7 @@ export function selectForms(option, input) {
   if (r.scheduleB && r.scheduleB.required) {
     out.push({ id: "f1040sb", values: r.scheduleB.partIRequired ? { 2: r.scheduleB["4"], 4: r.scheduleB["4"] } : {},
       // Part III is answered only when the person answered the foreign account question (never a silent "No").
-      partIII: r.scheduleB.partIIIRequired && typeof input.hasForeignAccount === "boolean" ? { foreign: input.hasForeignAccount } : null });
+      partIII: r.scheduleB.partIIIRequired && typeof input.hasForeignAccount === "boolean" ? { foreign: input.hasForeignAccount, trust: typeof input.foreignTrust === "boolean" ? input.foreignTrust : undefined } : null });
   }
   if (option.form1116) out.push({ id: "f1116", values: option.form1116.lines });
   if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines });

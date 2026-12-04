@@ -30,6 +30,16 @@ function setText(form, name, text) {
   f.setFontSize(FONT_SIZE);
 }
 
+// Country names for line 7b: unique, joined by commas, first line up to 40 characters, the rest on the second line.
+export function splitCountries(list) {
+  const names = [...new Set(list.map((c) => String(c || "").trim()).filter(Boolean))];
+  let a = "";
+  let i = 0;
+  while (i < names.length && (a ? a + ", " + names[i] : names[i]).length <= 40) { a = a ? a + ", " + names[i] : names[i]; i++; }
+  if (!a && names.length) { a = names[0].slice(0, 40); i = 1; }
+  return [a, names.slice(i).join(", ")];
+}
+
 // Fills one template. Returns the list of what was written: [{ line, field, text }].
 export function fillOne(pdfDoc, map, item, input) {
   const form = pdfDoc.getForm();
@@ -52,13 +62,21 @@ export function fillOne(pdfDoc, map, item, input) {
   const check = (name, on) => { if (on) { form.getCheckBox(find(name)).check(); written.push({ line: name, field: name, text: "checked" }); } };
   if (item.id === "f1040") {
     check(map.status[input.filingStatus], true);
-    for (const [flag, name] of Object.entries(map.flags)) check(name, input[flag] === true && !(flag.startsWith("spouse") && input.filingStatus !== "mfj"));
+    for (const [flag, name] of Object.entries(map.flags)) check(name, input[flag] === true && (flag === "spouseItemizes" ? input.filingStatus === "mfs" : !(flag.startsWith("spouse") && input.filingStatus !== "mfj")));
   }
   if (item.id === "f1040sb" && item.partIII) {
     const p = map.partIII;
     check(item.partIII.foreign ? p.foreignAccountYes : p.foreignAccountNo, true);
     // The FBAR question is only asked when the answer above is Yes.
     if (item.partIII.foreign && item.partIII.fbar !== undefined) check(item.partIII.fbar ? p.fbarYes : p.fbarNo, true);
+    // Line 7b: the countries, only when the FBAR is required (the line says "if you are required to file").
+    if (item.partIII.foreign && item.partIII.fbar === true && item.partIII.countries && item.partIII.countries.length) {
+      const [a, b] = splitCountries(item.partIII.countries);
+      put("7b", p.countryLine1, a);
+      if (b) put("7b", p.countryLine2, b);
+    }
+    // Line 8 (foreign trust): never a silent No. Ticked only when the person answered.
+    if (typeof item.partIII.trust === "boolean") check(item.partIII.trust ? p.trustYes : p.trustNo, true);
   }
   return written;
 }
@@ -71,6 +89,7 @@ export async function buildPdfs(ctx) {
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const sb = items.find((i) => i.id === "f1040sb");
   if (sb && sb.partIII && ctx.fbarRequired !== undefined) sb.partIII.fbar = ctx.fbarRequired;
+  if (sb && sb.partIII && ctx.countries) sb.partIII.countries = ctx.countries;
   const combined = await PDFDocument.create();
   const perForm = {};
   const written = {};

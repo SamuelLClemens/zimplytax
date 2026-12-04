@@ -170,6 +170,11 @@
       "example": "Bank Hapoalim, country Israel, highest balance 18000. Tap \"Add another account\" for the next one. No accounts: tap Next."
     },
     {
+      "id": "foreignTrust", "type": "yesno", "title": "In 2026, did you get money from a foreign trust, or set one up or put money into one?",
+      "explain": "A trust is an arrangement where one person holds assets for another. A foreign trust is one set up outside the US. Most people have none: answer no. If you answer yes, you may also need Form 3520, which I do not fill in for you.",
+      "example": "You only have a bank account and a salary: no."
+    },
+    {
       "id": "lastState", "type": "choice", "title": "Which US state did you live in last?",
       "options": [
         { "value": "FL", "label": "Florida" },

@@ -24,7 +24,7 @@ const num = (s) => (s === undefined || s === "" ? NaN : Number(s));
 
 async function check(id, option, input) {
   const items = selectForms(option, input);
-  const res = await buildPdfs({ option, input, fbarRequired: input.hasForeignAccount === true, loadBytes, maps });
+  const res = await buildPdfs({ option, input, fbarRequired: input.hasForeignAccount === true, countries: ["Israel", "Cyprus"], loadBytes, maps });
   let compared = 0;
   for (const item of items) {
     const map = maps[item.id];
@@ -70,6 +70,10 @@ async function check(id, option, input) {
     if (!has(on, want)) out.problems.push(id + " f1040: filing status box not checked (" + input.filingStatus + ")");
     for (const [s, leaf] of Object.entries(maps.f1040.status)) if (s !== input.filingStatus && has(on, leaf)) out.problems.push(id + " f1040: wrong filing status box checked (" + s + ")");
     compared += 1;
+    // Line 12b (spouse itemizes) is ticked only on a separate return where the input says so.
+    const want12b = input.filingStatus === "mfs" && input.spouseItemizes === true;
+    if (has(on, maps.f1040.flags.spouseItemizes) !== want12b) out.problems.push(id + " f1040: 12b box " + (want12b ? "not checked" : "checked by mistake"));
+    compared += 1;
   }
   const sb = items.find((i) => i.id === "f1040sb");
   if (sb) {
@@ -79,6 +83,17 @@ async function check(id, option, input) {
     if (has(on, p.foreignAccountYes) !== !!wantYes) out.problems.push(id + " f1040sb: 7a Yes box " + (wantYes ? "not checked" : "checked by mistake"));
     if (has(on, p.foreignAccountNo) !== !!wantNo) out.problems.push(id + " f1040sb: 7a No box " + (wantNo ? "not checked" : "checked by mistake"));
     if (!wantYes && (has(on, p.fbarYes) || has(on, p.fbarNo))) out.problems.push(id + " f1040sb: FBAR box checked although 7a is not Yes");
+    compared += 3;
+    // Line 8 (foreign trust): ticked only when the input answers it. Line 7b: countries only when 7a Yes and FBAR required.
+    const wantTY = sb.partIII && sb.partIII.trust === true, wantTN = sb.partIII && sb.partIII.trust === false;
+    if (has(on, p.trustYes) !== !!wantTY) out.problems.push(id + " f1040sb: 8 Yes box " + (wantTY ? "not checked" : "checked by mistake"));
+    if (has(on, p.trustNo) !== !!wantTN) out.problems.push(id + " f1040sb: 8 No box " + (wantTN ? "not checked" : "checked by mistake"));
+    const w7b = res.written.f1040sb.filter((w) => w.line === "7b").map((w) => w.text);
+    const want7b = wantYes && input.hasForeignAccount === true;
+    if (want7b && w7b[0] !== "Israel, Cyprus") out.problems.push(id + " f1040sb: 7b should read Israel, Cyprus, got " + JSON.stringify(w7b));
+    if (!want7b && w7b.length) out.problems.push(id + " f1040sb: 7b filled although 7a is not Yes");
+    const back7b = await readBack(res.perForm.f1040sb);
+    if (want7b && !Object.entries(back7b).some(([k, v]) => k.endsWith(p.countryLine1) && v === "Israel, Cyprus")) out.problems.push(id + " f1040sb: 7b text not in the saved PDF");
     compared += 3;
   }
   const pages = (await PDFDocument.load(res.combined)).getPageCount();
@@ -90,6 +105,12 @@ for (const name of list.files) {
   const input = { ...fx.input };
   const result = computeReturn(input, figures);
   await check(fx.id, { result, form1116: null, form2555: null }, input);
+}
+// Variants that exercise the new boxes: a separate return whose spouse itemizes, with each trust answer.
+for (const [tag, extra] of [["trust-yes", { foreignTrust: true }], ["trust-no", { foreignTrust: false }]]) {
+  const fx = await get("golden/f05-mfs-feie-interest.json");
+  const input = { ...fx.input, spouseItemizes: true, ...extra };
+  await check(fx.id + "+" + tag, { result: computeReturn(input, figures), form1116: null, form2555: null }, input);
 }
 for (const c of fixture.cases) {
   const r = optimize(c.input, figures);

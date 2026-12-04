@@ -4,6 +4,7 @@
 // The PDF read-back itself runs in Chrome (scripts/verify_forms.py).
 // Run: `node scripts/test_forms.js` or `jsc -m scripts/test_forms.js` from the repo root.
 import { selectForms, blankLines, unmappedLines } from '../site/js/forms/select.js';
+import { splitCountries } from '../site/js/forms/fill.js';
 import { computeReturn } from '../site/js/tax/federal.js';
 import { optimize } from '../site/js/tax/optimize.js';
 
@@ -81,6 +82,22 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('Part III: yes is passed on', yes && yes.partIII && yes.partIII.foreign === true);
   check('Part III: no is passed on', no && no.partIII === null || (no && no.partIII && no.partIII.foreign === false));
   check('Part III: unanswered question is left blank (no silent No)', !unanswered || unanswered.partIII === null);
+}
+
+// 6b. Schedule B line 8 (foreign trust) and line 7b (countries).
+{
+  const base = { ...golden('f03-single-no-feie.json'), taxableInterest: 2000, hasForeignAccount: true };
+  const t = (v) => forms(asOption({ ...base, foreignTrust: v }), { ...base, foreignTrust: v }).f1040sb.partIII.trust;
+  check('line 8: yes is passed on', t(true) === true);
+  check('line 8: no is passed on', t(false) === false);
+  check('line 8: unanswered stays blank (no silent No)', t(undefined) === undefined);
+  const lone = { ...golden('f03-single-no-feie.json'), taxableInterest: 0, hasForeignAccount: false, foreignTrust: true };
+  check('a foreign trust makes Part III required even with no accounts and little interest', !!forms(asOption(lone), lone).f1040sb);
+  check('line 7b: one country', JSON.stringify(splitCountries(['Israel'])) === '["Israel",""]');
+  check('line 7b: duplicates and blanks dropped', JSON.stringify(splitCountries(['Israel', ' Israel ', '', 'Cyprus'])) === '["Israel, Cyprus",""]');
+  const many = splitCountries(['United Arab Emirates', 'Switzerland', 'Luxembourg', 'Netherlands']);
+  check('line 7b: long list continues on the second line', many[0].length <= 40 && many[1].length > 0 && (many[0] + ', ' + many[1]).split(', ').length === 4, JSON.stringify(many));
+  check('line 7b: nothing when there are no names', JSON.stringify(splitCountries([])) === '["",""]');
 }
 
 // 7. Every non-zero line of every golden return and fixture option has a field.

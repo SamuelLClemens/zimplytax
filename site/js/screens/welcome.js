@@ -1,5 +1,6 @@
 import { h } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
+import { guide } from "../lib/ui.js";
 
 function card(dotClass, symbol, titleKey, textKey) {
   return h("li", { class: "card" },
@@ -9,7 +10,7 @@ function card(dotClass, symbol, titleKey, textKey) {
 
 export function welcome() {
   return h("section", { class: "hero" },
-    h("img", { class: "guide bob", src: "icons/guide.svg", alt: "", width: "200", height: "200" }),
+    guide("happy", 200, "bob"),
     h("h1", { tabindex: "-1" }, t("welcome.hi")),
     h("p", { class: "lead" }, t("welcome.lead")),
     h("ul", { class: "cards" },

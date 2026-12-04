@@ -62,7 +62,7 @@ export function buildCalendar(year, selected, onChange) {
       buttons.set(key, btn);
       cells.push(btn);
     }
-    return h("section", { class: "cal-month" }, h("h3", {}, name),
+    return h("section", { class: "cal-month" }, h("h2", {}, name),
       h("div", { class: "cal-grid" }, WEEK.map((w) => h("span", { class: "cal-wd", "aria-hidden": "true" }, w)), cells));
   });
   paint();

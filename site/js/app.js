@@ -3,6 +3,7 @@
 import { clear } from "./lib/dom.js";
 import { loadStrings, t } from "./lib/i18n.js";
 import { isDirty, watchInputs } from "./lib/dirty.js";
+import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
 import { welcome } from "./screens/welcome.js";
 import { interview } from "./screens/interview.js";
@@ -62,6 +63,12 @@ function showVersion(version) {
   line.textContent = `${t("version.label")} ${version}`;
 }
 
+// Answers live only in memory (saving is opt-in), so a reload would start the interview over.
+// With any answer given, or text typed and not yet stored, the update waits for the person's tap.
+function hasWorkInProgress() {
+  return isDirty() || Object.keys(getAnswers()).length > 0;
+}
+
 function showUpdateReady(reload) {
   const bar = document.getElementById("update");
   const go = document.getElementById("update-go");
@@ -78,7 +85,7 @@ async function boot() {
   watchInputs(view);
   window.addEventListener("hashchange", render);
   render();
-  initUpdates({ onVersion: showVersion, onReady: showUpdateReady, isDirty });
+  initUpdates({ onVersion: showVersion, onReady: showUpdateReady, isDirty: hasWorkInProgress });
 }
 
 boot();

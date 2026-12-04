@@ -130,6 +130,31 @@ try:
        v3 in (c.value("document.getElementById('version').textContent") or ""),
        c.value("document.getElementById('version').textContent"))
 
+    # Update with answers in memory: saving is opt-in, so a reload would start the interview over.
+    c.value("window.__marker=3;window.__n=-1;import('./js/lib/answers.js').then(m=>{m.setAnswer('status','single');window.__n=Object.keys(m.getAnswers()).length})")
+    c.sleep(400)
+    bump("cccc")
+    c.value("document.dispatchEvent(new Event('visibilitychange'))")
+    shown = False
+    for _ in range(40):
+        c.sleep(250)
+        try:
+            if c.value("!document.getElementById('update').hidden"):
+                shown = True
+                break
+        except Exception:
+            pass
+    c.sleep(600)
+    c.value("window.__n=-1;import('./js/lib/answers.js').then(m=>{window.__n=Object.keys(m.getAnswers()).length})")
+    c.sleep(400)
+    ok("update with answers in memory shows the bar and keeps the answers",
+       shown and c.value("window.__marker") == 3 and c.value("window.__n") == 1,
+       {"bar": shown, "marker": c.value("window.__marker"), "answers": c.value("window.__n")})
+    shot(c, OUT / "update-bar-answers-375.png", 375, 812)
+    bar = c.value("(()=>{const b=document.getElementById('update').getBoundingClientRect(); return [Math.round(b.left), Math.round(innerWidth - b.right), Math.round(b.height), innerWidth]})()")
+    ok("update bar with its warning fits at 375", bar[0] >= 0 and bar[1] >= 0 and bar[2] <= 160, bar)
+    shot(c, OUT / "update-bar-answers-1440.png", 1440, 900)
+
     # The return-to-app check runs while the server is stopped; Chrome logs that refused
     # fetch of asset-manifest.json as a network error. That one is expected; nothing else is.
     def expected(e):

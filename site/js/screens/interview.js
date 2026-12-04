@@ -99,7 +99,7 @@ export async function interview(params) {
         : h("a", { class: "link", href: "#/" }, "Back to the start")));
 
   const photo = q.id === "wages"
-    ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, "Fill in boxes 1, 2, 4 and 6 from a picture of my W-2")) : null;
+    ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, "Fill in boxes 1, 2, 4, 5 and 6 from a picture of my W-2")) : null;
   const mascot = guide("happy", 56, "small");
   return h("section", { class: "interview" },
     h("div", { class: "progress-row" },

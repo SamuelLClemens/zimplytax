@@ -54,7 +54,8 @@ try:
     manifest_ver = json.loads((SRV / "asset-manifest.json").read_text())["version"]
     ok("version line shows manifest version", ver and manifest_ver in ver, ver)
     caches = c.value("caches.keys()", wait=True)
-    ok("cache named zimplytax-<version>", caches == [f"zimplytax-{manifest_ver}"], caches)
+    # the PDF library lives in the version-free "zimplytax-vendor" cache (kept at install, audit F16)
+    ok("cache named zimplytax-<version>, plus the vendor cache", sorted(caches) == sorted([f"zimplytax-{manifest_ver}", "zimplytax-vendor"]), caches)
 
     for w, h, mobile in ((1440, 900, False), (375, 812, True)):
         for scheme in ("light", "dark"):

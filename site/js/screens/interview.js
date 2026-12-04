@@ -79,7 +79,7 @@ export async function interview(params) {
     e.preventDefault();
     if (q.type !== "info") {
       const raw = field.read();
-      const msg = validate(q, raw);
+      const msg = validate(q, raw, getAnswers());
       if (msg) {
         error.textContent = msg;
         const first = field.el.querySelector("input,button");

@@ -5,8 +5,9 @@ const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE = PREFIX + VERSION;
 const SKIP = ["asset-manifest.json", "sw.js"];
 // The picture reader (js/vendor/) is about 14 MB: not precached, kept after its first use so it
-// works offline. The folder name carries the version, so this cache never goes stale.
+// works offline. The PDF library is the one exception: it is kept at install (see PDF_LIB). The folder name carries the version, so this cache never goes stale.
 const VENDOR = "zimplytax-vendor";
+const PDF_LIB = "js/vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js";
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -15,6 +16,13 @@ self.addEventListener("install", (event) => {
     const urls = ["./", ...Object.keys(manifest.files).filter((p) => p !== "sw.js")];
     const cache = await caches.open(CACHE);
     await cache.addAll(urls.map((u) => new Request(u, { cache: "reload" })));
+    // The PDF library (about 0.5 MB) is needed to make the forms, so it is kept at install time, not on
+    // first use: the forms must work offline even if the person never made them while online. A failure
+    // here must not stop the install, so the library then falls back to first-use caching below.
+    try {
+      const vendor = await caches.open(VENDOR);
+      await vendor.add(new Request(PDF_LIB, { cache: "reload" }));
+    } catch (err) { /* first use will cache it */ }
     await self.skipWaiting();
   })());
 });

@@ -53,9 +53,16 @@ export function parseAmount(text) {
 }
 
 // Returns an error message, or null when the raw typed value is fine. raw is the form value.
-export function validate(q, raw) {
+// answers (optional) are the answers so far: two questions are checked against an earlier one.
+export function validate(q, raw, answers) {
   if (q.type === "money") {
-    return parseAmount(raw) === null ? "Please type a number, like 1200. Type 0 if there is none." : null;
+    const amount = parseAmount(raw);
+    if (amount === null) return "Please type a number, like 1200. Type 0 if there is none.";
+    const housing = answers && answers.housingExpenses;
+    if (q.id === "employerProvidedHousing" && typeof housing === "number" && amount > housing) {
+      return "This cannot be more than the " + housing.toLocaleString("en-US") + " you gave for the total housing cost. Check both numbers.";
+    }
+    return null;
   }
   if (q.type === "count") {
     const clean = String(raw).trim();
@@ -63,6 +70,10 @@ export function validate(q, raw) {
     const n = Number(clean);
     if (q.min !== undefined && n < q.min) return "The smallest number here is " + q.min + ".";
     if (q.max !== undefined && n > q.max) return "The biggest number here is " + q.max + ".";
+    const total = answers && answers.totalWorkdays;
+    if (q.id === "usWorkdays" && typeof total === "number" && n > total) {
+      return "This cannot be more than the " + total + " days you worked in all. Check both numbers.";
+    }
     return null;
   }
   if (q.type === "choice" || q.type === "yesno") return raw === undefined || raw === "" ? "Please pick one answer." : null;

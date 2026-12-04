@@ -1,8 +1,8 @@
 {
- "version": "ddb05e64b5",
+ "version": "4ba838c041",
  "files": {
   "index.html": "5df05ce58cce",
-  "sw.js": "73940f6123b3",
+  "sw.js": "ef09ce6bd493",
   "css/app.css": "21b36065dfa2",
   "css/tokens.css": "2f5d7e434bc6",
   "js/app.js": "8a63ff065a37",
@@ -16,7 +16,7 @@
   "js/lib/dom.js": "0d3adf888672",
   "js/lib/i18n.js": "0f74e6af2d3a",
   "js/lib/idb.js": "90b2b02301b1",
-  "js/lib/interview.js": "8ddc8a6d4d54",
+  "js/lib/interview.js": "147219fbb504",
   "js/lib/ocr.js": "8f9c8c2de3a3",
   "js/lib/saved.js": "350b6085a68c",
   "js/lib/ui.js": "bff35656167e",
@@ -25,7 +25,7 @@
   "js/lib/w2.js": "fb9a705e3fe5",
   "js/screens/disclaimer.js": "436f9e2d985a",
   "js/screens/forms.js": "a94d8acf7843",
-  "js/screens/interview.js": "f8d5d4b4a1a4",
+  "js/screens/interview.js": "6b6b84f3da03",
   "js/screens/privacy.js": "7c29efc78a22",
   "js/screens/result.js": "9699dc426965",
   "js/screens/review.js": "7f59cffbe4a3",

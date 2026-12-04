@@ -1,4 +1,5 @@
 """T5 proof: a fictional person answers every question and sees the optimizer result, at 375 and 1440 px.
+The run goes OFFLINE after the first load (service worker active, server stopped, network emulation off), so the whole interview, the result and the PDF are made with no network (F16 of the audit).
 Checks per screen: no horizontal scroll, tap targets >= 44 px, h1 focus. Also: validation error, back,
 explain bubble, edit from the review screen (a showIf change adds a question), progress, and that every
 request Chrome made was same-origin.
@@ -35,6 +36,14 @@ try:
         c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
         c.call("Page.navigate", url=BASE + "#/interview"); c.sleep(1200)
         c.call("Page.reload"); c.sleep(1200)
+        if w == 1440:
+            c.sleep(4000)  # let the service worker finish its precache
+            sw = c.value("navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))", wait=True)
+            ok("service worker active before going offline", sw is True, sw)
+            server.terminate(); server.wait()
+            c.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1)
+            c.call("Page.reload"); c.sleep(2000)
+            ok("OFFLINE (server stopped, network off): app renders after reload", bool(c.value("document.getElementById('view').innerText")), c.value("document.title"))
         seen = []
         def hashid():
             return c.value("location.hash")
@@ -136,7 +145,9 @@ try:
         ok(f"forms screen: Austin address, June 15, FBAR worksheet {w}", "Austin, TX 73301-0215" in ftext and "June 15, 2027" in ftext and "FBAR worksheet" in ftext and "$18,000" in ftext)
         layout("forms"); snap("forms")
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
-              or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]
+              or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error"
+                  # the update check asks for asset-manifest.json; offline that request is meant to fail quietly
+                  and not e["params"]["entry"].get("url", "").endswith("/asset-manifest.json"))]
     ok("no console errors", not errors, str(errors)[:300])
     events = list(c.events)
 finally:

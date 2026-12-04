@@ -48,6 +48,13 @@ function check(name, cond, detail) {
   check('navigation: back from wages is the previous visible question', neighbour(graph, {}, 'wages', -1).id === 'otherDependents' && neighbour(graph, {}, 'status', -1) === null);
 }
 
+// F15: the shekel help quotes the IRS yearly average page (2025 row, no 2026 row yet); keep both questions in step.
+{
+  const texts = ['israeliTax', 'housingExpenses'].map((id) => graph.questions.find((q) => q.id === id).explain);
+  check('F15: both shekel questions quote the 2025 IRS average of 3.451 and say there is no 2026 rate yet', texts.every((t) => t.includes('3.451') && t.includes('no 2026 rate')));
+  check('F15: the worked example divides by the same rate (40,000 / 3.451 = about 11,591)', Math.round(40000 / 3.451) === 11591 && graph.questions.find((q) => q.id === 'israeliTax').example.includes('11591'));
+}
+
 // 3. Validation.
 {
   check('parseAmount: commas and dollar sign', parseAmount('$85,000.50') === 85000.5 && parseAmount('12a') === null && parseAmount('') === null && parseAmount('-5') === null);

@@ -183,8 +183,8 @@
     {
       "id": "housingExpenses", "type": "money", "title": "How much did your housing cost in total in 2026, in US dollars?",
       "showIf": [{ "q": "claimHousing", "op": "yes" }],
-      "explain": "Count rent, utilities (not phone and TV), insurance and similar things for the place you live. Do not count buying a home or paying a mortgage.",
-      "example": "Rent 2,500 a month plus 150 utilities: type 31800."
+      "explain": "Count rent, utilities (not phone and TV), insurance and similar things for the place you live. Do not count buying a home or paying a mortgage. If you pay in shekels, divide by the shekels per dollar. The IRS yearly average page lists 3.451 for 2025 and no 2026 rate yet; the IRS accepts any posted rate that you use the same way every time.",
+      "example": "Rent 2,500 a month plus 150 utilities, all in dollars: type 31800. In shekels, divide the year total by the rate."
     },
     {
       "id": "housingLocation", "type": "choice", "title": "Where in Israel is your home?",
@@ -200,8 +200,8 @@
     },
     {
       "id": "israeliTax", "type": "money", "title": "How much income tax did you pay to Israel on your pay for 2026, in US dollars?",
-      "explain": "This is the tax from your pay slips or your Israeli yearly report, not National Insurance (Bituach Leumi) and not health tax. Change shekels to dollars with the yearly average rate from the IRS website. If you do not know yet, type 0, and come back to change it.",
-      "example": "You paid 40,000 shekels and the rate is 3.6: type 11111. None: type 0."
+      "explain": "This is the tax from your pay slips or your Israeli yearly report, not National Insurance (Bituach Leumi) and not health tax. To change shekels to dollars, divide by the shekels per dollar. The IRS yearly average page lists 3.451 shekels per dollar for 2025 and has no 2026 rate until the year is over. The IRS says it accepts any posted rate that you use the same way every time. If you do not know yet, type 0, and come back to change it.",
+      "example": "You paid 40,000 shekels and the rate is 3.451: 40,000 divided by 3.451 is about 11,591, so type 11591. None: type 0."
     },
     {
       "id": "ftcCarryover", "type": "money", "title": "Do you have unused foreign tax from earlier years that you could carry forward?",

@@ -90,11 +90,14 @@ export async function interview(params) {
         : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, "Back")
         : h("a", { class: "link", href: "#/" }, "Back to the start")));
 
+  const photo = q.id === "wages"
+    ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, "Fill in boxes 1, 2, 4 and 6 from a picture of my W-2")) : null;
   return h("section", { class: "interview" },
     h("div", { class: "progress-row" },
       h("progress", { max: String(total), value: String(index), "aria-label": "Progress" }),
       h("span", {}, "Question " + index + " of " + total)),
     h("h1", { tabindex: "-1" }, q.title),
     explainBlock(q),
+    photo,
     form);
 }

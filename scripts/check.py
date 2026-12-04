@@ -160,8 +160,30 @@ def check_dashes():
                 errs.append(f"{r}:{i}: em dash; use a comma, colon, period or ' - '")
     return errs
 
+def check_vendor():
+    """Self-hosted third-party code must match the SHA-256 list recorded next to it (and in docs/PLAN.md)."""
+    import hashlib
+    errs = []
+    for sums in sorted((SITE / "js" / "vendor").glob("*/SHA256SUMS")):
+        base = sums.parent
+        listed = {}
+        for line in sums.read_text().splitlines():
+            digest, _, name = line.partition("  ")
+            listed[name.strip()[2:] if name.strip().startswith("./") else name.strip()] = digest
+        for name, digest in listed.items():
+            f = base / name
+            if not f.is_file():
+                errs.append(f"{rel(f)}: listed in SHA256SUMS but missing")
+            elif hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+                errs.append(f"{rel(f)}: SHA-256 differs from SHA256SUMS")
+        for f in sorted(base.rglob("*")):
+            if f.is_file() and f.name != "SHA256SUMS" and str(f.relative_to(base)) not in listed:
+                errs.append(f"{rel(f)}: vendored file not listed in SHA256SUMS")
+    return errs
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes)]
+          ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes),
+          ("vendor", check_vendor)]
 
 def main():
     failed = 0

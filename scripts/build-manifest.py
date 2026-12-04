@@ -14,6 +14,7 @@ MANIFEST = SITE / "asset-manifest.json"
 INCLUDE = ["index.html", "sw.js", "css", "js", "data", "forms", "manifest.webmanifest", "icons"]
 EXCLUDE_SUFFIX = {".map"}
 EXCLUDE_NAME = {".DS_Store"}
+EXCLUDE_DIR = "js/vendor/"   # picture reader: lazy, cached on first use (sw.js), pinned by SHA256SUMS
 
 def files():
     for item in INCLUDE:
@@ -22,7 +23,8 @@ def files():
             yield p
         elif p.is_dir():
             yield from (f for f in sorted(p.rglob("*"))
-                        if f.is_file() and f.suffix not in EXCLUDE_SUFFIX and f.name not in EXCLUDE_NAME)
+                        if f.is_file() and f.suffix not in EXCLUDE_SUFFIX and f.name not in EXCLUDE_NAME
+                        and not str(f.relative_to(SITE)).startswith(EXCLUDE_DIR))
 
 def compute():
     hashes = {str(f.relative_to(SITE)): hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in files()}

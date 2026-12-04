@@ -80,9 +80,24 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 - G6 GitHub Actions on this repo, so guards and golden tests block PRs.
 
 ## Status (2026-12-04)
-- T1 to T4 merged (PRs 1, 2, 5, 6). G5 done. T5 interview in PR (feat/5-interview). Next: T6.
+- T1 to T5 merged (PRs 1, 2, 5, 6, 8). G5 done. T6 W-2 photo in PR (feat/6-w2-photo). Next: T7 (needs G2 name and G3 final PDFs).
 - Scheduled task `zimplytax-pull-final-irs-forms` (Mondays, January and February) pulls the final
   IRS PDFs for the tax year into this repo on a branch with a PR. This serves G3 and the yearly refresh.
+
+## Vendored code (self-hosted, `site/js/vendor/`, exempt from size limits)
+`scripts/check.py` (check `vendor`) fails if any file differs from the `SHA256SUMS` list kept beside it. The folder is not precached
+(`build-manifest.py` skips it); `sw.js` caches it on first use in the cache `zimplytax-vendor`, so the 14 MB reader loads only when a W-2 picture is chosen.
+Tesseract.js 7.0.0 (Apache-2.0, npm tarball SHA-256 `9a93bf51c3387f945d10a24bf8b3a4bf2e45c7c7161b8242aafbaf9d3c4b606a`), folder `js/vendor/tesseract-7.0.0/`:
+| File | SHA-256 |
+|---|---|
+| tesseract.min.js | `000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e` |
+| worker.min.js | `576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d` |
+| core/tesseract-core-lstm.wasm.js (tesseract.js-core 7.0.0, tarball `ba584355515eaff877552022853c0e71f2cb70466e759d1d6940484929718ee0`) | `eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680` |
+| core/tesseract-core-simd-lstm.wasm.js | `c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38` |
+| core/tesseract-core-relaxedsimd-lstm.wasm.js | `861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3` |
+| lang/eng.traineddata.gz (@tesseract.js-data/eng 1.0.0, 4.0.0_best_int, MIT; tarball `c9bddf2e2f0a214ac7918f3f4a3caf45e09ce8674fe26662ae7787ac8927f7bb`) | `45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91` |
+Source: npmjs.org tarballs, downloaded once at build time (not at run time). The reader runs in sparse-text mode (page segmentation 11).
+The user confirms every box, so a misread number is caught on the confirm screen.
 
 ## Slice roadmap (one slice per session in `/Users/zim/Claude Code/ZimplyTax`, branch `feat/<n>-<name>`)
 Each slice: guards green, done criterion shown on the real screen (headless Chrome over CDP at 375

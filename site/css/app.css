@@ -233,3 +233,11 @@ p { margin: 0 0 var(--sp-3); }
 .alert-box h2 { margin-top: var(--sp-2); }
 .trip label { display: grid; gap: var(--sp-2); font-weight: 700; }
 .trip input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
+
+/* W-2 photo helper (T6) */
+.photo-help { margin: var(--sp-3) 0; }
+.file-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.w2-crop { display: block; max-width: 100%; height: auto; margin: var(--sp-3) 0; border: 2px solid var(--line); border-radius: var(--r-m); background: #fff; }
+.w2 progress { width: 100%; }
+.note { color: var(--ink-soft); }
+.link-btn { min-height: var(--tap); }

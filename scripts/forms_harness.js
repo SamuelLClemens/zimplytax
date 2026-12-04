@@ -132,6 +132,12 @@ for (const [tag, extra] of [["trust-yes", { foreignTrust: true }], ["trust-no", 
   const input = { ...fx.input, spouseItemizes: true, ...extra };
   await check(fx.id + "+" + tag, { result: computeReturn(input, figures), form1116: null, form2555: null }, input);
 }
+// Variants that reach the "No" answers of Schedule 8812 line 19 (low wages) and line 12 (very high wages) in the real PDFs.
+for (const [tag, wages] of [["low-wages", 2000], ["high-wages", 400000]]) {
+  const fx = await get("golden/f04-hoh-two-children-actc.json");
+  const input = { ...fx.input, wages };
+  await check(fx.id + "+" + tag, { result: computeReturn(input, figures), form1116: null, form2555: null }, input);
+}
 for (const c of fixture.cases) {
   const r = optimize(c.input, figures);
   for (const o of r.options.filter((x) => x.available)) await check(c.id + "/" + o.id, o, c.input.ret);

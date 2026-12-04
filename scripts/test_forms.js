@@ -138,6 +138,11 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('8812: 16b at or over $5,100 ticks Yes', f12.values['16b'] >= 5100 && f12.boxes.includes('line16bYes') && !f12.boxes.includes('line16bNo'), JSON.stringify(f12.boxes) + ' 16b=' + f12.values['16b']);
   check('8812: 16b under $5,100 ticks No', f04.values['16b'] < 5100 && f04.boxes.includes('line16bNo') && !f04.boxes.includes('line16bYes'), JSON.stringify(f04.boxes));
   check('8812: without the figures the 16b box stays blank', !boxesOf('f04-hoh-two-children-actc').boxes.some((b) => b.startsWith('line16b')));
+  // End to end, from a full return: low wages reach line 19 No (line 19 blank), very high wages reach line 12 No.
+  const lowIn = { ...golden('f04-hoh-two-children-actc.json'), wages: 2000 }, highIn = { ...golden('f04-hoh-two-children-actc.json'), wages: 400000 };
+  const lowItem = selectForms(asOption(lowIn), lowIn, figures).find((i) => i.id === 'f1040s8'), highItem = selectForms(asOption(highIn), highIn, figures).find((i) => i.id === 'f1040s8');
+  check('8812: low wages tick line 12 Yes and line 19 No, and line 19 is blank', lowItem.boxes.includes('line12Yes') && lowItem.boxes.includes('line19No') && lowItem.blank.includes('19'), JSON.stringify(lowItem.boxes) + JSON.stringify(lowItem.blank));
+  check('8812: very high wages tick line 12 No and no later question', highItem.boxes.includes('line12No') && !highItem.boxes.some((b) => b.startsWith('line19') || b.startsWith('line16b')), JSON.stringify(highItem.boxes));
   const base = { '8': 2000, '11': 0, partIIA: null };
   check('8812: line 12 No when line 8 is not more than line 11', schedule8812Item({ ...base, '8': 500, '11': 500 }, figures).boxes.join() === 'line12No');
   check('8812: no part II boxes before the engine reached them', schedule8812Item(base, figures).boxes.join() === 'line12Yes');

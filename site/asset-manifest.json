@@ -1,5 +1,5 @@
 {
- "version": "0860fe06bf",
+ "version": "a74898e6c7",
  "files": {
   "index.html": "518b14e5f3da",
   "sw.js": "ef09ce6bd493",
@@ -18,6 +18,7 @@
   "js/lib/idb.js": "90b2b02301b1",
   "js/lib/interview.js": "e414f8fcc794",
   "js/lib/ocr.js": "8f9c8c2de3a3",
+  "js/lib/passhint.js": "7d7bb3d1c5b9",
   "js/lib/saved.js": "350b6085a68c",
   "js/lib/ui.js": "bff35656167e",
   "js/lib/update.js": "44fe85dce62d",
@@ -29,7 +30,7 @@
   "js/screens/privacy.js": "7c29efc78a22",
   "js/screens/result.js": "9699dc426965",
   "js/screens/review.js": "7f59cffbe4a3",
-  "js/screens/save.js": "be87fd1c4aef",
+  "js/screens/save.js": "1013e811898d",
   "js/screens/w2.js": "2b130f471f20",
   "js/screens/welcome.js": "aabd7946f587",
   "js/tax/federal.js": "89413fdc10d7",

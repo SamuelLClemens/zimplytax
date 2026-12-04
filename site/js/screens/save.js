@@ -4,6 +4,7 @@ import { getAnswers, replaceAnswers } from "../lib/answers.js";
 import { markClean } from "../lib/dirty.js";
 import { vault, status } from "../lib/saved.js";
 import { guide } from "../lib/ui.js";
+import { passcodeHint } from "../lib/passhint.js";
 
 const WRONG = "That passcode did not work, or the file was changed. Nothing was changed.";
 const MESSAGES = {
@@ -20,7 +21,14 @@ const say = (err) => MESSAGES[err && err.code] || "Something went wrong. Nothing
 
 function passField(id, label, autocomplete) {
   const input = h("input", { class: "text-in", id, type: "password", autocomplete, spellcheck: "false", autocapitalize: "off" });
-  return { input, el: h("label", { class: "field", for: id }, label, input) };
+  const field = { input, el: h("label", { class: "field", for: id }, label, input) };
+  if (autocomplete === "new-password") {
+    const hint = h("span", { class: "note pass-hint", id: id + "-hint", role: "status" });
+    input.setAttribute("aria-describedby", id + "-hint");
+    input.addEventListener("input", () => { hint.textContent = passcodeHint(input.value).text; });
+    field.el.append(hint);
+  }
+  return field;
 }
 
 // One small form: fields, a button, and a place for the result. run() gets the field values.

@@ -1,6 +1,7 @@
-# Handoff: 2026-12-04 (T12 audit)
+# Handoff: 2026-12-04 (T13 audit fixes)
 
 ## Shipped
+- T13 (`feat/13-audit-fixes`): F16 pdf-lib kept at install so the forms work offline; F10 verify_polish seed and screens (406 of 406); F12 PLAN line; F14 answer-relation validation with tests. F13 moved to T14 with F4. Manifest rebuilt.
 - T12 Phase 0 audit of v1: `docs/audit-v1.md` (what was checked with measured results, 16 findings F1 to F16 each with a proposed fix, UNVERIFIED list U1 to U9, missing forms, G1/G2 questions, proposed slices T13 to T16). No engine, form or site change. Practice banner STAYS.
 - Earlier: T11 form gaps (PR 22), T10 launch gate, T7 form fixes, Form 8938 worksheet, T1 to T9.
 
@@ -15,10 +16,10 @@
 ## Open decisions (need the owner)
 1. G2 reviewer: name not yet given | recommended: name one before launch
 2. G1 sign-off: route is Omer Hanegbi or Omri Siri (`docs/launch-gate.md` section 4)
-3. Which finding slice first (T13 small fixes recommended, then T14 for F1 and F8)
+3. T14 for F1 and F4/F13 (needs the G2 rule on F1)
 4. Form 8938 filled PDF | recommended: keep the worksheet until G2
 
 ## Next session prompt
 > Model: Sonnet. Effort: low.
 > Open in: /Users/zim/Claude Code/ZimplyTax
-> Read CLAUDE.md, docs/HANDOFF.md and docs/audit-v1.md section 6 and 9. Build T13 (F10, F12, F13, F14: script seed, doc line, W-2 box questions, answer validation) on a branch with tests.
+> Read CLAUDE.md, docs/HANDOFF.md and docs/audit-v1.md section 6 and 9. Build T14 (F1 treaty-country question and F4/F13 box 5 Medicare wages and tips/overtime inputs) on a branch with golden tests; G2 must rule on F1 first.

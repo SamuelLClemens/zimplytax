@@ -54,6 +54,10 @@ function check(name, cond, detail) {
   const count = graph.questions.find((q) => q.id === 'totalWorkdays');
   check('validate: count bounds', validate(count, '0') !== null && validate(count, '250') === null && validate(count, '400') !== null && validate(count, '2.5') !== null);
   check('validate: accounts need a name and a balance', validate({ type: 'accounts' }, [{ name: '', maxBalance: 5 }]) !== null && validate({ type: 'accounts' }, [{ name: 'B', maxBalance: NaN }]) !== null && validate({ type: 'accounts' }, [{ name: 'B', maxBalance: 5 }]) === null);
+  const usw = graph.questions.find((q) => q.id === 'usWorkdays');
+  const emp = graph.questions.find((q) => q.id === 'employerProvidedHousing');
+  check('validate: US workdays cannot exceed all workdays', validate(usw, '300', { totalWorkdays: 250 }) !== null && validate(usw, '250', { totalWorkdays: 250 }) === null && validate(usw, '10', {}) === null && validate(usw, '10') === null);
+  check('validate: employer housing cannot exceed total housing', validate(emp, '30000', { housingExpenses: 24000 }) !== null && validate(emp, '24000', { housingExpenses: 24000 }) === null && validate(emp, '30000', {}) === null && validate(emp, '30000') === null);
   const june = rangeDays(2026, '2026-03-02', '2026-03-12');
   check('calendar: a trip of 11 days', june.length === 11 && rangeDays(2026, '2026-03-12', '2026-03-02').length === 0 && usDayCount([...june, june[0]]) === 11);
   check('fbar: threshold is more than 10,000', !fbarSummary([{ maxBalance: 10000 }]).required && fbarSummary([{ maxBalance: 10001 }]).required);

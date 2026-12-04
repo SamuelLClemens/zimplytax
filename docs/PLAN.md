@@ -30,7 +30,7 @@ Israeli annual report (Form 1301), state returns (warning only), 1040-NR, self-e
 rental and investment income beyond simple bank interest, e-file of any kind, filing FBAR.
 
 ## Forms v1 handles (detail in `docs/tax-rules-2026.md`)
-Form 1040, Schedules 1, 2, 3 and B (Part III foreign accounts), Form 2555, Form 1116, Form 8938
+Form 1040, Schedules 1, 3 and B (Part III foreign accounts; Schedule 2 is not produced, audit F4/F12), Form 2555, Form 1116, Form 8938
 (abroad thresholds), Schedule 8812 where children qualify, Form 4868 guidance (June 15 automatic
 extension abroad). FBAR: a filled worksheet of the values plus the link to file online.
 
@@ -80,7 +80,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 - G6 GitHub Actions on this repo, so guards and golden tests block PRs.
 
 ## Status (2026-12-04)
-- T1 to T8 merged (PRs 1, 2, 5, 6, 8, 10, 13, and the T8 PR). T7 used the 2026 IRS PDFs that exist (Form 1116 is still 2025). G5 done. T9 polish built (PR for `feat/9-polish`, proof `scripts/verify_polish.py`: 366 checks at 375 and 1440 px, light and dark). T10 launch gate prepared (2026-12-04, `docs/launch-gate.md`): golden suites and guards pass, sourcing audit done, draft disclaimer screen at `#/disclaimer`. G1 and G2 are NOT signed (G2 reviewer to be named; G1 route: owner). The practice banner stays. T11 (2026-12-04, `feat/11-form-gaps`) closed the form gaps from the independent review: 8812 Yes/No boxes, Form 1116 category box and column (t), Form 2555 line 25 blank, zero-line check, zero-credit Form 1116. T12 (2026-12-04, `feat/12-audit-v1`): Phase 0 audit written, `docs/audit-v1.md`, 16 findings (T13 to T16 proposed there), none fixed yet. Next: owner picks the finding slice; G1 and G2 still unsigned, banner stays.
+- T1 to T8 merged (PRs 1, 2, 5, 6, 8, 10, 13, and the T8 PR). T7 used the 2026 IRS PDFs that exist (Form 1116 is still 2025). G5 done. T9 polish built (PR for `feat/9-polish`, proof `scripts/verify_polish.py`: 366 checks at 375 and 1440 px, light and dark). T10 launch gate prepared (2026-12-04, `docs/launch-gate.md`): golden suites and guards pass, sourcing audit done, draft disclaimer screen at `#/disclaimer`. G1 and G2 are NOT signed (G2 reviewer to be named; G1 route: owner). The practice banner stays. T11 (2026-12-04, `feat/11-form-gaps`) closed the form gaps from the independent review: 8812 Yes/No boxes, Form 1116 category box and column (t), Form 2555 line 25 blank, zero-line check, zero-credit Form 1116. T12 (2026-12-04, `feat/12-audit-v1`): Phase 0 audit written, `docs/audit-v1.md`, 16 findings (T13 to T16 proposed there), T13 (`feat/13-audit-fixes`) fixed F10, F12, F14, F16. Next: owner picks the finding slice; G1 and G2 still unsigned, banner stays.
 - Scheduled task `zimplytax-pull-final-irs-forms` (Mondays, January and February) pulls the final
   IRS PDFs for the tax year into this repo on a branch with a PR. This serves G3 and the yearly refresh.
 

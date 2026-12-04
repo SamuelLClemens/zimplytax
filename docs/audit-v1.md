@@ -157,3 +157,11 @@ guard that is stale; L = wording or hygiene.
 2. T14: F1 and F8 (interview and engine; golden tests; needs G2 on the rule).
 3. T15: F2 and F3 (Form 2555 Parts II and III, Form 1116 2026 map).
 4. T16: F4 (Schedule 1-A, Form 8959, Schedule 2) after sources are read.
+
+## 10. Status after T13 (2026-12-04, `feat/13-audit-fixes`)
+- F16 fixed: `site/sw.js` keeps pdf-lib (0.5 MB) in the `zimplytax-vendor` cache at install. Proof: `verify_interview.py` now goes offline (server stopped, network emulation off) and makes the 4-form PDF: ALL PASS at 1440 and 375.
+- F10 fixed: `verify_polish.py` seed has `foreignTrust`, screen list has `#/forms` and `#/disclaimer`: 406 of 406. `verify_shell.py` expects the vendor cache.
+- F12 fixed: PLAN line no longer lists Schedule 2.
+- F14 fixed: `validate(q, raw, answers)` rejects US workdays above all workdays and employer housing above total housing (2 new checks in `test_interview.js`).
+- F13 moved to T14 with F4: the box 5 question is one change with the Additional Medicare input.
+- Still open: F1 to F9, F11, F15, and all UNVERIFIED items.

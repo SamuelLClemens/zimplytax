@@ -14,6 +14,7 @@ const FLAG_TEXT = {
   NO_FOREIGN_TAX_HOME: ['review', 'The tax home is not in a foreign country, so Form 2555 does not apply.'],
   NO_TEST_MET: ['review', 'Neither the bona fide residence test nor the physical presence test is met, so nothing can be excluded.'],
   PPT_UNDER_330: ['review', 'Fewer than 330 full days were spent in a foreign country in the 12-month period, so the physical presence test fails.'],
+  BFR_NOT_AVAILABLE: ['review', 'The bona fide residence test is open to a US citizen, or to a green card holder who is a citizen or national of a country with an income tax treaty in effect with the US. Use the physical presence test, or ask a tax professional.'],
   PPT_PERIOD_INVALID: ['review', 'The 12-month period must be 365 or 366 days and the days abroad cannot be more than the period.'],
   PARTIAL_YEAR_WORKDAYS: ['info', 'The qualifying period is shorter than the year: count only workdays inside the qualifying period as foreign workdays.'],
   US_WAGES_NOT_EXCLUDABLE: ['info', 'Pay for days worked in the United States is US-source income and stays taxable.'],
@@ -56,7 +57,7 @@ function notQualified(reasonCodes, flags, foreignWages, usWages) {
 }
 
 // input: { taxHomeForeign, test: 'bfr'|'ppt'|'none', qualifyingDays,
-//   periodDays, fullDaysAbroad (ppt), wages, totalWorkdays, foreignWorkdays,
+//   bfrEligible (false blocks bfr: green card holder without a treaty country), periodDays, fullDaysAbroad (ppt), wages, totalWorkdays, foreignWorkdays,
 //   claimHousing, housingExpenses, housingLocation, employerProvidedHousing,
 //   deductionsRelatedToExcludedIncome }
 export function computeForm2555(input, figures) {
@@ -81,6 +82,8 @@ export function computeForm2555(input, figures) {
     if (abroad < fig(figures, 'feie.physicalPresenceMinimumDays')) {
       return notQualified(['PPT_UNDER_330'], flags, foreignWages, wages);
     }
+  } else if (test === 'bfr' && input.bfrEligible === false) {
+    return notQualified(['BFR_NOT_AVAILABLE'], flags, foreignWages, wages);
   } else if (test !== 'bfr') {
     return notQualified(['NO_TEST_MET'], flags, foreignWages, wages);
   }

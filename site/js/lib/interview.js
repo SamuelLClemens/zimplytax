@@ -76,6 +76,14 @@ export function validate(q, raw) {
   return null;
 }
 
+// The proof the person relies on for the foreign earned income exclusion. A green card holder who is not
+// known to be a citizen or national of a treaty country answers testPpt (days abroad); an old saved
+// "bfr" answer is ignored for that person.
+export function effectiveTest(answers) {
+  if (answers.taxHomeForeign !== true) return "none";
+  return answers.citizenship === "greencard-other" ? answers.testPpt : answers.test;
+}
+
 export function usDayCount(days) {
   return Array.isArray(days) ? new Set(days).size : 0;
 }
@@ -103,6 +111,8 @@ export function toOptimizerInput(answers) {
     otherDependents: n("otherDependents"),
     socialSecurityTaxWithheld: n("socialSecurityTaxWithheld"),
     medicareTaxWithheld: n("medicareTaxWithheld"),
+    medicareWages: n("medicareWages"),
+    qualifiedTipsOrOvertime: b("qualifiedTipsOrOvertime"),
     taxpayerAge65: b("taxpayerAge65"),
     taxpayerBlind: b("taxpayerBlind"),
     spouseAge65: mfj && b("spouseAge65"),
@@ -116,8 +126,9 @@ export function toOptimizerInput(answers) {
   const totalWorkdays = abroad ? n("totalWorkdays") : 260;
   const feie = {
     taxHomeForeign: abroad,
-    test: abroad ? answers.test : "none",
-    qualifyingDays: answers.test === "bfr" ? n("qualifyingDays") : DAYS_IN_YEAR,
+    test: effectiveTest(answers),
+    bfrEligible: answers.citizenship === "citizen" || answers.citizenship === "greencard-treaty",
+    qualifyingDays: effectiveTest(answers) === "bfr" ? n("qualifyingDays") : DAYS_IN_YEAR,
     periodDays: DAYS_IN_YEAR,
     fullDaysAbroad: DAYS_IN_YEAR - usDays,
     totalWorkdays,

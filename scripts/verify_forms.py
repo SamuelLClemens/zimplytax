@@ -31,7 +31,8 @@ try:
     c.call("Runtime.enable"); c.call("Page.enable"); c.call("Network.enable")
     c.call("Page.navigate", url=BASE + "harness.html")
     res = None
-    for _ in range(240):
+    # Up to 600 s: 43 returns took 171 s on a loaded machine (2026-12-04); 120 s was too short.
+    for _ in range(1200):
         c.sleep(500)
         res = c.value("window.__result || null")
         if res:

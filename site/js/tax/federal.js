@@ -20,6 +20,7 @@ const HALF = 2;
 const MFJ_PERSONS = 2;
 const MILLE = 1000;
 const TEN_THOUSAND = 10000;
+const ROUNDING_SLACK = 1;   // whole-dollar rounding of boxes 5 and 6 can differ by 1
 
 const FLAG_TEXT = {
   FEI_WORKSHEET_2025_TEXT: ['info', 'Tax on line 16 uses the Foreign Earned Income Tax Worksheet as printed in the 2025 Form 1040 instructions; the 2026 instructions are not yet published.'],
@@ -34,6 +35,7 @@ const FLAG_TEXT = {
   SENIOR_DEDUCTION_MFS: ['review', 'A married person must file jointly to claim the senior deduction (Schedule 1-A, Part V), so it is not claimed on a separate return.'],
   SENIOR_DEDUCTION_SPOUSE_SSN: ['info', 'The spouse is 65 or older but a valid Social Security number was not confirmed, so the spouse part of the senior deduction is not claimed.'],
   ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN: ['review', 'Medicare tax withheld (W-2 box 6) was not entered, so Form 8959 Part V and line 25c are left at 0; your tax may be higher than shown.'],
+  MEDICARE_WITHHOLDING_MISMATCH: ['review', 'Medicare tax withheld (W-2 box 6) is more than 1.45% of the Medicare pay (box 5), but box 5 is not high enough for an employer to withhold Additional Medicare Tax. Check boxes 5 and 6. Nothing was added to line 25c.'],
   FORM_8959_2025_EDITION: ['info', 'Form 8959 is filled on the 2025 edition because the 2026 edition is not yet published.'],
   DEPENDENT_FILER: ['review', 'The filer can be claimed as a dependent; the limited standard deduction for dependents is not computed.'],
   MFJ_SPOUSE_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had pay or other income. This version works out one person\'s pay, one set of Form 2555 tests and one exclusion, so the joint return is incomplete. Ask a tax professional before filing.'],
@@ -314,6 +316,13 @@ function form8959(x, figures, flags) {
   f['21'] = Math.floor((f['20'] * reg + TEN_THOUSAND / HALF) / TEN_THOUSAND);
   f['22'] = Math.max(0, f['19'] - f['21']);
   f['24'] = f['22'];
+  // Who must file (Form 8959 instructions): Medicare wages on one W-2 over the amount where an employer
+  // starts to withhold the tax, or a total over the filing-status amount. At or under the employer amount
+  // no Additional Medicare Tax can have been withheld, so a line 22 above 0 is rounding or a typing slip.
+  if (f['7'] === 0 && f['1'] <= fig(figures, 'additionalMedicare.employerWithholdingThreshold')) {
+    if (f['22'] > ROUNDING_SLACK) addFlag(flags, 'MEDICARE_WITHHOLDING_MISMATCH');
+    return null;
+  }
   if (f['7'] === 0 && f['22'] === 0) return null;
   addFlag(flags, 'FORM_8959_2025_EDITION');
   if (!x.medicareWithheldGiven) addFlag(flags, 'ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN');

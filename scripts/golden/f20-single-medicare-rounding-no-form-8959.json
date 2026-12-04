@@ -1,0 +1,36 @@
+{
+  "id": "f20-single-medicare-rounding-no-form-8959",
+  "title": "Single, W-2 with cents: box 6 rounds 1 dollar above 1.45% of box 5, Form 8959 is not required and line 25c stays 0",
+  "taxpayer": "Invented person: Sam Fixture, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "single",
+    "wages": 80793.17,
+    "taxableInterest": 0,
+    "federalWithholding": 9000,
+    "medicareWages": 80793.17,
+    "medicareTaxWithheld": 1171.5
+  },
+  "derivation": [
+    "Sources: Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf and its instructions, Who Must File https://www.irs.gov/instructions/i8959; IRS Topic 560 https://www.irs.gov/taxtopics/tc560; IRS questions and answers for the Additional Medicare Tax https://www.irs.gov/businesses/small-businesses-self-employed/questions-and-answers-for-the-additional-medicare-tax; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "W-2: box 1 and box 5 = 80,793.17. Box 6 = 1.45% x 80,793.17 = 1,171.50 to the cent. Whole dollars: wages 80,793, box 6 1,172 (50 cents rounds up).",
+    "Line 1z = 80,793. Line 11b = 80,793. Line 12e = 16,100. Line 15 = 64,693.",
+    "Line 16 (Tax Table row 64,650 to 64,700, midpoint 64,675): single 22% band over 50,400, base 5,800: 5,800 + 22% x 14,275 = 5,800 + 3,140.50 = 8,940.50, rounded to 8,941.",
+    "Form 8959 is not required: box 5 (80,793) is not over 200,000 on any W-2 and not over the 200,000 single amount, so no Additional Medicare Tax is due and none can have been withheld. 1.45% x 80,793 = 1,171.50 rounds to 1,171 or 1,172 by the rounding rule; the 1 dollar difference from box 6 is rounding, not a payment. Line 25c = 0.",
+    "Line 22 = 8,941. Line 24c = 8,941. Line 25a = 9,000. Line 25d = 9,000. Line 33 = 9,000. Line 34 = 9,000 - 8,941 = 59. Line 35a = 59."
+  ],
+  "expected": {
+    "lines.15": 64693,
+    "lines.16": 8941,
+    "form8959": null,
+    "lines.23": 0,
+    "lines.24c": 8941,
+    "lines.25c": 0,
+    "lines.25d": 9000,
+    "lines.33": 9000,
+    "lines.34": 59,
+    "lines.35a": 59
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": [],
+  "expectedNeedsReview": false
+}

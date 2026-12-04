@@ -13,6 +13,7 @@ import { w2 } from "./screens/w2.js";
 import { save } from "./screens/save.js";
 import "./lib/saved.js";
 import { privacy, notFound } from "./screens/privacy.js";
+import { disclaimer } from "./screens/disclaimer.js";
 
 const ROUTES = {
   "": welcome,
@@ -25,6 +26,7 @@ const ROUTES = {
   "/w2": w2,
   "/save": save,
   "/privacy": privacy,
+  "/disclaimer": disclaimer,
 };
 
 const view = document.getElementById("view");

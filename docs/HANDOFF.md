@@ -1,7 +1,7 @@
 # Handoff: 2026-12-04 (T12 audit)
 
 ## Shipped
-- T12 Phase 0 audit of v1: `docs/audit-v1.md` (what was checked with measured results, 15 findings F1 to F15 each with a proposed fix, UNVERIFIED list U1 to U8, missing forms, G1/G2 questions, proposed slices T13 to T16). No engine, form or site change. Practice banner STAYS.
+- T12 Phase 0 audit of v1: `docs/audit-v1.md` (what was checked with measured results, 16 findings F1 to F16 each with a proposed fix, UNVERIFIED list U1 to U9, missing forms, G1/G2 questions, proposed slices T13 to T16). No engine, form or site change. Practice banner STAYS.
 - Earlier: T11 form gaps (PR 22), T10 launch gate, T7 form fixes, Form 8938 worksheet, T1 to T9.
 
 ## Verified (2026-12-04, branch `feat/12-audit-v1`)
@@ -10,7 +10,7 @@
 - Sources read verbatim: Rev. Proc. 2025-32, Notice 2026-25, 2026 Forms 2555, Schedule 8812 and B, 2025 Form 8959, FinCEN due-date PDFs, i2555, i8938. Not read: 2026 Tax Table, Schedule 1-A.
 
 ## Top findings (see the audit for the rest)
-- F1: bona fide residence offered to green card holders; the instructions allow it only for a citizen or national of a treaty country. F4: Schedule 1-A, Form 8959 and EIC ship as not computed. F2: Form 2555 Parts I to III left blank. F10: `verify_polish.py` seed stale.
+- F1: bona fide residence offered to green card holders; the instructions allow it only for a citizen or national of a treaty country. F4: Schedule 1-A, Form 8959 and EIC ship as not computed. F2: Form 2555 Parts I to III left blank. F16: forms cannot be made offline until made once online (pdf-lib not precached). F10: `verify_polish.py` seed stale. F1 fix is a treaty-country citizen or national question, not Israel only.
 
 ## Open decisions (need the owner)
 1. G2 reviewer: name not yet given | recommended: name one before launch

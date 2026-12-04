@@ -39,5 +39,45 @@ for fid, m in maps.items():
                 if not ok:
                     bad += 1
                     print(f"CHECK {fid} line {key} -> {leaf}: row text '{(texts or ['?'])[0][-60:]}'")
+# Check boxes (map "boxes"): the field must be a button in the PDF, and the printed word beside it must be the
+# answer the key claims (Yes or No to the right of a 8812 box; the category letter "d" to the left of the Form 1116 box).
+BOX_TEXT = {("f1040s8", "No"): ("right", "No"), ("f1040s8", "Yes"): ("right", "Yes"), ("f1116", "generalCategory"): ("left", "d")}
+for fid, m in maps.items():
+    if not isinstance(m, dict) or not m.get("boxes"):
+        continue
+    r = pypdf.PdfReader(ROOT / "site" / m["file"])
+    found = {}
+    for page in r.pages:
+        ws = d.words(page)
+        for a in page.get("/Annots", []):
+            a = a.get_object()
+            if a.get("/Subtype") != "/Widget" or a.get("/FT") != "/Btn":
+                continue
+            parts, node = [], a
+            while node is not None:
+                if node.get("/T") is not None:
+                    parts.append(str(node["/T"]))
+                node = node["/Parent"].get_object() if "/Parent" in node else None
+            name = ".".join(reversed(parts))
+            x0, y0, x1, y1 = [float(v) for v in a["/Rect"]]
+            yc = (y0 + y1) / 2
+            row = [w for w in ws if abs(w[2] - yc) < 5]
+            left = [w[0] for w in sorted((w for w in row if w[1] < x0), key=lambda w: w[1])]
+            right = [w[0] for w in sorted((w for w in row if w[1] > x1), key=lambda w: w[1])]
+            found[name] = (left, right)
+    for key, leaf in m["boxes"].items():
+        checked += 1
+        hits = [n for n in found if n == leaf or n.endswith("." + leaf)]
+        if len(hits) != 1:
+            missing += 1
+            print(f"MISSING {fid} box {key} -> {leaf}: {len(hits)} check boxes match in the PDF")
+            continue
+        left, right = found[hits[0]]
+        for (f2, suffix), (side, word) in BOX_TEXT.items():
+            if f2 == fid and key.endswith(suffix):
+                got = [x.rstrip(".") for x in (right[:1] if side == "right" else left[-1:])]
+                if got != [word]:
+                    missing += 1
+                    print(f"WRONG {fid} box {key} -> {leaf}: expected '{word}' on the {side}, found {got}")
 print(f"{checked} mapped fields checked, {bad} to look at (advisory: row text is not always the line number), {missing} missing")
 sys.exit(1 if missing else 0)

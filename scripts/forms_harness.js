@@ -23,8 +23,8 @@ function expectedFor(map, key, v) {
 const num = (s) => (s === undefined || s === "" ? NaN : Number(s));
 
 async function check(id, option, input) {
-  const items = selectForms(option, input);
-  const res = await buildPdfs({ option, input, fbarRequired: input.hasForeignAccount === true, countries: ["Israel", "Cyprus"], loadBytes, maps });
+  const items = selectForms(option, input, figures);
+  const res = await buildPdfs({ option, input, figures, fbarRequired: input.hasForeignAccount === true, countries: ["Israel", "Cyprus"], loadBytes, maps });
   let compared = 0;
   for (const item of items) {
     const map = maps[item.id];
@@ -95,6 +95,26 @@ async function check(id, option, input) {
     const back7b = await readBack(res.perForm.f1040sb);
     if (want7b && !Object.entries(back7b).some(([k, v]) => k.endsWith(p.countryLine1) && v === "Israel, Cyprus")) out.problems.push(id + " f1040sb: 7b text not in the saved PDF");
     compared += 3;
+  }
+  // Boxes the items ask for (Schedule 8812 Yes/No, Form 1116 category): exactly those are checked, in the saved files.
+  for (const item of items) {
+    if (!maps[item.id].boxes) continue;
+    const on = await checked(item.id);
+    for (const [key, leaf] of Object.entries(maps[item.id].boxes)) {
+      const want = (item.boxes || []).includes(key);
+      if (has(on, leaf) !== want) out.problems.push(id + " " + item.id + " box " + key + ": " + (want ? "not checked" : "checked by mistake"));
+      compared++;
+    }
+    if (item.id === "f1040s8") {
+      for (const q of ["line12", "line19", "line16b"]) if ((item.boxes || []).filter((b) => b.startsWith(q)).length > 1) out.problems.push(id + " f1040s8: both Yes and No asked for " + q);
+    }
+    if (item.id === "f1116") {
+      // Part II: the tax is in column (t), column (u) of row A and the total, and the category box is the general one.
+      const back = await readBack(res.perForm.f1116);
+      const val = (leaf) => Object.entries(back).find(([k]) => k.endsWith("." + leaf));
+      for (const leaf of ["f1_60[0]", "f1_61[0]", "f1_82[0]"]) if (!val(leaf) || Number(val(leaf)[1]) !== item.values["8"]) out.problems.push(id + " f1116: line 8 not in " + leaf);
+      compared += 3;
+    }
   }
   const pages = (await PDFDocument.load(res.combined)).getPageCount();
   out.cases.push({ id, forms: res.forms.map((f) => f.id).join(" "), compared, pages, bytes: res.combined.length });

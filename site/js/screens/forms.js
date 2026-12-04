@@ -83,7 +83,7 @@ export async function forms() {
   const fbar = fbarSummary(answers.accounts);
   (async () => {
     try {
-      const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes,
+      const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures,
         maps: await (await fetch("data/form-maps.json")).json(), stamp: STAMP });
       const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
       setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); confetti();

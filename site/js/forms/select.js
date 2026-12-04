@@ -6,7 +6,7 @@ export function line(v) {
 }
 
 // Returns [{ id, values: {line: number} , flags? }] in IRS attachment order (1040 first).
-export function selectForms(option, input) {
+export function selectForms(option, input, figures) {
   const r = option.result;
   const out = [{ id: "f1040", values: r.lines, blank: blankLines(r.flags) }];
   if (r.schedule1 && (r.schedule1["8d"] !== 0 || r.lines["8"] !== 0)) out.push({ id: "f1040s1", values: r.schedule1 });
@@ -16,10 +16,29 @@ export function selectForms(option, input) {
       // Part III is answered only when the person answered the foreign account question (never a silent "No").
       partIII: r.scheduleB.partIIIRequired && typeof input.hasForeignAccount === "boolean" ? { foreign: input.hasForeignAccount, trust: typeof input.foreignTrust === "boolean" ? input.foreignTrust : undefined } : null });
   }
-  if (option.form1116) out.push({ id: "f1116", values: option.form1116.lines });
-  if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines });
-  if (r.schedule8812) out.push({ id: "f1040s8", values: flat8812(r.schedule8812) });
+  // Form 1116 is kept when it credits tax or carries unused foreign tax forward. When the credit is 0 and
+  // line 14 (taxes available for credit) is 0 as well, all the foreign tax belongs to excluded income and
+  // the form says nothing: it is left out.
+  if (option.form1116 && (option.form1116.credit > 0 || option.form1116.lines["14"] > 0)) out.push({ id: "f1116", values: option.form1116.lines, boxes: ["generalCategory"] });
+  if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines, blank: blankLines(option.form2555.flags) });
+  if (r.schedule8812) out.push(schedule8812Item(r.schedule8812, figures));
   return out;
+}
+
+// Schedule 8812: the values, the Yes/No boxes the numbers answer, and line 19 left blank on a No
+// (the form says "No. Leave line 19 blank"). A box is ticked only when the engine reached that question.
+export function schedule8812Item(s, figures) {
+  const boxes = [];
+  const blank = [];
+  if (typeof s["8"] === "number" && typeof s["11"] === "number") boxes.push(s["8"] > s["11"] ? "line12Yes" : "line12No");
+  const a = s.partIIA;
+  if (a && typeof a["18a"] === "number") {
+    boxes.push(a["19"] > 0 ? "line19Yes" : "line19No");
+    if (!(a["19"] > 0)) blank.push("19");
+  }
+  const threshold = figures && figures.additionalChildTaxCredit && figures.additionalChildTaxCredit.partIIBThreshold && figures.additionalChildTaxCredit.partIIBThreshold.value;
+  if (a && typeof a["20"] === "number" && typeof a["16b"] === "number" && typeof threshold === "number") boxes.push(a["16b"] >= threshold ? "line16bYes" : "line16bNo");
+  return { id: "f1040s8", values: flat8812(s), boxes, blank };
 }
 
 // Lines the engine says it did not work out stay blank on the form instead of printing a made-up 0.
@@ -29,7 +48,7 @@ export function blankLines(flags) {
   for (const f of flags || []) for (const k of rules[f.code] || []) if (!out.includes(k)) out.push(k);
   return out;
 }
-const BLANK_IF_FLAG = { EIC_NOT_COMPUTED: ["27a"], SCHEDULE_1A_NOT_COMPUTED: ["13a"], ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED: ["23"] };
+const BLANK_IF_FLAG = { EIC_NOT_COMPUTED: ["27a"], SCHEDULE_1A_NOT_COMPUTED: ["13a"], ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED: ["23"], MEALS_LODGING_NOT_COMPUTED: ["25"] };
 
 function flat8812(s) {
   const v = {};
@@ -38,8 +57,10 @@ function flat8812(s) {
   return v;
 }
 
-// Lines in `values` that are not zero but have no field in the map (a gap to close before filing).
+// Lines in `values` that have no field in the map (a gap to close before filing). A line that is 0 counts as
+// a gap too, unless the map lists it in `blankWhenZero` (a line the form leaves empty at zero, on purpose).
 export function unmappedLines(map, values) {
   const mapped = new Set([...Object.keys(map.text || {}), ...Object.keys(map.decimal || {})]);
-  return Object.keys(values).filter((k) => typeof values[k] === "number" && values[k] !== 0 && !mapped.has(k));
+  const okZero = new Set(map.blankWhenZero || []);
+  return Object.keys(values).filter((k) => typeof values[k] === "number" && !mapped.has(k) && !(values[k] === 0 && okZero.has(k)));
 }

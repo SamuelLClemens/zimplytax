@@ -287,6 +287,16 @@ Texas, Florida and Washington: no wage income tax return (UNVERIFIED).
 The draft directory (https://www.irs.gov/pub/irs-dft/) returned 404 for each of these file names. Draft versions use a "--dft" naming style: https://www.irs.gov/pub/irs-dft/f1040s3a--dft.pdf worked for Schedule 3-A (2026-12-03).
 Also read for T2: 2026 Schedule 8812 (Created 8/18/26), 2026 Schedule 1-A, 2026 Form 2555 (Created 9/18/26, line 37 prints $132,900), Form 1062 (Rev. December 2025), Form 8959 (2025).
 
+## 8a. Form-filling decisions in slice T11 (2026-12-04)
+
+Source for the boxes and columns below: the printed text of the real PDFs in `site/forms/2026` (Schedule 8812 2026, Form 1116 2025 edition, Form 2555 2026), read with `scripts/dump_pdf_fields.py`. The IRS instructions were NOT re-read in this slice.
+- Schedule 8812 line 12, line 19 and the "Next. On line 16b, is the amount $5,100 or more?" question: the Yes or No box is ticked from the numbers on the form (the question and its answer rule are printed on the form). On line 19 "No. Leave line 19 blank": line 19 is left blank. The Puerto Rico branch of the 16b question is not asked by the app (the person lives in Israel); only the printed amount test is used.
+- Form 1116 category box: general category income (box d), for wages ([I1116], section 4.1). All other boxes stay blank.
+- Form 1116 Part II: the Israeli tax goes in column (t) "Other foreign taxes paid or accrued" in US dollars and in column (u) of row A, as the form's own heading says column (u) adds (q) through (t).
+- Form 1116 left out of the packet when the credit is 0 and line 14 is 0 (all the foreign tax belongs to excluded income); kept when line 14 is more than 0 (tax carried forward).
+- Form 2555 line 25 (meals and lodging, section 119) stays blank: the engine does not compute it.
+- UNVERIFIED, left blank (IRS instructions not read): Form 1116 boxes (j) Paid / (k) Accrued (the app does not ask which method applies), line h "Resident of", line i country name, Part II country, date and column (p) in foreign currency; whether a carryover needs Form 1116 Schedule B in the year it arises, and whether Form 1116 must still be filed for a carryover when the credit is 0 (the form is kept in that case, the safe side).
+
 ## 9. Open items for the next research pass
 Resolved in slice T2 (2026-12-03): Foreign Earned Income Tax Worksheet (2025 text, section 4.1), Tax Table method (section 4.1a), Schedule 8812 (2026 form, section 2.1), nonrefundable CTC with Form 2555 (section 2.1), FBAR due date (section 2.4), Schedule B Part III trigger (section 1), Form 1040 lines 24b and 32b (sections 1 and 4.1b).
 

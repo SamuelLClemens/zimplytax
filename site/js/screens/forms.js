@@ -3,6 +3,7 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary } from "../lib/interview.js";
+import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { optimize } from "../tax/optimize.js";
 import { guide, setMood, confetti } from "../lib/ui.js";
 import { buildPdfs } from "../forms/fill.js";
@@ -44,6 +45,24 @@ function fbarWorksheet(answers) {
         : "This is $10,000 or less, so an FBAR is not needed. Check again if any balance was higher during the year."),
       s.required ? h("p", {}, "Due April 15, 2027. FinCEN extends it automatically to October 15, 2027, with no request. Use the figures above, and use the highest balance of each account in US dollars.") : null],
     h("p", {}, h("a", { class: "link", href: "https://www.fincen.gov/report-foreign-bank-and-financial-accounts", rel: "noopener" }, "FinCEN: how to file the FBAR")));
+}
+
+function form8938Worksheet(answers, figures) {
+  const c = form8938Check(answers.accounts, answers.status, livesAbroad(answers.taxHomeForeign, answers.test), figures);
+  const usd = (n) => "$" + n.toLocaleString("en-US");
+  const need = c.verdict === "check";
+  return h("section", { class: "alert-box" },
+    h("h2", {}, "Form 8938 check"),
+    h("p", {}, "Form 8938 lists foreign bank accounts and other foreign assets. It goes with your tax return. It is needed only when the total is above a limit."),
+    h("p", {}, "Your limit is " + usd(c.yearEnd) + " on the last day of 2026, or " + usd(c.anyTime) + " at any time in 2026" + (c.abroad ? " (the higher limit for people who live outside the US)." : " (the limit for people who live in the US).")),
+    h("p", {}, c.count === 0
+      ? "You listed no accounts outside the US."
+      : "Your listed accounts held up to " + usd(c.total) + " in all, adding each account's highest balance."),
+    h("p", {}, need
+      ? "That is above the year-end limit, so I cannot rule the form out. Form 8938 may be needed. Use the last-day balances to check: the form is needed if the last-day total is above " + usd(c.yearEnd) + " or the highest total at any moment was above " + usd(c.anyTime) + ". I have not filled in Form 8938 for you."
+      : "That is at or below the year-end limit, so Form 8938 is not needed for these accounts."),
+    h("p", { class: "practice-note" }, "This counts only the bank accounts you listed. Foreign shares, foreign pension and deferred pay plans, and other foreign assets also count toward the limit. Add them yourself."),
+    h("p", {}, h("a", { class: "link", href: "https://www.irs.gov/instructions/i8938", rel: "noopener" }, "IRS: instructions for Form 8938")));
 }
 
 export async function forms() {
@@ -97,5 +116,6 @@ export async function forms() {
     addressBlock(owed > 0 ? CHARLOTTE : AUSTIN),
     h("p", { class: "practice-note" }, "Mailing addresses are from the IRS page for taxpayers abroad. Check them against the 2026 Form 1040 instructions before you mail."),
     fbarWorksheet(answers),
+    form8938Worksheet(answers, figures),
     h("div", { class: "actions" }, h("a", { class: "link", href: "#/result" }, "Back to my result")));
 }

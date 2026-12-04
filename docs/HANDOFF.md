@@ -10,7 +10,7 @@
 - `python3 -I scripts/verify_forms.py . OUT` in headless Chrome: 32 filled returns, 2317 field comparisons, same-origin, ALL PASS.
 
 ## Not done / known issues
-- Still open from the review: Form 8938 has no code (listed in PLAN, needs a slice); Schedule B Part III line 8 and the 7b country are not filled; 1040 line 12b and the 8812 Yes/No boxes are not ticked; Form 1116 general-category box and Part II column (t); Form 1116 kept with a zero credit in one case; Form 2555 line 25 blank rule; `unmappedLines` ignores zero lines.
+- Still open from the review: Form 8938 has a threshold check and worksheet only (PR for feat/8938-check), no filled PDF (Part V and VI need account numbers the app does not collect; the f8938.pdf is not in the repo); Schedule B Part III line 8 and the 7b country are not filled; 1040 line 12b and the 8812 Yes/No boxes are not ticked; Form 1116 general-category box and Part II column (t); Form 1116 kept with a zero credit in one case; Form 2555 line 25 blank rule; `unmappedLines` ignores zero lines.
 - UNVERIFIED (IRS instructions not read): Form 1116 line 3a contents (QBI and Schedule 1-A), whether Form 1116 Schedule B (carryover) is required, minus sign versus parentheses on 1040 line 8 and Schedule 1 lines 9 and 10.
 - Form 1116 is the 2025 edition: rebuild its map when the 2026 form is published (scheduled task pulls it in January and February).
 - Not covered: a real second browser tab for the cross-tab delete; `test_w2.js` and `test_interview.js` are not in CI.
@@ -18,7 +18,7 @@
 ## Open decisions (need the owner)
 1. G2 who reviews the golden returns (before the launch gate) | recommended: name them now
 2. G1 sign-off route: organization rule sends legal questions to Omer Hanegbi or Omri Siri | recommended: keep until the owner says otherwise in the chat
-3. Form 8938 slice | recommended: yes, next
+3. Form 8938 filled PDF | recommended: no, keep the worksheet; the owner decides after G2
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.

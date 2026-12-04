@@ -157,10 +157,12 @@ Input: `taxHomeForeign`, `test` (`'bfr'`, `'ppt'` or `'none'`), `qualifyingDays`
 `periodDays` and `fullDaysAbroad` (physical presence test, 330 full days minimum), `wages`
 (W-2 box 1), `totalWorkdays`, `foreignWorkdays` (foreign pay = wages times foreign over total
 workdays; pay for US days stays taxable), `claimHousing`, `housingExpenses`, `housingLocation`
-(`telAviv`, `jerusalemAndWestBank`, `beerSheva`, `other`), `employerProvidedHousing`,
+(`telAviv`, `jerusalemAndWestBank`, `beerSheva`, `other`),
 `deductionsRelatedToExcludedIncome`. Output: `qualified`, `lines` (Form 2555 line numbers, whole
 dollars; lines 35 and 39 are decimals to three places), `foreignEarnedIncome`, `usSourceWages`,
 `excludedForeignEarnedIncome`, `flags`. A failed test returns `qualified: false` and 0.
+Line 34 (employer-provided amounts) equals line 27: the engine handles employees whose foreign
+earned income is all pay from an employer (sources in `docs/tax-rules-2026.md`).
 Not computed: meals and lodging excluded under section 119 (line 25, flagged), the housing
 deduction (self-employed only), the housing carryover, the waiver for war or unrest.
 Tests: `jsc -m scripts/test_feie.js` (11 hand-derived cases, one chained into the 1040 engine).

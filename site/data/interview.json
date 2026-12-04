@@ -168,22 +168,16 @@
       "example": "A 2-week work trip to New York: type 10."
     },
     {
-      "id": "claimHousing", "type": "yesno", "title": "Did your employer pay or add anything to your pay for your housing in Israel?",
+      "id": "claimHousing", "type": "yesno", "title": "Did you pay rent or other housing costs for your home in Israel in 2026?",
       "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
-      "explain": "There is an extra tax-free amount for rent and some other housing costs, but only for the part your employer paid for or added to your pay. If you paid your own rent from normal pay, answer no.",
-      "example": "Your company adds 2,000 a month for rent: yes."
+      "explain": "There is an extra tax-free amount for rent and some other housing costs when you live abroad and your pay comes from an employer. Your whole pay from the employer counts for it, not only a housing extra. Buying a home or paying a mortgage does not count.",
+      "example": "You rent an apartment in Haifa: yes."
     },
     {
       "id": "housingExpenses", "type": "money", "title": "How much did your housing cost in total in 2026, in US dollars?",
       "showIf": [{ "q": "claimHousing", "op": "yes" }],
       "explain": "Count rent, utilities (not phone and TV), insurance and similar things for the place you live. Do not count buying a home or paying a mortgage.",
       "example": "Rent 2,500 a month plus 150 utilities: type 31800."
-    },
-    {
-      "id": "employerProvidedHousing", "type": "money", "title": "How much of that housing money came from your employer, in US dollars?",
-      "showIf": [{ "q": "claimHousing", "op": "yes" }],
-      "explain": "This is the amount your employer paid for you or added to your pay for housing during the year.",
-      "example": "Your company adds 2,000 a month: type 24000."
     },
     {
       "id": "housingLocation", "type": "choice", "title": "Where in Israel is your home?",

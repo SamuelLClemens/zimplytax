@@ -36,6 +36,7 @@ const FLAG_TEXT = {
   SENIOR_DEDUCTION_SPOUSE_SSN: ['info', 'The spouse is 65 or older but a valid Social Security number was not confirmed, so the spouse part of the senior deduction is not claimed.'],
   ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN: ['review', 'Medicare tax withheld (W-2 box 6) was not entered, so Form 8959 Part V and line 25c are left at 0; your tax may be higher than shown.'],
   MEDICARE_WITHHOLDING_MISMATCH: ['review', 'Medicare tax withheld (W-2 box 6) is more than 1.45% of the Medicare pay (box 5), but box 5 is not high enough for an employer to withhold Additional Medicare Tax. Check boxes 5 and 6. Nothing was added to line 25c.'],
+  SCHEDULE_8812_LINE_21_2025_WORKSHEET: ['info', 'Schedule 8812 line 21 uses the Additional Medicare Tax and RRTA Tax Worksheet as printed in the 2025 instructions; the 2026 instructions are not yet published.'],
   FORM_8959_2025_EDITION: ['info', 'Form 8959 is filled on the 2025 edition because the 2026 edition is not yet published.'],
   DEPENDENT_FILER: ['review', 'The filer can be claimed as a dependent; the limited standard deduction for dependents is not computed.'],
   MFJ_SPOUSE_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had pay or other income. This version works out one person\'s pay, one set of Form 2555 tests and one exclusion, so the joint return is incomplete. Ask a tax professional before filing.'],
@@ -218,7 +219,12 @@ function additionalChildTaxCredit(s, lines, x, figures, flags) {
     s['27'] = Math.min(a['17'], a['20']);
     return;
   }
-  const b = { '21': x.ssWithheld + x.medicareWithheld, '22': 0 };
+  // Line 21: the Additional Medicare Tax and RRTA Tax Worksheet (2025 instructions, lines 1 to 6; no
+  // self-employment or railroad pay in v1): box 4 + box 6 + Form 8959 line 7 - Form 8959 line 22.
+  const m = form8959Lines(x, figures);
+  const extra = m.filed ? m.f['7'] - m.f['22'] : 0;
+  addFlag(flags, 'SCHEDULE_8812_LINE_21_2025_WORKSHEET');
+  const b = { '21': x.ssWithheld + x.medicareWithheld + extra, '22': 0 };
   b['23'] = b['21'] + b['22'];
   b['24'] = lines['27a'];
   b['25'] = Math.max(0, b['23'] - b['24']);
@@ -300,7 +306,8 @@ function schedule1A(L, x, figures, flags) {
 // Form 8959 Parts I, IV and V (Medicare wages only: no self-employment or railroad compensation).
 // The form is needed when Additional Medicare Tax is due or when more than the regular 1.45% was
 // withheld (so the extra is claimed back on line 25c).
-function form8959(x, figures, flags) {
+// The Form 8959 figures this return needs and whether the form is filed. Pure: no flags.
+function form8959Lines(x, figures) {
   const key = x.status === 'mfj' ? 'mfj' : x.status === 'mfs' ? 'mfs' : 'other';
   const f = {};
   f['1'] = x.medicareWages;
@@ -319,11 +326,15 @@ function form8959(x, figures, flags) {
   // Who must file (Form 8959 instructions): Medicare wages on one W-2 over the amount where an employer
   // starts to withhold the tax, or a total over the filing-status amount. At or under the employer amount
   // no Additional Medicare Tax can have been withheld, so a line 22 above 0 is rounding or a typing slip.
-  if (f['7'] === 0 && f['1'] <= fig(figures, 'additionalMedicare.employerWithholdingThreshold')) {
-    if (f['22'] > ROUNDING_SLACK) addFlag(flags, 'MEDICARE_WITHHOLDING_MISMATCH');
-    return null;
-  }
-  if (f['7'] === 0 && f['22'] === 0) return null;
+  const belowEmployerAmount = f['7'] === 0 && f['1'] <= fig(figures, 'additionalMedicare.employerWithholdingThreshold');
+  const filed = !belowEmployerAmount && !(f['7'] === 0 && f['22'] === 0);
+  return { f, filed, mismatch: belowEmployerAmount && f['22'] > ROUNDING_SLACK };
+}
+
+function form8959(x, figures, flags) {
+  const { f, filed, mismatch } = form8959Lines(x, figures);
+  if (mismatch) addFlag(flags, 'MEDICARE_WITHHOLDING_MISMATCH');
+  if (!filed) return null;
   addFlag(flags, 'FORM_8959_2025_EDITION');
   if (!x.medicareWithheldGiven) addFlag(flags, 'ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN');
   return f;

@@ -28,7 +28,8 @@ const FIXTURES = [
   'f18-mfj-senior-spouse-no-ssn.json',
   'f19-mfj-additional-medicare-withheld-no-tax.json',
   'f20-single-medicare-rounding-no-form-8959.json',
-  'f21-single-box5-zero-no-phantom-payment.json'
+  'f21-single-box5-zero-no-phantom-payment.json',
+  'f22-mfj-part-iib-additional-medicare-worksheet.json'
 ];
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';

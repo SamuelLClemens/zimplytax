@@ -1,0 +1,36 @@
+{
+  "id": "f22-mfj-part-iib-additional-medicare-worksheet",
+  "title": "Schedule 8812 line 21 uses the Additional Medicare Tax worksheet (isolation case: Medicare wages entered far above box 1 so that Part II-B and Form 8959 meet)",
+  "taxpayer": "Invented couple: Sam and Pat Placeholder, SSNs 000-00-0000 and 000-00-0001. Children invented. Not real data. The inputs are chosen only to reach the worksheet; in real life box 1 this low would not sit beside box 5 this high.",
+  "input": {
+    "filingStatus": "mfj",
+    "wages": 4000,
+    "medicareWages": 260000,
+    "taxableInterest": 0,
+    "federalWithholding": 0,
+    "socialSecurityTaxWithheld": 248,
+    "medicareTaxWithheld": 4310,
+    "qualifyingChildren": 3
+  },
+  "derivation": [
+    "Sources: 2026 Schedule 8812 line 21 text https://www.irs.gov/pub/irs-pdf/f1040s8.pdf (read from the PDF in the repo); Additional Medicare Tax and RRTA Tax Worksheet lines 1 to 6 from the 2025 Instructions for Schedule 8812 https://www.irs.gov/instructions/i1040s8 and its PDF https://www.irs.gov/pub/irs-pdf/i1040s8.pdf (the 2026 instructions are not published).",
+    "Form 8959 (2025 edition): line 1 = 260,000. Line 5 = 250,000 (married filing jointly). Line 6 = 10,000. Line 7 = 0.9% x 10,000 = 90. Line 19 = 4,310. Line 21 = 1.45% x 260,000 = 3,770. Line 22 = 4,310 - 3,770 = 540.",
+    "Part II-A as in f12: line 17 = 5,100, line 20 = 225, so go to Part II-B.",
+    "Worksheet: line 1 = 248. Line 2 = 4,310. Line 3 = 90. Line 4 = 4,648. Line 5 = 540. Line 6 = 4,108. Lines 7 to 15 = 0. The total goes on Schedule 8812 line 21 = 4,108 (the old rule, boxes 4 and 6 only, gave 4,558).",
+    "Line 22 = 0. Line 23 = 4,108. Line 24 = 1040 line 27a (0) + Schedule 3 line 11 (0) = 0. Line 25 = 4,108. Line 26 = larger of 225 and 4,108 = 4,108. Line 27 = smaller of 5,100 and 4,108 = 4,108."
+  ],
+  "expected": {
+    "schedule8812.partIIA.17": 5100,
+    "schedule8812.partIIA.20": 225,
+    "form8959.7": 90,
+    "form8959.22": 540,
+    "schedule8812.partIIB.21": 4108,
+    "schedule8812.partIIB.23": 4108,
+    "schedule8812.partIIB.25": 4108,
+    "schedule8812.partIIB.26": 4108,
+    "schedule8812.27": 4108
+  },
+  "expectedReviewFlags": ["SCHEDULE_3A_DRAFT", "SCHEDULE_3A_STATUS_MISSING"],
+  "expectedInfoFlags": ["SCHEDULE_8812_LINE_21_2025_WORKSHEET", "FORM_8959_2025_EDITION"],
+  "expectedNeedsReview": true
+}

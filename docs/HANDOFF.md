@@ -2,7 +2,7 @@
 
 ## Shipped
 - T8 encrypted save, export, import | `site/js/lib/crypto.js`, `vault.js`, `idb.js`, `saved.js`, `site/js/screens/save.js` (route `#/save`), `docs/storage.md`, tests `scripts/test_store.js`, `scripts/verify_store.py`. Built in the master session because the sub-session could not start (folder not trusted in the app).
-- Earlier: T1 to T6 (PRs 1 to 11), sub-sessions plan `docs/SUBSESSIONS.md` (PR 12).
+- Earlier: T1 to T6 (PRs 1 to 11), sub-sessions plan `docs/SUBSESSIONS.md` (PR 12), T7 filled forms (PR 13, built by another session; not re-reviewed here).
 
 ## Verified
 - `check.py` all ok; `jsc -m` test_engine, test_feie, test_optimize, test_interview, test_w2, test_store: ALL PASS (test_store runs only the pure cases under jsc; CI runs all with node).

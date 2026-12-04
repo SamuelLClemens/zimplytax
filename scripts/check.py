@@ -153,7 +153,7 @@ def check_dashes():
         r = rel(f)
         if not f.is_file() or f.suffix not in DASH_SCAN_SUFFIX:
             continue
-        if r.startswith((".git/", "site/js/vendor")):
+        if r.startswith((".git/", ".claude/", "site/js/vendor")):  # .claude/ holds other sessions' worktrees
             continue
         for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if dash in line:

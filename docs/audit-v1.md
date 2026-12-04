@@ -161,8 +161,11 @@ guard that is stale; L = wording or hygiene.
 ## 10. Status after T13 (2026-12-04, `feat/13-audit-fixes`)
 - F16 fixed: `site/sw.js` keeps pdf-lib (0.5 MB) in the `zimplytax-vendor` cache at install. Proof: `verify_interview.py` now goes offline (server stopped, network emulation off) and makes the 4-form PDF: ALL PASS at 1440 and 375.
 - F10 fixed: `verify_polish.py` seed has `foreignTrust`, screen list has `#/forms` and `#/disclaimer`: 406 of 406. `verify_shell.py` expects the vendor cache.
-- F12 fixed: PLAN line no longer lists Schedule 2.
+- F12 settled by PR 30: Schedule 2 is now produced, so the PLAN line that lists it is correct again and was left as it is.
 - F14 fixed: `validate(q, raw, answers)` rejects US workdays above all workdays and employer housing above total housing (2 new checks in `test_interview.js`).
-- F1 and F4 (inputs) and F13 (box 5) were shipped meanwhile by PR 27 (citizenship before the residence test, box 5 and tips or overtime questions). Computing Schedule 1-A, Form 8959 and the EIC is still open (needs sourced slices; U5).
+- F1 and F4 (inputs) and F13 (box 5) were shipped meanwhile by PR 27 (citizenship before the residence test, box 5 and tips or overtime questions).
+- F8: PR 29 warns when a joint return has a spouse with pay. Asking per spouse is still open.
+- F4: PR 30 (T15) computes the Schedule 1-A senior deduction and the Additional Medicare Tax (Form 8959, Schedule 2) and fills those forms. Still flagged, not computed: tips, overtime and car loan interest (Schedule 1-A Parts II to IV) and the earned income credit.
+- F6: PR 32 (travel days that are not full days abroad) is open.
 - `verify_polish.py` seed also gets the PR 27 answers (`medicareWages`, `qualifiedTipsOrOvertime`, `citizenship`).
-- Still open: F2, F3, F5 to F9, F11, F15, the F4 computations, and all UNVERIFIED items.
+- Still open: F2, F3, F5, F6 (PR 32), F7, F8 (per-spouse questions), F9, F11, F15, the rest of F4, and all UNVERIFIED items.

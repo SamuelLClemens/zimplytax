@@ -77,6 +77,7 @@ that does not run; L = hygiene.
 | O | L | No test asserts the practice stamp on PDF pages | 0 matches for the stamp in `scripts/`. Measured by hand: stamp text on 11 of 11 pages (8 pt, grey, top left) | Open |
 | P | L | `verify_polish.py` depends on fixed waits | It crashed at line 226 at load average about 930, because the encrypted save had not finished in 2,500 ms. Result on a quiet machine: unknown | Open |
 | Q | L | Docs drift | `CLAUDE.md` lists 6 guards (7 exist) and says to paste output "until GitHub Actions runs here" (it runs); G6 was not marked done; the `verify_forms.py` docstring says a PDF is written to OUT, the code does not write it | G6 fixed here, rest open |
+| R | L | Version line | Measured live across the PR 41 deploy: with the update bar showing and the old page still running, the footer already read `0860fe06bf` (the page was opened on `e740e151e5`). `update.js` passes the newest manifest version to `onVersion` before the new worker controls the page | Open |
 
 ### Security detail
 - Save file: PBKDF2-HMAC-SHA256, 600,000 rounds, random salt, AES-GCM 256, key not extractable,
@@ -107,8 +108,10 @@ that does not run; L = hygiene.
   checks at 1,440 and 375 px, "4 forms, one file, 349 KB" at both widths, 52 requests, all
   same-origin.
 - Offline reload: passes on a profile warmed once online.
-- Update flow across a real deploy with answers in memory: not yet measured on the live site
-  (measured locally in PR 34, 59 of 59). Planned for the deploy of the next fix.
+- Update flow across a real deploy with answers in memory: measured on the live site across the
+  PR 41 deploy (375 px, page opened on `e740e151e5`, one answer in memory). The new manifest
+  `0860fe06bf` was live 169 s after the merge; the update bar was shown, the page did not reload,
+  1 answer was kept, and "Update now" loaded `0860fe06bf`. See finding R for the version line.
 
 ## 4. What was fixed
 
@@ -131,13 +134,15 @@ https://www.ecfr.gov/current/title-26/section-1.911-4 (paragraph (d)(2)).
   8812 instructions; UNVERIFIED until read).
 - Owned by another slice: F2 (form-map slice of the master session).
 - Engineering backlog, no sign-off needed, listed in `docs/PLAN.md` under "Audit 2026-12-04
-  backlog": F, J, K, L, M, N, O, P, Q, G, E3, E5, the rest of D.
+  backlog": F, J, K, L, M, N, O, P, Q, R, G, E3, E5, the rest of D.
 
 ## 6. Next fix (done in PR 41)
 
 Finding I was the highest open finding that needs no sign-off: it is on the main path (every
 person whose file has no Form 1116 saw it) and the cause was a fixed list. PR 41 builds the list
 from the forms that are in the file; `verify_interview.py` checks it at both widths (68 of 68).
+Checked live after the deploy (`0860fe06bf`, 375 and 1440 px, an invented person): the file held
+Form 1040, Schedule 1 and Form 2555, and the list had 4 items and named only Form 2555.
 The next one in line is finding F.
 
 ## 7. Needs the owner

@@ -1,5 +1,5 @@
-"""T6 proof: the fictional sample W-2 picture fills boxes 1, 2, 4 and 6 through the real UI, at 375 and 1440 px.
-Checks: no reader file is requested before a picture is chosen, the four boxes read as 120000, 5000, 7440 and
+"""T6 proof: the fictional sample W-2 picture fills boxes 1, 2, 4, 5 and 6 through the real UI, at 375 and 1440 px.
+Checks: no reader file is requested before a picture is chosen, the five boxes read as 120000, 5000, 7440, 120000 and
 1740, each box screen shows a crop and can be confirmed, the interview then holds the numbers, the manual
 fallback (typing, no picture) works, a second W-2 is added, no horizontal scroll, taps 44 px or more, no
 console errors, and every request Chrome made was same-origin.
@@ -24,7 +24,7 @@ chrome, prof, own, c = start_chrome(extra=["--disable-background-networking", "-
 results = []
 def ok(name, cond, detail=""):
     results.append((name, bool(cond), detail))
-EXPECT = [("1", "120000"), ("2", "5000"), ("4", "7440"), ("6", "1740")]
+EXPECT = [("1", "120000"), ("2", "5000"), ("4", "7440"), ("5", "120000"), ("6", "1740")]
 SUBMIT = "document.querySelector('form.question').requestSubmit()"
 def click_text(txt, starts=False):
     test = "b.textContent.startsWith(%r)" % txt if starts else "b.textContent===%r" % txt
@@ -80,7 +80,7 @@ try:
         ok(f"no stray 'null' text on screen {w}", "null" not in text)
         layout("summary"); snap("w2-summary")
         c.value(click_text("Use these numbers")); c.sleep(700)
-        ok(f"goes on to the next question {w}", c.value("location.hash").endswith("taxableInterest"), c.value("location.hash"))
+        ok(f"goes on to the next question {w}", c.value("location.hash").endswith("qualifiedTipsOrOvertime"), c.value("location.hash"))
         c.value("location.hash='#/review'"); c.sleep(500)
         rt = c.value("document.getElementById('view').innerText")
         ok(f"interview holds the numbers {w}", all(s in rt for s in ("$120,000", "$5,000", "$7,440", "$1,740")))

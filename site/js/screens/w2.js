@@ -106,7 +106,7 @@ export function w2(params) {
     confirmed = [];
     markClean();
     const graph = await loadGraph();
-    const next = neighbour(graph, getAnswers(), "medicareTaxWithheld", 1);
+    const next = neighbour(graph, getAnswers(), "medicareWages", 1);
     location.hash = next ? "#/interview/" + next.id : "#/review";
   }
 

@@ -1,4 +1,4 @@
-// Reads the four W-2 boxes the interview needs out of OCR words. Pure: no DOM, storage or network.
+// Reads the five W-2 boxes the interview needs out of OCR words. Pure: no DOM, storage or network.
 // A word is { text, x0, y0, x1, y1 } in picture pixels. The person always confirms every box,
 // so this only has to find a good first guess, never a certain one.
 
@@ -7,6 +7,7 @@ export const W2_BOXES = [
   { box: "1", answer: "wages", phrase: ["wages", "tips"], name: "pay", title: "Box 1: your pay" },
   { box: "2", answer: "federalWithholding", phrase: ["federal", "income", "tax"], name: "US income tax already paid", title: "Box 2: US income tax already paid" },
   { box: "4", answer: "socialSecurityTaxWithheld", phrase: ["social", "security", "tax"], name: "Social Security tax", title: "Box 4: Social Security tax" },
+  { box: "5", answer: "medicareWages", phrase: ["medicare", "wages"], name: "Medicare pay", title: "Box 5: pay counted for Medicare" },
   { box: "6", answer: "medicareTaxWithheld", phrase: ["medicare", "tax"], name: "Medicare tax", title: "Box 6: Medicare tax" },
 ];
 
@@ -33,7 +34,7 @@ function findPhrase(words, phrase) {
   return null;
 }
 
-// Returns { [answerId]: { value, bbox } | null } for the four boxes. null means "not found, ask the person".
+// Returns { [answerId]: { value, bbox } | null } for the five boxes. null means "not found, ask the person".
 export function parseW2(words) {
   const labels = W2_BOXES.map((b) => ({ b, label: findPhrase(words, b.phrase) }));
   const cands = words.map((w) => ({ w, value: moneyWord(w.text) })).filter((c) => c.value !== null);

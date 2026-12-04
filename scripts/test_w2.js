@@ -25,6 +25,7 @@ const vals = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v &
   check('sample picture: wages 120000', r.wages === 120000, JSON.stringify(r));
   check('sample picture: withholding 5000', r.federalWithholding === 5000);
   check('sample picture: social security tax 7440', r.socialSecurityTaxWithheld === 7440);
+  check('sample picture: medicare wages 120000', r.medicareWages === 120000);
   check('sample picture: medicare tax 1740', r.medicareTaxWithheld === 1740);
 }
 
@@ -45,6 +46,7 @@ check('money: word is not money', moneyWord('Wages') === null);
     ...label(['Wages,', 'tips,', 'other'], 500, 100), ...label(['Federal', 'income', 'tax', 'withheld'], 900, 100),
     W('90000.00', 700, 140, 120, 22),            // right-aligned value in the box 1 cell
     ...label(['Social', 'security', 'tax', 'withheld'], 900, 200),   // box 4 label, value missing
+    ...label(['Medicare', 'wages', 'and', 'tips'], 500, 300), W('98000.00', 520, 340, 90, 22),
     ...label(['Medicare', 'tax', 'withheld'], 900, 300), W('1305.00', 1000, 340, 90, 22),
   ];
   const r = vals(parseW2(words));
@@ -52,13 +54,14 @@ check('money: word is not money', moneyWord('Wages') === null);
   check('layout: box 2 not given the wages number', r.federalWithholding === null);
   check('layout: box 4 with no number is null', r.socialSecurityTaxWithheld === null);
   check('layout: medicare found', r.medicareTaxWithheld === 1305);
-  check('empty page gives four nulls', Object.values(parseW2([])).every((v) => v === null));
+  check('layout: box 5 medicare wages found, not mixed with box 6', r.medicareWages === 98000, JSON.stringify(r));
+  check('empty page gives five nulls', Object.values(parseW2([])).every((v) => v === null));
 }
 
 // 4. Adding W-2s.
 {
-  const t = sumW2s([{ wages: 100000.1, federalWithholding: 1 }, { wages: 20000.2, federalWithholding: 2, medicareTaxWithheld: 5 }]);
-  check('sum of two W-2s', t.wages === 120000.3 && t.federalWithholding === 3 && t.medicareTaxWithheld === 5 && t.socialSecurityTaxWithheld === 0, JSON.stringify(t));
+  const t = sumW2s([{ wages: 100000.1, federalWithholding: 1 }, { wages: 20000.2, federalWithholding: 2, medicareTaxWithheld: 5, medicareWages: 20000.2 }, { medicareWages: 100000.1 }]);
+  check('sum of two W-2s', t.wages === 120000.3 && t.federalWithholding === 3 && t.medicareTaxWithheld === 5 && t.medicareWages === 120000.3 && t.socialSecurityTaxWithheld === 0, JSON.stringify(t));
 }
 
 out(failures ? failures + ' FAILED' : 'ALL PASS');

@@ -139,7 +139,7 @@ export function toOptimizerInput(answers) {
     bfrEligible: answers.citizenship === "citizen" || answers.citizenship === "greencard-treaty",
     qualifyingDays: effectiveTest(answers) === "bfr" ? n("qualifyingDays") : DAYS_IN_YEAR,
     periodDays: DAYS_IN_YEAR,
-    fullDaysAbroad: DAYS_IN_YEAR - usDays,
+    fullDaysAbroad: Math.max(0, DAYS_IN_YEAR - usDays - n("travelDaysLost")),
     totalWorkdays,
     foreignWorkdays: abroad ? Math.max(0, totalWorkdays - n("usWorkdays")) : 0,
     claimHousing: b("claimHousing"),

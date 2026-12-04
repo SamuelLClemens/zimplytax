@@ -27,7 +27,7 @@ ANSWERS = {
     "qualifyingChildren": "0", "otherDependents": "0", "wages": "120,000", "federalWithholding": "5000",
     "socialSecurityTaxWithheld": "7440", "medicareTaxWithheld": "1740", "medicareWages": "120,000", "qualifiedTipsOrOvertime": "no", "taxableInterest": "0",
     "estimatedTaxPayments": "0", "taxHomeForeign": "yes", "citizenship": "citizen", "test": "bfr", "qualifyingDays": "365",
-    "totalWorkdays": "250", "usWorkdays": "0", "claimHousing": "no", "israeliTax": "0", "ftcCarryover": "0", "foreignTrust": "no",
+    "travelDaysLost": "0", "totalWorkdays": "250", "usWorkdays": "0", "claimHousing": "no", "israeliTax": "0", "ftcCarryover": "0", "foreignTrust": "no",
     "lastState": "other",
 }
 try:

@@ -69,7 +69,7 @@ function check(name, cond, detail) {
     qualifyingChildren: 0, otherDependents: 0, wages: 120000, federalWithholding: 5000,
     socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0,
     taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', usDays: rangeDays(2026, '2026-03-02', '2026-03-12'), qualifyingDays: 365,
-    totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0,
+    travelDaysLost: 0, totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0,
     accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }], foreignTrust: false, lastState: 'FL'
   };
   // F1: green card holders. The residence-abroad proof (bfr) is hidden unless a citizen or a treaty-country national.
@@ -87,6 +87,17 @@ function check(name, cond, detail) {
     check('F1: with no test met, the exclusion options are unavailable', opts.filter((o) => o.id !== 'B').every((o) => o.available === false) && opts.some((o) => o.id === 'B' && o.available), opts.map((o) => o.id + ':' + o.available).join(' '));
     const forced = optimize({ ...toOptimizerInput(answers), feie: { ...toOptimizerInput(answers).feie, bfrEligible: false } }, figures).options;
     check('F1: the engine itself refuses bfr when the person is not eligible', forced.filter((o) => o.id !== 'B').every((o) => o.available === false), forced.map((o) => o.id + ':' + o.available).join(' '));
+  }
+  // F6: travel days that are not full days abroad reduce the physical presence count.
+  {
+    const ppt = { ...answers, test: 'ppt', usDays: rangeDays(2026, '2026-03-01', '2026-03-31') };
+    const full = (a) => toOptimizerInput(a).feie.fullDaysAbroad;
+    check('F6: no travel days lost leaves 365 minus the US days', full(ppt) === 365 - 31, String(full(ppt)));
+    check('F6: travel days lost are taken off the days abroad', full({ ...ppt, travelDaysLost: 4 }) === 365 - 31 - 4, String(full({ ...ppt, travelDaysLost: 4 })));
+    const jan = { ...ppt, usDays: rangeDays(2026, '2026-01-01', '2026-01-31') };
+    const feieOf = (a) => optimize(toOptimizerInput(a), figures).options.filter((o) => o.id !== 'B').some((o) => o.available);
+    check('F6: 330 days abroad passes the test and 329 fails it', full({ ...jan, travelDaysLost: 4 }) === 330 && full({ ...jan, travelDaysLost: 5 }) === 329 && feieOf({ ...jan, travelDaysLost: 4 }) && !feieOf({ ...jan, travelDaysLost: 5 }));
+    check('F6: the question shows only when the tax home is abroad, and caps at 60', ids({ taxHomeForeign: true }).includes('travelDaysLost') && !ids({ taxHomeForeign: false }).includes('travelDaysLost') && validate(graph.questions.find((q) => q.id === 'travelDaysLost'), '61') !== null);
   }
   // F4 and T15: the senior deduction and Additional Medicare Tax are computed from the interview answers.
   {

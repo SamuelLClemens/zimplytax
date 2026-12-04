@@ -9,7 +9,8 @@
     "federalWithholding": 7000,
     "excludedForeignEarnedIncome": 132900,
     "hasForeignAccount": true,
-    "spouseItemizes": false
+    "spouseItemizes": false,
+    "medicareTaxWithheld": 2320
   },
   "derivation": [
     "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; 2026 Schedule B https://www.irs.gov/pub/irs-pdf/f1040sb.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; FEI Tax Worksheet https://www.irs.gov/instructions/i1040gi; Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf",
@@ -18,10 +19,11 @@
     "FEI Tax Worksheet: line 1 = 13,500; 2c = 132,900; line 3 = 146,400.",
     "Line 4 (TCW): MFS 24% band over 105,700, base 17,966: 17,966 + 24% x (146,400 - 105,700) = 17,966 + 24% x 40,700 = 17,966 + 9,768 = 27,734.",
     "Line 5 (TCW): 17,966 + 24% x (132,900 - 105,700) = 17,966 + 6,528 = 24,494.",
-    "Line 6 = 27,734 - 24,494 = 3,240. 1040 line 16 = 3,240. Line 22 = 3,240. Line 24c = 3,240.",
-    "Line 25a = 7,000. Line 33 = 7,000. Line 34 = 7,000 - 3,240 = 3,760. Line 35a = 3,760.",
-    "Schedule B: line 4 interest 2,500 is over 1,500, so Part I is required and Part III must be completed; the filer also has a foreign account. Schedule B is required.",
-    "Form 8959: the MFS threshold is 125,000. Medicare wages (taken as box 1 wages, 160,000) are over it, so Additional Medicare Tax may be due; the engine does not compute it in this slice and raises a review flag."
+    "Line 6 = 27,734 - 24,494 = 3,240. 1040 line 16 = 3,240. Line 22 = 3,240.",
+    "Form 8959: line 1 = 160,000 (box 5 taken as box 1 wages); line 5 = 125,000 (MFS); line 6 = 35,000; line 7 = 0.9% x 35,000 = 315. Line 18 = 315 = Schedule 2 line 17b and 21 = 1040 line 23. Part V: box 6 = 2,320; line 21 = 1.45% x 160,000 = 2,320; line 22 = 0, so line 25c = 0.",
+    "Line 24a = 3,240 + 315 = 3,555. Line 24c = 3,555.",
+    "Line 25a = 7,000. Line 33 = 7,000. Line 34 = 7,000 - 3,555 = 3,445. Line 35a = 3,445.",
+    "Schedule B: line 4 interest 2,500 is over 1,500, so Part I is required and Part III must be completed; the filer also has a foreign account. Schedule B is required."
   ],
   "expected": {
     "lines.2b": 2500,
@@ -34,17 +36,21 @@
     "feiWorksheet.5": 24494,
     "feiWorksheet.6": 3240,
     "lines.16": 3240,
-    "lines.24c": 3240,
+    "lines.23": 315,
+    "form8959.7": 315,
+    "form8959.22": 0,
+    "lines.25c": 0,
+    "lines.24c": 3555,
     "lines.33": 7000,
-    "lines.34": 3760,
-    "lines.35a": 3760,
+    "lines.34": 3445,
+    "lines.35a": 3445,
     "lines.37": 0,
     "scheduleB.required": true,
     "scheduleB.partIRequired": true,
     "scheduleB.partIIIRequired": true,
     "scheduleB.4": 2500
   },
-  "expectedReviewFlags": ["ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED"],
-  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT"],
-  "expectedNeedsReview": true
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "FORM_8959_2025_EDITION"],
+  "expectedNeedsReview": false
 }

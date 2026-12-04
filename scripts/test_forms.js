@@ -65,8 +65,8 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
 
 // 5. Lines the engine did not compute stay blank.
 {
-  const b = blankLines([{ code: 'EIC_NOT_COMPUTED' }, { code: 'SCHEDULE_1A_NOT_COMPUTED' }, { code: 'ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED' }, { code: 'TAX_TABLE_2026_INFERRED' }]);
-  check('blank lines: 27a, 13a and 23 are blank when flagged', JSON.stringify(b.sort()) === '["13a","23","27a"]', b.join(','));
+  const b = blankLines([{ code: 'EIC_NOT_COMPUTED' }, { code: 'SCHEDULE_1A_NOT_COMPUTED' }, { code: 'TAX_TABLE_2026_INFERRED' }]);
+  check('blank lines: 27a and 13a are blank when flagged', JSON.stringify(b.sort()) === '["13a","27a"]', b.join(','));
   check('blank lines: nothing blank without those flags', blankLines([{ code: 'TAX_TABLE_2026_INFERRED' }]).length === 0);
   const input = { ...golden('f03-single-no-feie.json'), mainHomeInUSMoreThanHalfYear: true };
   const f = forms(asOption(input), input);
@@ -105,7 +105,8 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   let bad = '';
   const index = ['f01-single-feie-remote', 'f02-mfj-two-children-feie', 'f03-single-no-feie', 'f04-hoh-two-children-actc', 'f05-mfs-feie-interest',
     'f06-single-owes', 'f07-single-feie-table-both-lines', 'f08-hoh-wages-fully-excluded', 'f09-single-feie-mixed-methods', 'f10-hoh-ctc-phaseout-addback',
-    'f11-hoh-actc-earned-income-cap', 'f12-mfj-three-children-part-iib', 'f13-mfj-aged-blind', 'f14-hoh-ftc-before-ctc'];
+    'f11-hoh-actc-earned-income-cap', 'f12-mfj-three-children-part-iib', 'f13-mfj-aged-blind', 'f14-hoh-ftc-before-ctc',
+    'f15-single-senior-above-magi', 'f16-single-additional-medicare-tax', 'f17-mfj-feie-seniors-magi-addback', 'f18-mfj-senior-spouse-no-ssn'];
   for (const n of index) {
     const input = golden(n + '.json');
     for (const item of selectForms(asOption(input), input)) {
@@ -123,6 +124,25 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
     }
   }
   check('every non-zero line on every form has a field', bad === '', bad);
+}
+
+// 7b. Schedule 1-A (senior deduction), Schedule 2 and Form 8959 are attached only when they carry something.
+{
+  const of = (n) => { const input = golden(n + '.json'); return forms(asOption(input), input); };
+  const f15 = of('f15-single-senior-above-magi');
+  check('1-A: attached for a senior, fills lines 3, 37 to 44', f15.f1040s1a && f15.f1040s1a.values['44'] === 4500 && f15.f1040s1a.values['3'] === 100000 && f15.f1040s1a.values['1'] === undefined, JSON.stringify(f15.f1040s1a && f15.f1040s1a.values));
+  check('1-A: no Schedule 2 or Form 8959 without Additional Medicare Tax', !f15.f1040s2 && !f15.f8959);
+  const f17 = of('f17-mfj-feie-seniors-magi-addback');
+  check('1-A: with excluded income lines 1, 2b, 2e and 3 are filled', f17.f1040s1a.values['2b'] === 132900 && f17.f1040s1a.values['2e'] === 132900 && f17.f1040s1a.values['3'] === 160000);
+  const f16 = of('f16-single-additional-medicare-tax');
+  check('Schedule 2: 17b, 17d, 20 and 21 carry the Additional Medicare Tax', f16.f1040s2 && ['17b', '17d', '20', '21'].every((k) => f16.f1040s2.values[k] === 450), JSON.stringify(f16.f1040s2 && f16.f1040s2.values));
+  check('8959: Parts I, IV and V are filled', f16.f8959 && f16.f8959.values['7'] === 450 && f16.f8959.values['18'] === 450 && f16.f8959.values['22'] === 450 && f16.f8959.values['24'] === 450, JSON.stringify(f16.f8959 && f16.f8959.values));
+  check('1040: line 25c is filled from Form 8959 and left out at 0', f16.f1040.values['25c'] === 450 && !('25c' in f15.f1040.values));
+  check('1-A and 8959 maps have their own fields', !!maps.f1040s1a && !!maps.f8959 && !!maps.f1040s2 && maps.f1040.text['25c'] === 'f2_22[0]');
+  const f10 = of('f10-hoh-ctc-phaseout-addback');
+  check('8959: attached for a withholding above 1.45% too', !!f10.f8959 && f10.f8959.values['22'] === 453);
+  const tips = { ...golden('f15-single-senior-above-magi.json'), qualifiedTipsOrOvertime: true };
+  check('1-A: tips or overtime leave Schedule 1-A out and 13a blank', !forms(asOption(tips), tips).f1040s1a && forms(asOption(tips), tips).f1040.blank.includes('13a'));
 }
 
 // 8. Schedule 8812 Yes/No boxes: each answer follows from the numbers printed on the form.

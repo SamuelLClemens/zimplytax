@@ -21,7 +21,11 @@ const FIXTURES = [
   'f11-hoh-actc-earned-income-cap.json',
   'f12-mfj-three-children-part-iib.json',
   'f13-mfj-aged-blind.json',
-  'f14-hoh-ftc-before-ctc.json'
+  'f14-hoh-ftc-before-ctc.json',
+  'f15-single-senior-above-magi.json',
+  'f16-single-additional-medicare-tax.json',
+  'f17-mfj-feie-seniors-magi-addback.json',
+  'f18-mfj-senior-spouse-no-ssn.json'
 ];
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';

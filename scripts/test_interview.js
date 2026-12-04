@@ -85,14 +85,18 @@ function check(name, cond, detail) {
     const forced = optimize({ ...toOptimizerInput(answers), feie: { ...toOptimizerInput(answers).feie, bfrEligible: false } }, figures).options;
     check('F1: the engine itself refuses bfr when the person is not eligible', forced.filter((o) => o.id !== 'B').every((o) => o.available === false), forced.map((o) => o.id + ':' + o.available).join(' '));
   }
-  // F4: the two "not computed" flags must be reachable from the interview.
+  // F4 and T15: the senior deduction and Additional Medicare Tax are computed from the interview answers.
   {
-    const flagsOf = (a) => { const o = optimize(toOptimizerInput(a), figures).options.find((x) => x.id === 'B'); return o.result.flags.map((f) => f.code); };
-    check('F4: no flag for a plain W-2 return', !flagsOf(answers).includes('SCHEDULE_1A_NOT_COMPUTED') && !flagsOf(answers).includes('ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED'));
-    check('F4: box 5 over the threshold flags Additional Medicare Tax even when box 1 is under it', flagsOf({ ...answers, wages: 150000, medicareWages: 210000 }).includes('ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED'));
-    check('F4: box 1 over but box 5 under the threshold does not flag it', !flagsOf({ ...answers, wages: 210000, medicareWages: 150000 }).includes('ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED'));
-    check('F4: tips or overtime now reach the Schedule 1-A flag', flagsOf({ ...answers, qualifiedTipsOrOvertime: true }).includes('SCHEDULE_1A_NOT_COMPUTED'));
-    check('F4: age 65 still flags Schedule 1-A', flagsOf({ ...answers, taxpayerAge65: true }).includes('SCHEDULE_1A_NOT_COMPUTED'));
+    const resOf = (a) => optimize(toOptimizerInput(a), figures).options.find((x) => x.id === 'B').result;
+    const flagsOf = (a) => resOf(a).flags.map((f) => f.code);
+    check('F4: no flag for a plain W-2 return', !flagsOf(answers).includes('SCHEDULE_1A_NOT_COMPUTED') && resOf(answers).lines['23'] === 0);
+    check('T15: box 5 over the threshold gives Additional Medicare Tax even when box 1 is under it', resOf({ ...answers, wages: 150000, medicareWages: 210000 }).lines['23'] === 90);
+    check('T15: box 1 over but box 5 under the threshold gives none', resOf({ ...answers, wages: 210000, medicareWages: 150000 }).lines['23'] === 0);
+    check('F4: tips or overtime reach the Schedule 1-A flag and leave line 13a at 0', flagsOf({ ...answers, qualifiedTipsOrOvertime: true }).includes('SCHEDULE_1A_NOT_COMPUTED') && resOf({ ...answers, qualifiedTipsOrOvertime: true }).lines['13a'] === 0);
+    check('T15: age 65 gives the senior deduction, reduced by the MAGI rule (120,000: 6,000 - 6% x 45,000 = 3,300)', resOf({ ...answers, taxpayerAge65: true }).lines['13a'] === 3300, String(resOf({ ...answers, taxpayerAge65: true }).lines['13a']));
+    check('T15: the spouse question is asked only for a spouse of 65 or older', !ids({ status: 'mfj' }).includes('spouseValidSsn') && ids({ status: 'mfj', spouseAge65: true }).includes('spouseValidSsn') && !ids({ status: 'single', spouseAge65: true }).includes('spouseValidSsn'));
+    const mfj = { ...answers, status: 'mfj', spouseAge65: true, taxpayerAge65: false, wages: 60000, medicareWages: 60000, medicareTaxWithheld: 870 };
+    check('T15: a spouse with a valid SSN gets the 6,000, one without gets nothing', resOf({ ...mfj, spouseValidSsn: true }).lines['13a'] === 6000 && resOf({ ...mfj, spouseValidSsn: false }).lines['13a'] === 0);
     check('F8: a joint return with spouse pay is flagged', flagsOf({ ...answers, status: 'mfj', spouseHasPay: true }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED'));
     check('F8: a joint return without spouse pay, and a single return, are not flagged', !flagsOf({ ...answers, status: 'mfj', spouseHasPay: false }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED') && !flagsOf({ ...answers, status: 'single', spouseHasPay: true }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED'));
     check('F8: the spouse pay question shows only for mfj', ids({ status: 'mfj' }).includes('spouseHasPay') && !ids({ status: 'single' }).includes('spouseHasPay'));

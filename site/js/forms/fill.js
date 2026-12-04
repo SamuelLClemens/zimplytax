@@ -3,7 +3,7 @@
 import { selectForms } from "./select.js";
 
 const PDFLIB = "../vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js";
-const ORDER = ["f1040", "f1040s1", "f1040s3", "f1040sb", "f1116", "f2555", "f1040s8"];
+const ORDER = ["f1040", "f1040s1", "f1040s1a", "f1040s2", "f1040s3", "f1040sb", "f1116", "f2555", "f1040s8", "f8959"];
 const FONT_SIZE = 9;
 
 export function money(v) {

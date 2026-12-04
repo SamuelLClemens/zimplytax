@@ -8,8 +8,13 @@ export function line(v) {
 // Returns [{ id, values: {line: number} , flags? }] in IRS attachment order (1040 first).
 export function selectForms(option, input, figures) {
   const r = option.result;
-  const out = [{ id: "f1040", values: r.lines, blank: blankLines(r.flags) }];
+  const v1040 = { ...r.lines };
+  if (v1040["25c"] === 0) delete v1040["25c"];   // 25c is blank unless Form 8959 withholding fills it
+  const out = [{ id: "f1040", values: v1040, blank: blankLines(r.flags) }];
   if (r.schedule1 && (r.schedule1["8d"] !== 0 || r.lines["8"] !== 0)) out.push({ id: "f1040s1", values: r.schedule1 });
+  if (r.schedule1A) out.push({ id: "f1040s1a", values: flatValues(r.schedule1A, ["1", "2b", "2e", "3", "37", "38", "39", "40", "41", "42a", "42b", "43", "44"]) });
+  if (r.lines["23"] > 0) out.push({ id: "f1040s2", values: { "17b": r.lines["23"], "17d": r.lines["23"], "20": r.lines["23"], "21": r.lines["23"] } });
+  if (r.form8959) out.push({ id: "f8959", values: flatValues(r.form8959, ["1", "4", "5", "6", "7", "18", "19", "20", "21", "22", "24"]) });
   if (r.lines["20"] > 0) out.push({ id: "f1040s3", values: { 1: r.lines["20"], 8: r.lines["20"] } });
   if (r.scheduleB && r.scheduleB.required) {
     out.push({ id: "f1040sb", values: r.scheduleB.partIRequired ? { 2: r.scheduleB["4"], 4: r.scheduleB["4"] } : {},
@@ -23,6 +28,13 @@ export function selectForms(option, input, figures) {
   if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines, blank: blankLines(option.form2555.flags) });
   if (r.schedule8812) out.push(schedule8812Item(r.schedule8812, figures));
   return out;
+}
+
+// Only the lines the form prints, in the order given (a line the engine never reached is absent).
+function flatValues(src, keys) {
+  const v = {};
+  for (const k of keys) if (typeof src[k] === "number") v[k] = src[k];
+  return v;
 }
 
 // Schedule 8812: the values, the Yes/No boxes the numbers answer, and line 19 left blank on a No
@@ -48,7 +60,7 @@ export function blankLines(flags) {
   for (const f of flags || []) for (const k of rules[f.code] || []) if (!out.includes(k)) out.push(k);
   return out;
 }
-const BLANK_IF_FLAG = { EIC_NOT_COMPUTED: ["27a"], SCHEDULE_1A_NOT_COMPUTED: ["13a"], ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED: ["23"], MEALS_LODGING_NOT_COMPUTED: ["25"] };
+const BLANK_IF_FLAG = { EIC_NOT_COMPUTED: ["27a"], SCHEDULE_1A_NOT_COMPUTED: ["13a"], MEALS_LODGING_NOT_COMPUTED: ["25"] };
 
 function flat8812(s) {
   const v = {};

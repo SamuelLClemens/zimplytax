@@ -127,6 +127,16 @@
     "mfs": { "value": 125000, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },
     "other": { "value": 200000, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" }
   },
+  "additionalMedicare": {
+    "ratePerMille": { "value": 9, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },
+    "regularMedicareRatePer10000": { "value": 145, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" }
+  },
+  "seniorDeduction": {
+    "maximumPerPerson": { "value": 6000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf" },
+    "reductionRatePercent": { "value": 6, "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf" },
+    "magiThresholdMfj": { "value": 150000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf" },
+    "magiThresholdOther": { "value": 75000, "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf" }
+  },
   "fbar": {
     "aggregateThreshold": { "value": 10000, "source": "https://www.fincen.gov/report-foreign-bank-and-financial-accounts" },
     "dueDate": { "value": "2027-04-15", "source": "https://www.fincen.gov/system/files/shared/FBAR_Due_Date_20190306.pdf" },

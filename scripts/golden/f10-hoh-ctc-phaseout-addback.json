@@ -8,7 +8,8 @@
     "taxableInterest": 0,
     "federalWithholding": 20000,
     "excludedForeignEarnedIncome": 132900,
-    "qualifyingChildren": 2
+    "qualifyingChildren": 2,
+    "medicareTaxWithheld": 4084
   },
   "derivation": [
     "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; 2026 Schedule 8812 https://www.irs.gov/pub/irs-pdf/f1040s8.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; FEI Tax Worksheet https://www.irs.gov/instructions/i1040gi; Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf",
@@ -21,9 +22,10 @@
     "Line 10 = 250,400 - 200,000 = 50,400, not a multiple of 1,000, so 51,000. Line 11 = 5% x 51,000 = 2,550. Line 12 = 4,400 - 2,550 = 1,850.",
     "Credit Limit Worksheet A: line 1 = 24,364; line 2 = 0; line 5 = 24,364. Line 14 = smaller of 1,850 and 24,364 = 1,850. 1040 line 19 = 1,850.",
     "Line 12 equals line 14, so there is nothing left for the additional child tax credit; Form 2555 also bars it. Line 28 = 0.",
-    "Line 21 = 1,850. Line 22 = 24,364 - 1,850 = 22,514. Line 24c = 22,514.",
-    "Line 33 = 20,000. Line 34 = 0. Line 37 = 22,514 - 20,000 = 2,514.",
-    "Form 8959: wages 250,400 are over the 200,000 HOH threshold: review flag (Additional Medicare Tax not computed)."
+    "Line 21 = 1,850. Line 22 = 24,364 - 1,850 = 22,514.",
+    "Form 8959: line 1 = 250,400 (box 5 taken as box 1 wages); line 5 = 200,000 (HOH); line 6 = 50,400; line 7 = 0.9% x 50,400 = 453.60, rounded 454. Line 18 = 454 = Schedule 2 line 17b and 21 = 1040 line 23. Part V: box 6 = 4,084 (1.45% x 250,400 = 3,630.80 plus 453.60 withheld above 200,000); line 21 = 3,631; line 22 = 4,084 - 3,631 = 453, so line 25c = 453.",
+    "Line 24a = 22,514 + 454 = 22,968. Line 24c = 22,968.",
+    "Line 25d = 20,000 + 453 = 20,453. Line 33 = 20,453. Line 34 = 0. Line 37 = 22,968 - 20,453 = 2,515."
   ],
   "expected": {
     "lines.11b": 117500,
@@ -42,13 +44,16 @@
     "schedule8812.27": 0,
     "lines.19": 1850,
     "lines.22": 22514,
-    "lines.24c": 22514,
+    "lines.23": 454,
+    "form8959.22": 453,
+    "lines.25c": 453,
+    "lines.24c": 22968,
     "lines.28": 0,
-    "lines.33": 20000,
+    "lines.33": 20453,
     "lines.34": 0,
-    "lines.37": 2514
+    "lines.37": 2515
   },
-  "expectedReviewFlags": ["ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED"],
-  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "CREDIT_LIMIT_WORKSHEET_2025_TEXT"],
-  "expectedNeedsReview": true
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "CREDIT_LIMIT_WORKSHEET_2025_TEXT", "FORM_8959_2025_EDITION"],
+  "expectedNeedsReview": false
 }

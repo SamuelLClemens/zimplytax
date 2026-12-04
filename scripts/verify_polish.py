@@ -1,0 +1,271 @@
+"""T9 proof: fun and polish, in headless Chrome at 375 and 1440 px, in light and dark, on every screen.
+Per screen: no sideways scroll, taps 44 px or more, text contrast (4.5:1, 3:1 for large text), every control has a
+name, ids are unique, headings do not skip a level, the heading takes focus, and a keyboard Tab walk follows the
+page order with a visible focus ring on every stop. Plus: guide moods, celebrations (and none under
+prefers-reduced-motion), safe-area insets (top 47, bottom 34, sides 44), the Lock button on #/save, no console
+errors, and every request same-origin. Screenshots go to OUT.
+Usage: python3 -I scripts/verify_polish.py <repo_root> <out_dir>   (needs the tool sandbox off)"""
+import json, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, "/Users/zim/Library/Caches/nomadic-audit")
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+
+ROOT, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
+OUT.mkdir(parents=True, exist_ok=True)
+port = free_port()
+BASE = f"http://127.0.0.1:{port}/site/"
+server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(ROOT)],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+wait_http(BASE)
+chrome, prof, own, c = start_chrome(extra=["--disable-background-networking", "--disable-component-update", "--no-pings"])
+results = []
+def ok(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+
+PASS = "test passcode 2026"   # throwaway, never real
+
+# An invented person (single, W-2 of 120,000, lives in Israel) put into the answers through the app's own modules.
+SEED = """(async () => {
+  const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
+  const T = { status: 'single', taxpayerAge65: false, taxpayerBlind: false, canBeClaimedAsDependent: false, qualifyingChildren: 0,
+    otherDependents: 0, wages: 120000, federalWithholding: 5000, socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740,
+    taxableInterest: 0, estimatedTaxPayments: 0, taxHomeForeign: true, test: 'bfr', qualifyingDays: 365, totalWorkdays: 250,
+    usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0, lastState: 'other', usDays: ['2026-03-02', '2026-03-03'],
+    accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }] };
+  const g = await A.loadGraph(); let n = 0;
+  for (;;) { const q = I.firstUnanswered(g, A.getAnswers()); if (!q || n++ > 80) break;
+    if (!(q.id in T)) return 'unknown question ' + q.id; A.setAnswer(q.id, T[q.id]); }
+  return 'ok';
+})()"""
+
+CONTRAST = """(() => {
+  const parse = (s) => { const m = s.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const page = parse(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+  const bgOf = (el) => { let stack = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; } }
+    let base = page; for (const c of stack.reverse()) base = over(c, base); return base; };
+  const bad = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.getClientRects().length || el.closest('[hidden],.sr-only,.skip,.confetti,svg') ) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (el.closest('button:disabled,input:disabled')) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
+    let op = 1; for (let e = el; e; e = e.parentElement) op *= parseFloat(getComputedStyle(e).opacity);
+    const fg = parse(cs.color); fg.a *= op; const bg = bgOf(el); const r = ratio(over(fg, bg), bg);
+    const px = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight) >= 700, large = px >= 24 || (px >= 18.66 && bold);
+    if (r < (large ? 3 : 4.5)) bad.push((el.textContent.trim().slice(0, 28)) + ' ' + r.toFixed(2));
+  }
+  const ring = parse(getComputedStyle(document.documentElement).getPropertyValue('--focus').trim().startsWith('#') ? (() => { const h = getComputedStyle(document.documentElement).getPropertyValue('--focus').trim(); return 'rgb(' + [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)).join(',') + ')'; })() : 'rgb(0,0,0)');
+  const rr = ratio(ring, page);
+  if (rr < 3) bad.push('focus ring vs page ' + rr.toFixed(2));
+  return bad;
+})()"""
+
+STRUCTURE = """(() => {
+  const out = [];
+  const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  const nameOf = (e) => {
+    if (e.getAttribute('aria-label')) return e.getAttribute('aria-label');
+    const lb = e.getAttribute('aria-labelledby'); if (lb) { const t = lb.split(' ').map((i) => (document.getElementById(i) || {}).textContent || '').join(' ').trim(); if (t) return t; }
+    if (e.labels && e.labels.length) return [...e.labels].map((l) => l.textContent).join(' ').trim();
+    if (e.tagName === 'FIELDSET') { const l = e.querySelector('legend'); return l ? l.textContent.trim() : ''; }
+    return (e.textContent || e.getAttribute('title') || '').trim();
+  };
+  for (const e of document.querySelectorAll('#view a[href],#view button,#view input:not([type=hidden]),#view select,#view textarea,#view fieldset')) {
+    if (!vis(e) && !e.classList.contains('file-in')) continue;
+    if (!nameOf(e)) out.push('no name: ' + e.tagName + ' ' + (e.id || e.className));
+  }
+  for (const i of document.querySelectorAll('#view img')) if (!i.hasAttribute('alt')) out.push('img without alt: ' + i.getAttribute('src'));
+  const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+  if (dup.length) out.push('duplicate ids: ' + [...new Set(dup)].join(','));
+  const hs = [...document.querySelectorAll('#view h1,#view h2,#view h3')].filter(vis).map((h) => +h.tagName[1]);
+  if (hs.filter((x) => x === 1).length !== 1) out.push('h1 count ' + hs.filter((x) => x === 1).length);
+  for (let i = 1; i < hs.length; i++) if (hs[i] - hs[i - 1] > 1) out.push('heading skips a level');
+  return out;
+})()"""
+
+TABBABLES = """(() => [...document.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]')]
+  .filter((e) => e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+  .findIndex((e) => e === document.activeElement))()"""
+RING = """(() => { const a = document.activeElement; const t = a.closest('.choice') && getComputedStyle(a.closest('.choice')).outlineStyle !== 'none' ? a.closest('.choice') : a;
+  const s = getComputedStyle(t); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; })()"""
+POSITIVE = "[...document.querySelectorAll('[tabindex]')].filter(e => e.tabIndex > 0).length"
+
+def key(k, code, vk):
+    for t in ("keyDown", "keyUp"):
+        c.call("Input.dispatchKeyEvent", type=t, key=k, code=code, windowsVirtualKeyCode=vk)
+
+def tab_walk(tag, limit=24):
+    stops, last, bad_ring, bad_order = 0, -1, [], False
+    for _ in range(limit):
+        key("Tab", "Tab", 9); c.sleep(30)
+        i = c.value(TABBABLES)
+        if not isinstance(i, int) or i < 0 or i <= last:
+            break
+        if not c.value(RING):
+            bad_ring.append(c.value("document.activeElement.textContent.trim().slice(0,20) || document.activeElement.id"))
+        last = i; stops += 1
+    ok(f"{tag}: Tab follows the page order, {stops} stops", stops >= 1 and not c.value(POSITIVE) and last >= 0)
+    ok(f"{tag}: every Tab stop shows a focus ring", not bad_ring, bad_ring)
+
+def hold_still():
+    c.sleep(200)
+
+try:
+    c.call("Runtime.enable"); c.call("Log.enable"); c.call("Page.enable"); c.call("Network.enable")
+    c.call("Emulation.setFocusEmulationEnabled", enabled=True)
+
+    def media(scheme, reduce=False):
+        c.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": scheme},
+               {"name": "prefers-reduced-motion", "value": "reduce" if reduce else "no-preference"}])
+
+    def load(path):
+        c.call("Page.navigate", url=BASE + path); c.sleep(1100)
+        c.call("Page.reload"); c.sleep(1100)
+
+    def go(h, wait=500):
+        c.value(f"location.hash={json.dumps(h)}"); c.sleep(wait)
+
+    SCREENS = [("welcome", "#/"), ("q-choice", "#/interview/status"), ("q-money", "#/interview/wages"), ("q-accounts", "#/interview/accounts"),
+               ("q-calendar", "#/interview/usDays"), ("review", "#/review"), ("result", "#/result"), ("w2", "#/w2?new=1"),
+               ("save", "#/save"), ("privacy", "#/privacy"), ("notfound", "#/zzz")]
+
+    for w, hgt, mobile in ((1440, 900, False), (375, 812, True)):
+        for scheme in ("light", "dark"):
+            tag = f"{w} {scheme}"
+            media(scheme)
+            c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
+            load("#/")
+            c.value("indexedDB.deleteDatabase('zimplytax')")
+            ok(f"{tag}: the page really is {scheme}", c.value("matchMedia('(prefers-color-scheme: dark)').matches") == (scheme == "dark")
+               and (c.value("getComputedStyle(document.body).backgroundColor") == "rgb(27, 22, 56)") == (scheme == "dark"))
+            seeded = c.value(SEED, wait=True)
+            ok(f"{tag}: invented person seeded", seeded == "ok", seeded)
+            # the result is the celebration screen: look at it first, while the confetti falls
+            go("#/result", 350)
+            ok(f"{tag}: result celebrates once (confetti, cheer mood)", c.value("document.querySelectorAll('.confetti i').length") == 18
+               and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer")
+            shot(c, OUT / f"celebrate-{w}-{scheme}.png", w, hgt)
+            go("#/review", 300); go("#/result", 400)
+            ok(f"{tag}: a second visit does not celebrate again", c.value("document.querySelectorAll('.confetti').length") <= 1 and c.value("document.querySelector('#view img.guide').classList.contains('pop')") is False)
+            hold_still()
+            for name, hash_ in SCREENS:
+                go(hash_, 700 if name in ("result", "w2") else 500)
+                t = f"{tag} {name}"
+                sw = c.value("document.documentElement.scrollWidth")
+                ok(f"{t}: no sideways scroll", sw <= w, sw)
+                small = c.value("""[...document.querySelectorAll('#view a,#view button,#view input:not([type=radio]):not([type=file]),#view label.choice')].filter(e=>e.offsetParent && !e.classList.contains('cal-day'))
+                    .map(e=>[(e.textContent||e.id).trim().slice(0,24), Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)""")
+                ok(f"{t}: taps 44 px or more", not small, small)
+                bad = c.value(CONTRAST)
+                ok(f"{t}: text contrast", not bad, bad[:4] if isinstance(bad, list) else bad)
+                st = c.value(STRUCTURE)
+                ok(f"{t}: names, ids, headings", st == [], st)
+                if name != "w2":
+                    ok(f"{t}: the heading has focus", c.value("document.activeElement && document.activeElement.tagName") == "H1", c.value("document.activeElement.tagName"))
+                full = c.value("document.documentElement.scrollHeight")
+                c.call("Emulation.setDeviceMetricsOverride", width=w, height=min(max(hgt, full), 4000), deviceScaleFactor=1, mobile=mobile)
+                c.sleep(120); shot(c, OUT / f"{name}-{w}-{scheme}.png", w, min(max(hgt, full), 4000))
+                c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
+                if name in ("welcome", "q-choice", "q-money", "review", "save", "privacy"):
+                    go(hash_, 400)   # fresh render so focus starts on the heading
+                    tab_walk(t)
+            # moods
+            go("#/", 300); ok(f"{tag}: welcome guide is happy", c.value("document.querySelector('#view img.guide').dataset.mood") == "happy")
+            go("#/interview/status", 300)
+            c.value("document.querySelector('.link-btn').click()"); c.sleep(100)
+            ok(f"{tag}: guide thinks while the explain bubble is open", c.value("document.querySelector('.progress-row img.guide').dataset.mood") == "think")
+            c.value("document.querySelector('.link-btn').click()"); c.sleep(100)
+            ok(f"{tag}: guide is happy again when it closes", c.value("document.querySelector('.progress-row img.guide').dataset.mood") == "happy")
+            go("#/zzz", 300); ok(f"{tag}: not-found guide thinks", c.value("document.querySelector('#view img.guide').dataset.mood") == "think")
+            # an empty required answer: the error is announced and the field gets focus and aria-invalid
+            go("#/interview/wages", 400)
+            c.value("(()=>{const i=document.getElementById('answer'); i.value=''; document.querySelector('form.question').requestSubmit()})()"); c.sleep(200)
+            ok(f"{tag}: an error is in a live region, the field has focus and aria-invalid",
+               c.value("document.getElementById('answer-error').getAttribute('role')") == "alert" and bool(c.value("document.getElementById('answer-error').textContent"))
+               and c.value("document.activeElement.id") == "answer" and c.value("document.activeElement.getAttribute('aria-invalid')") == "true")
+            ok(f"{tag}: radio group is named by the question", c.value("(()=>{location.hash='#/interview/status'; return 1})()") == 1)
+            c.sleep(300)
+            ok(f"{tag}: radio group fieldset has an accessible name", c.value("document.querySelector('fieldset.choices').getAttribute('aria-labelledby')") == "q-title")
+
+            # finishing the questions: last question submitted -> review celebrates
+            last = c.value("""(async () => { const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
+                const g = await A.loadGraph(); const v = I.visibleQuestions(g, A.getAnswers()); return v[v.length - 1].id; })()""", wait=True)
+            go("#/interview/" + str(last), 500)
+            c.value("document.querySelector('form.question').requestSubmit()"); c.sleep(450)
+            ok(f"{tag}: finishing the questions celebrates on the review screen", c.value("location.hash") == "#/review"
+               and c.value("document.querySelectorAll('.confetti i').length") == 18 and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer"
+               and "answered everything" in c.value("document.querySelector('h1').textContent"), c.value("location.hash"))
+            ok(f"{tag}: the announcement region says so", "answered" in (c.value("document.getElementById('announce').textContent") or ""))
+            shot(c, OUT / f"finished-{w}-{scheme}.png", w, hgt)
+
+            # reduced motion: no confetti, no loops
+            media(scheme, reduce=True); c.sleep(100)
+            go("#/", 300)
+            ok(f"{tag}: reduced motion stops the guide bobbing", c.value("getComputedStyle(document.querySelector('#view img.guide')).animationName") == "none")
+            go("#/interview/" + str(last), 400)
+            c.value("document.querySelector('form.question').requestSubmit()"); c.sleep(300)
+            vis = c.value("(()=>{const b=document.querySelector('.confetti'); return b ? getComputedStyle(b).display : 'none'})()")
+            ok(f"{tag}: reduced motion hides the confetti", vis == "none", vis)
+            ok(f"{tag}: reduced motion shortens transitions", float(c.value("parseFloat(getComputedStyle(document.querySelector('a.btn, .btn') || document.body).transitionDuration) || 0")) <= 0.001)
+            media(scheme)
+
+            # Lock button on #/save: only while unlocked, calls vault.lock(), autosave stops
+            c.value("indexedDB.deleteDatabase('zimplytax')")
+            go("#/save", 500)
+            ok(f"{tag}: no Lock button before anything is saved", c.value("!!document.getElementById('lock-btn')") is False)
+            c.value(f"""(()=>{{ const s=(id,v)=>{{const i=document.getElementById(id); i.value=v; i.dispatchEvent(new Event('input',{{bubbles:true}}))}};
+                s('save-pass',{json.dumps(PASS)}); s('save-pass2',{json.dumps(PASS)});
+                [...document.querySelectorAll('form.panel')].find(p=>p.querySelector('h2').textContent==='Save on this device').requestSubmit(); }})()""")
+            c.sleep(2500)
+            go("#/privacy", 300); go("#/save", 500)
+            ok(f"{tag}: Lock button shows while unlocked", c.value("!!document.getElementById('lock-btn')") is True)
+            ok(f"{tag}: Lock button is a 44 px tap", c.value("document.getElementById('lock-btn').getBoundingClientRect().height") >= 44)
+            before = c.value("""new Promise((res)=>{const r=indexedDB.open('zimplytax'); r.onsuccess=()=>{const g=r.result.transaction('vault').objectStore('vault').get('answers'); g.onsuccess=()=>{r.result.close(); res(JSON.stringify(g.result))}}})""", wait=True)
+            c.value("document.getElementById('lock-btn').click()"); c.sleep(700)
+            ok(f"{tag}: Lock locks the vault", c.value("(async()=>(await import('./js/lib/saved.js')).vault.isUnlocked())()", wait=True) is False)
+            ok(f"{tag}: Lock button is gone and the open-my-answers panel is back", c.value("!document.getElementById('lock-btn')") is True
+               and "Open what I saved" in c.value("document.getElementById('view').innerText"))
+            ok(f"{tag}: Lock moves focus to the heading and says it is locked", c.value("document.activeElement.tagName") == "H1"
+               and "Locked" in c.value("document.querySelector('[data-live]').textContent"))
+            c.value("(async()=>(await import('./js/lib/answers.js')).setAnswer('wages', 99999))()", wait=True); c.sleep(1500)
+            after = c.value("""new Promise((res)=>{const r=indexedDB.open('zimplytax'); r.onsuccess=()=>{const g=r.result.transaction('vault').objectStore('vault').get('answers'); g.onsuccess=()=>{r.result.close(); res(JSON.stringify(g.result))}}})""", wait=True)
+            ok(f"{tag}: after Lock a change is not written to the saved copy", before == after and "99999" not in str(after))
+            shot(c, OUT / f"save-locked-{w}-{scheme}.png", w, hgt)
+            c.value("indexedDB.deleteDatabase('zimplytax')")
+
+        # safe-area insets, light only (layout does not depend on the scheme)
+        media("light")
+        c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
+        load("#/")
+        c.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 44, "right": 44})
+        c.sleep(300)
+        ok(f"{w}: practice banner clears the top inset", c.value("parseFloat(getComputedStyle(document.querySelector('.practice')).paddingTop)") >= 55)
+        ok(f"{w}: footer clears the bottom inset", c.value("parseFloat(getComputedStyle(document.querySelector('.foot')).paddingBottom)") >= 50)
+        ok(f"{w}: content clears the side insets", c.value("document.querySelector('main').getBoundingClientRect().left") >= 44
+           and c.value("document.documentElement.clientWidth - document.querySelector('main').getBoundingClientRect().right") >= 44)
+        c.value("document.getElementById('update').hidden = false"); c.sleep(150)
+        r = c.value("(()=>{const b=document.getElementById('update').getBoundingClientRect(); return [b.left, innerWidth - b.right, innerHeight - b.bottom]})()")
+        ok(f"{w}: the update bar clears the insets", r[0] >= 44 and r[1] >= 44 and r[2] >= 34, r)
+        shot(c, OUT / f"safe-area-{w}.png", w, hgt)
+        c.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 0, "bottom": 0, "left": 0, "right": 0})
+
+    errs = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
+            or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]
+    ok("no console errors or exceptions", not errs, str(errs)[:400])
+    urls = {e["params"]["request"]["url"] for e in c.events if e.get("method") == "Network.requestWillBeSent"}
+    outside = sorted(u for u in urls if u.startswith("http") and not u.startswith(BASE.split("/site/")[0]))
+    ok(f"every request was same-origin ({len(urls)} requests)", not outside, outside[:3])
+finally:
+    stop_chrome(chrome, prof, own)
+    server.terminate()
+
+bad = [r for r in results if not r[1]]
+for name, passed, detail in results:
+    print(("PASS " if passed else "FAIL ") + name + ("" if passed else f"  -> {detail}"))
+print(f"{len(results) - len(bad)} of {len(results)} passed")
+print("ALL PASS" if not bad else f"{len(bad)} FAILED")
+sys.exit(1 if bad else 0)

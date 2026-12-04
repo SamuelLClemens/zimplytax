@@ -1,6 +1,7 @@
 // "Check your answers": every visible question with its answer and a Change link.
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers } from "../lib/answers.js";
+import { guide, confetti, announce, take } from "../lib/ui.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered } from "../lib/interview.js";
 
 export async function review() {
@@ -13,8 +14,12 @@ export async function review() {
       h("p", { class: "lead" }, "You have not answered any question yet."),
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/interview" }, "Start the questions")));
   }
+  const done = !open && take("finished");
+  if (done) { confetti(); announce("All the questions are answered. Well done!"); }
   return h("section", { class: "review" },
-    h("h1", { tabindex: "-1" }, "Let's check your answers"),
+    guide(done ? "cheer" : open ? "think" : "happy", 96, done ? "pop" : ""),
+    h("h1", { tabindex: "-1" }, done ? "You answered everything!" : "Let's check your answers"),
+    done ? h("p", { class: "cheer-note" }, "Great job. Look it over, then see your result.") : null,
     h("p", { class: "lead" }, "Tap Change to fix any answer."),
     h("ul", { class: "answers" }, rows.map((q) =>
       h("li", { class: "answer-row" },

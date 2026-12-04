@@ -64,6 +64,12 @@ if (!(globalThis.crypto && globalThis.crypto.subtle)) {
   check('save: mismatch refused, nothing written', (await code(v.save(PASS, OTHER, answers))) === 'mismatch' && !(await v.hasSaved()));
   await v.save(PASS, PASS, answers);
   check('save: stored and unlocked', (await v.hasSaved()) && v.isUnlocked());
+  v.lock();
+  check('lock: the key is forgotten', !v.isUnlocked());
+  check('lock: a locked vault writes nothing', (await v.resave({ wages: 1 })) === false);
+  check('lock: the saved copy is still there', await v.hasSaved());
+  await v.unlock(PASS);
+  check('lock: the passcode unlocks it again', v.isUnlocked());
   const dump = be._dump();
   check('stored bytes hide the answers', !dump.includes(SECRET) && !dump.includes('120000') && !dump.includes('Fictional'));
   check('stored bytes hide the passcode', !dump.includes(PASS));

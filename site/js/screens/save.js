@@ -3,6 +3,7 @@ import { h } from "../lib/dom.js";
 import { getAnswers, replaceAnswers } from "../lib/answers.js";
 import { markClean } from "../lib/dirty.js";
 import { vault, status } from "../lib/saved.js";
+import { guide } from "../lib/ui.js";
 
 const WRONG = "That passcode did not work, or the file was changed. Nothing was changed.";
 const MESSAGES = {
@@ -57,6 +58,20 @@ export async function save() {
       h("div", { class: "actions" }, h("a", { class: "link", href: "#/" }, "Back to the start")));
   }
   const blocks = [];
+  let root = null;
+
+  // Lock: forget the passcode in memory and stop autosave. The saved copy stays on this device.
+  if (vault.isUnlocked()) {
+    const lockNote = h("p", { class: "note" }, "Autosave is on while this page is open. Lock turns it off and makes me forget your passcode until you open your saved answers again. Your saved copy stays on this device.");
+    const lockBtn = h("button", { type: "button", class: "btn small ghost", id: "lock-btn", onclick: async () => {
+      vault.lock();
+      const fresh = await save();
+      root.replaceWith(fresh);
+      fresh.querySelector("h1").focus({ preventScroll: true });
+      setTimeout(() => { fresh.querySelector("[data-live]").textContent = "Locked. Autosave is off. Open your saved answers below to unlock again."; }, 60);
+    } }, "Lock");
+    blocks.push(h("div", { class: "panel", id: "lock-panel" }, h("h2", {}, "Lock my saved answers"), lockNote, lockBtn));
+  }
 
   if (saved && !vault.isUnlocked()) {
     const p1 = passField("restore-pass", "Your passcode", "current-password");
@@ -130,9 +145,12 @@ export async function save() {
     h("p", {}, "Removes your saved answers and the answers on screen from this device. It cannot be undone."),
     fail, done, ask, sure));
 
-  return h("section", { class: "save" },
+  root = h("section", { class: "save" },
+    guide("calm", 96),
     h("h1", { tabindex: "-1" }, "Save my answers"),
     h("p", { class: "lead" }, "Saving is your choice. Nothing is saved unless you do it here."),
+    h("p", { class: "note", role: "status", "data-live": "1" }),
     blocks,
     h("div", { class: "actions" }, h("a", { class: "link", href: "#/" }, "Back to the start")));
+  return root;
 }

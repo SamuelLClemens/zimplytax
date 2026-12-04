@@ -2,6 +2,7 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary, isVisible } from "../lib/interview.js";
+import { guide, confetti, once, announce } from "../lib/ui.js";
 import { optimize } from "../tax/optimize.js";
 
 const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
@@ -41,8 +42,10 @@ export async function result() {
   const flags = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : [])].filter((f) => f.level === "review");
   const fbar = fbarSummary(answers.accounts);
   const stateQ = graph.questions.find((q) => q.id === "stateNote");
+  const first = once("result");
+  if (first) { confetti(); announce("Your result is ready."); }
   return h("section", { class: "result" },
-    h("img", { class: "guide bob", src: "icons/guide.svg", alt: "", width: "120", height: "120" }),
+    guide(win.net >= 0 ? "cheer" : "calm", 120, first ? "pop" : "bob"),
     h("h1", { tabindex: "-1" }, "Here is what I found"),
     headline(win),
     h("p", { class: "lead" }, "Best way for you: " + win.label + "."),

@@ -4,6 +4,7 @@ import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary } from "../lib/interview.js";
 import { optimize } from "../tax/optimize.js";
+import { guide, setMood, confetti } from "../lib/ui.js";
 import { buildPdfs } from "../forms/fill.js";
 
 const STAMP = "ZimplyTax practice copy, not for filing yet";
@@ -59,22 +60,26 @@ export async function forms() {
   const owed = option.result.lines["37"];
   const status = h("p", { role: "status", class: "cal-count" }, "Filling the forms on this device...");
   const out = h("div", {});
+  const mascot = guide("think", 96, "bob");
   const fbar = fbarSummary(answers.accounts);
   (async () => {
     try {
       const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, loadBytes,
         maps: await (await fetch("data/form-maps.json")).json(), stamp: STAMP });
       const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
+      setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); confetti();
       status.textContent = "Done. " + res.forms.length + " forms, one file, " + Math.round(res.combined.length / 1024) + " KB.";
       out.append(
         h("a", { class: "btn wide", href: url, download: "zimplytax-2026-practice-forms.pdf" }, "Download my forms (PDF)"),
         h("h2", {}, "What is in the file"),
         h("ul", { class: "list" }, res.forms.map((f) => h("li", {}, f.title + (f.edition !== "2026" ? ", " + f.edition + " edition (the 2026 edition is not published yet), still a draft" : "")))));
     } catch (err) {
+      setMood(mascot, "calm");
       status.textContent = "I could not make the forms: " + err.message;
     }
   })();
   return h("section", { class: "result" },
+    mascot,
     h("h1", { tabindex: "-1" }, "Your forms"),
     h("p", { class: "practice-note" }, "Practice copy. Every page says so. Do not mail it yet."),
     status, out,

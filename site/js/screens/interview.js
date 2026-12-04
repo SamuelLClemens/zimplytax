@@ -5,10 +5,11 @@ import { markClean } from "../lib/dirty.js";
 import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible } from "../lib/interview.js";
 import { buildCalendar } from "../lib/calendar.js";
 import { buildAccounts } from "../lib/accounts.js";
+import { guide, setMood, raise } from "../lib/ui.js";
 
 const YEAR = 2026;
 
-function explainBlock(q) {
+function explainBlock(q, mascot) {
   const panel = h("div", { class: "bubble explain", id: "explain-panel", hidden: true },
     h("p", {}, q.explain), q.example ? h("p", { class: "example" }, "For example: " + q.example) : null);
   const btn = h("button", { type: "button", class: "link-btn", "aria-expanded": "false", "aria-controls": "explain-panel",
@@ -16,6 +17,7 @@ function explainBlock(q) {
       const open = panel.hidden;
       panel.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
+      setMood(mascot, open ? "think" : "happy");
     } }, "What does this mean?");
   return h("div", { class: "explain-wrap" }, btn, panel);
 }
@@ -23,7 +25,7 @@ function explainBlock(q) {
 function choiceOptions(q, current) {
   const opts = q.type === "yesno" ? [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }] : q.options;
   const cur = q.type === "yesno" ? (current === true ? "yes" : current === false ? "no" : undefined) : current;
-  return h("fieldset", { class: "choices" }, opts.map((o, i) =>
+  return h("fieldset", { class: "choices", "aria-labelledby": "q-title", "aria-describedby": "answer-error" }, opts.map((o, i) =>
     h("label", { class: "choice" },
       h("input", { type: "radio", name: "answer", value: o.value, checked: cur === o.value, "data-first": i === 0 ? "1" : null }),
       h("span", {}, o.label))));
@@ -70,6 +72,7 @@ export async function interview(params) {
 
   const goNext = () => {
     const next = editing ? firstUnanswered(graph, answers) : neighbour(graph, answers, q.id, 1);
+    if (!next && !editing) raise("finished");
     location.hash = next ? "#/interview/" + next.id + (editing ? "?edit=1" : "") : "#/review";
   };
   const form = h("form", { class: "question", novalidate: true, onsubmit: (e) => {
@@ -77,7 +80,12 @@ export async function interview(params) {
     if (q.type !== "info") {
       const raw = field.read();
       const msg = validate(q, raw);
-      if (msg) { error.textContent = msg; return; }
+      if (msg) {
+        error.textContent = msg;
+        const first = field.el.querySelector("input,button");
+        if (first) { if (first.type === "text") first.setAttribute("aria-invalid", "true"); first.focus(); }
+        return;
+      }
       setAnswer(q.id, field.store(raw));
     }
     markClean();
@@ -92,12 +100,14 @@ export async function interview(params) {
 
   const photo = q.id === "wages"
     ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, "Fill in boxes 1, 2, 4 and 6 from a picture of my W-2")) : null;
+  const mascot = guide("happy", 56, "small");
   return h("section", { class: "interview" },
     h("div", { class: "progress-row" },
-      h("progress", { max: String(total), value: String(index), "aria-label": "Progress" }),
+      mascot,
+      h("progress", { max: String(total), value: String(index), "aria-label": "Progress", "aria-valuetext": "Question " + index + " of " + total }),
       h("span", {}, "Question " + index + " of " + total)),
-    h("h1", { tabindex: "-1" }, q.title),
-    explainBlock(q),
+    h("h1", { tabindex: "-1", id: "q-title" }, q.title),
+    explainBlock(q, mascot),
     photo,
     form);
 }

@@ -18,8 +18,8 @@ export function w2(params) {
   let job = null;
 
   function choose(note) {
-    const cam = h("input", { type: "file", accept: "image/*", capture: "environment", class: "file-in", id: "w2-cam", "aria-label": "Take a picture of your W-2", onchange: (e) => pick(e.target.files[0]) });
-    const lib = h("input", { type: "file", accept: "image/*", class: "file-in", id: "w2-file", "aria-label": "Choose a picture of your W-2", onchange: (e) => pick(e.target.files[0]) });
+    const cam = h("input", { type: "file", accept: "image/*", capture: "environment", class: "file-in", id: "w2-cam", tabindex: "-1", "aria-label": "Take a picture of your W-2", onchange: (e) => pick(e.target.files[0]) });
+    const lib = h("input", { type: "file", accept: "image/*", class: "file-in", id: "w2-file", tabindex: "-1", "aria-label": "Choose a picture of your W-2", onchange: (e) => pick(e.target.files[0]) });
     show(
       h("h1", { tabindex: "-1" }, confirmed.length ? "Add another W-2" : "Fill in your W-2 numbers"),
       h("p", { class: "lead" }, "Take a picture of your W-2 and I will read the numbers for you. The picture stays on this device. It is never sent anywhere."),
@@ -66,7 +66,7 @@ export function w2(params) {
     const form = h("form", { class: "question", novalidate: true, onsubmit: (e) => {
       e.preventDefault();
       const n = parseAmount(input.value);
-      if (n === null) { error.textContent = "Please type a number, like 1200. Type 0 if the box is empty."; return; }
+      if (n === null) { error.textContent = "Please type a number, like 1200. Type 0 if the box is empty."; input.setAttribute("aria-invalid", "true"); input.focus(); return; }
       cur.values[b.answer] = n;
       if (i + 1 < W2_BOXES.length) boxStep(cur, i + 1); else summary(cur);
     } },

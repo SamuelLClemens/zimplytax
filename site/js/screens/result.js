@@ -46,7 +46,7 @@ export async function result() {
     h("h1", { tabindex: "-1" }, "Here is what I found"),
     headline(win),
     h("p", { class: "lead" }, "Best way for you: " + win.label + "."),
-    h("p", { class: "note" }, "This is a practice number. It is not tax advice and not ready for filing."),
+    h("p", { class: "practice-note" }, "This is a practice number. It is not tax advice and not ready for filing."),
     h("h2", {}, "The ways I compared"),
     h("ul", { class: "opts" }, r.options.map((o) => optionCard(o, o.id === r.winner))),
     h("h2", {}, "In plain words"),
@@ -57,6 +57,7 @@ export async function result() {
       h("p", {}, "Your accounts outside the US held up to " + money(fbar.total) + ". That is more than $10,000, so you must fill in the FBAR online at FinCEN. It is due April 15, 2027, and FinCEN extends it by itself to October 15, 2027.")) : null,
     stateQ && isVisible(stateQ, answers) ? h("div", { class: "alert-box" }, h("p", {}, stateQ.body)) : null,
     h("div", { class: "actions" },
-      h("a", { class: "btn wide", href: "#/review" }, "Change an answer"),
+      h("a", { class: "btn wide", href: "#/forms" }, "Make my forms"),
+      h("a", { class: "btn wide ghost", href: "#/review" }, "Change an answer"),
       h("a", { class: "link", href: "#/" }, "Back to the start")));
 }

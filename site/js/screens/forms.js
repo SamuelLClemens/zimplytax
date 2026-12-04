@@ -1,0 +1,96 @@
+// "Your forms": fills the IRS PDFs on this device, one combined file, then how to sign and mail it,
+// plus the FBAR worksheet (the FBAR is filed online by the person, never by this app).
+import { h } from "../lib/dom.js";
+import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
+import { firstUnanswered, toOptimizerInput, fbarSummary } from "../lib/interview.js";
+import { optimize } from "../tax/optimize.js";
+import { buildPdfs } from "../forms/fill.js";
+
+const STAMP = "ZimplyTax practice copy, not for filing yet";
+const AUSTIN = ["Department of the Treasury", "Internal Revenue Service", "Austin, TX 73301-0215", "USA"];
+const CHARLOTTE = ["Internal Revenue Service", "P.O. Box 1303", "Charlotte, NC 28201-1303", "USA"];
+const money = (n) => "$" + n.toLocaleString("en-US");
+
+const BLANK = [
+  "Your name, Social Security number and home address at the top of each form (I do not ask for them, so they never sit on this device).",
+  "Your children's names and Social Security numbers on page 1 of Form 1040, if you have any.",
+  "On Form 2555: the identity and residence questions in Parts I to V, and the table of days in the US.",
+  "On Form 1116: the foreign country name and the income details at the top.",
+  "On Schedule B: the list of banks that paid you interest, if it is filled in.",
+  "Any line on a form that I did not fill and that applies to you."
+];
+
+async function loadBytes(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ": HTTP " + res.status);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+function addressBlock(lines) {
+  return h("p", { class: "address" }, lines.flatMap((l, i) => (i ? [h("br"), l] : [l])));
+}
+
+function fbarWorksheet(answers) {
+  const s = fbarSummary(answers.accounts);
+  const rows = (answers.accounts || []).map((a) => h("tr", {}, h("td", {}, a.name), h("td", {}, a.country), h("td", { class: "num" }, money(a.maxBalance))));
+  return h("section", { class: "alert-box" },
+    h("h2", {}, "FBAR worksheet"),
+    s.count === 0 ? h("p", {}, "You listed no accounts outside the US, so there are no FBAR values.") : [
+      h("table", { class: "grid" }, h("thead", {}, h("tr", {}, h("th", {}, "Bank"), h("th", {}, "Country"), h("th", { class: "num" }, "Highest balance"))), h("tbody", {}, rows),
+        h("tfoot", {}, h("tr", {}, h("th", { colspan: "2" }, "All accounts together"), h("th", { class: "num" }, money(s.total))))),
+      h("p", {}, s.required
+        ? "This is more than $10,000, so you must file the FBAR (FinCEN Form 114). It is filed online only, not with your tax return."
+        : "This is $10,000 or less, so an FBAR is not needed. Check again if any balance was higher during the year."),
+      s.required ? h("p", {}, "Due April 15, 2027. FinCEN extends it automatically to October 15, 2027, with no request. Use the figures above, and use the highest balance of each account in US dollars.") : null],
+    h("p", {}, h("a", { class: "link", href: "https://www.fincen.gov/report-foreign-bank-and-financial-accounts", rel: "noopener" }, "FinCEN: how to file the FBAR")));
+}
+
+export async function forms() {
+  const graph = await loadGraph();
+  const answers = getAnswers();
+  if (firstUnanswered(graph, answers)) {
+    return h("section", {}, h("h1", { tabindex: "-1" }, "A few answers are still missing"),
+      h("div", { class: "actions" }, h("a", { class: "btn", href: "#/review" }, "Check my answers")));
+  }
+  const figures = await loadFigures();
+  const input = toOptimizerInput(answers);
+  const r = optimize(input, figures);
+  const option = r.options.find((o) => o.id === r.winner);
+  const owed = option.result.lines["37"];
+  const status = h("p", { role: "status", class: "cal-count" }, "Filling the forms on this device...");
+  const out = h("div", {});
+  const fbar = fbarSummary(answers.accounts);
+  (async () => {
+    try {
+      const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, loadBytes,
+        maps: await (await fetch("data/form-maps.json")).json(), stamp: STAMP });
+      const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
+      status.textContent = "Done. " + res.forms.length + " forms, one file, " + Math.round(res.combined.length / 1024) + " KB.";
+      out.append(
+        h("a", { class: "btn wide", href: url, download: "zimplytax-2026-practice-forms.pdf" }, "Download my forms (PDF)"),
+        h("h2", {}, "What is in the file"),
+        h("ul", { class: "list" }, res.forms.map((f) => h("li", {}, f.title + (f.edition !== "2026" ? ", " + f.edition + " edition (the 2026 edition is not published yet), still a draft" : "")))));
+    } catch (err) {
+      status.textContent = "I could not make the forms: " + err.message;
+    }
+  })();
+  return h("section", { class: "result" },
+    h("h1", { tabindex: "-1" }, "Your forms"),
+    h("p", { class: "practice-note" }, "Practice copy. Every page says so. Do not mail it yet."),
+    status, out,
+    h("h2", {}, "What I left blank for you"),
+    h("ul", { class: "list" }, BLANK.map((b) => h("li", {}, b))),
+    h("h2", {}, "Sign and mail it"),
+    h("ol", { class: "list" },
+      h("li", {}, "Print the file. Check every line against your own papers."),
+      h("li", {}, "Write the blank items above by hand, in ink."),
+      h("li", {}, "Sign and date the 1040 on page 2. If you file together, your spouse signs too."),
+      h("li", {}, "Attach your W-2 copy (Copy B) to the front of the 1040."),
+      h("li", {}, "Mail it. The due date for people who live abroad is June 15, 2027 (interest still runs from April 15 on any tax you owe).")),
+    h("h2", {}, owed > 0 ? "Where to mail it (you owe " + money(owed) + ")" : "Where to mail it (no payment)"),
+    owed > 0 ? h("p", {}, "Put a check or money order inside, made out to the United States Treasury.") : null,
+    addressBlock(owed > 0 ? CHARLOTTE : AUSTIN),
+    h("p", { class: "practice-note" }, "Mailing addresses are from the IRS page for taxpayers abroad. Check them against the 2026 Form 1040 instructions before you mail."),
+    fbarWorksheet(answers),
+    h("div", { class: "actions" }, h("a", { class: "link", href: "#/result" }, "Back to my result")));
+}

@@ -96,7 +96,11 @@ Tesseract.js 7.0.0 (Apache-2.0, npm tarball SHA-256 `9a93bf51c3387f945d10a24bf8b
 | core/tesseract-core-simd-lstm.wasm.js | `c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38` |
 | core/tesseract-core-relaxedsimd-lstm.wasm.js | `861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3` |
 | lang/eng.traineddata.gz (@tesseract.js-data/eng 1.0.0, 4.0.0_best_int, MIT; tarball `c9bddf2e2f0a214ac7918f3f4a3caf45e09ce8674fe26662ae7787ac8927f7bb`) | `45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91` |
-Source: npmjs.org tarballs, downloaded once at build time (not at run time). The reader runs in sparse-text mode (page segmentation 11).
+pdf-lib 1.17.1 (MIT, npm tarball SHA-1 `9e7dd21261a0c1fb17992580885b39e7d08f451f` as published by the registry, SHA-256 `a7cc1eaf12e41e612a7be581162a63b18118aefc01e90f6a1f35347b1f324a1c`), folder `js/vendor/pdf-lib-1.17.1/`: `pdf-lib.esm.min.js` `72c052d97b4d5d9fa6cdbdcb7ad709f03d4ddb1122390cb3afeba4d88651d969`, `LICENSE.md` `f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb`. Loaded only on the forms screen.
+
+IRS PDFs in `site/forms/2026/` (downloaded 2026-12-04 from https://www.irs.gov/pub/irs-pdf/, SHA-256): f1040 `b9c7d6f6027374fdd5dc4688bd9c8b1098084fabe719910aa2607c8e897ee2ef`, f1040s1 `975a0829bf951d2fd8e9120a7e24b795eed4d7651b0fd5969cca2c7188cb62c7`, f1040s3 `86c6d0c15c80a287c61cbc01fa9c15690aaa4bec6f4d5a918eef2c3b1703f92c`, f1040sb `f4b1827b12113dcdc2b5e14181b3c658fa5553a277dea02e5106000b592815af`, f1040s8 (Schedule 8812) `05b96bd809b37cfd0c223ac0909d2d82645eb8bfd6244701189f40ab8a4ab45c`, f2555 `a88984fa3dd5b5846cc446032aaa2e0a6489d5efc8ac63f62632613c7e3d6b11` (all 2026 editions); f1116 `2575162f86c37297265c28d3d23ff1d99e06b2b1aeeadf396f5d6e798a8cffc5` is still the 2025 edition. Note: `f8812.pdf` on irs.gov is the 2011 form; the 2026 Schedule 8812 is `f1040s8.pdf`.
+
+Source of Tesseract: npmjs.org tarballs, downloaded once at build time (not at run time). The reader runs in sparse-text mode (page segmentation 11).
 The user confirms every box, so a misread number is caught on the confirm screen.
 
 ## Slice roadmap (one slice per session in `/Users/zim/Claude Code/ZimplyTax`, branch `feat/<n>-<name>`)

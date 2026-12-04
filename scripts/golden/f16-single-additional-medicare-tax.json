@@ -1,0 +1,45 @@
+{
+  "id": "f16-single-additional-medicare-tax",
+  "title": "Single, wages 250,000: Additional Medicare Tax on Form 8959, Schedule 2 and the 25c withholding",
+  "taxpayer": "Invented person: Robin Fixture, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "single",
+    "wages": 250000,
+    "taxableInterest": 0,
+    "federalWithholding": 60000,
+    "medicareTaxWithheld": 4075
+  },
+  "derivation": [
+    "Sources: 2026 Schedule 1-A https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf; Schedule 1-A Part V in the 2025 Form 1040 instructions https://www.irs.gov/pub/irs-pdf/i1040gi.pdf; Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf and https://www.irs.gov/pub/irs-pdf/i8959.pdf; 2026 Schedule 2 https://www.irs.gov/pub/irs-pdf/f1040s2.pdf; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Line 1z = 250,000. Line 11b = 250,000. Line 12e = 16,100. Line 15 = 233,900.",
+    "Line 16 (over 100,000, tax computation): 32% band over 201,775, base 41,024: 41,024 + 32% x (233,900 - 201,775) = 41,024 + 32% x 32,125 = 41,024 + 10,280 = 51,304.",
+    "Form 8959: line 1 = 250,000; line 4 = 250,000; line 5 = 200,000; line 6 = 50,000; line 7 = 0.9% x 50,000 = 450; line 18 = 450. Schedule 2 lines 17b, 17d, 20 and 21 = 450. Form 1040 line 23 = 450.",
+    "Part V: line 19 = 4,075 (1.45% x 250,000 = 3,625 plus 450); line 20 = 250,000; line 21 = 3,625; line 22 = 4,075 - 3,625 = 450; line 24 = 450. Form 1040 line 25c = 450.",
+    "Line 22 = 51,304. Line 24a = 51,304 + 450 = 51,754. Line 24c = 51,754.",
+    "Line 25a = 60,000. Line 25d = 60,450. Line 33 = 60,450. Line 34 = 60,450 - 51,754 = 8,696. Line 35a = 8,696."
+  ],
+  "expected": {
+    "lines.15": 233900,
+    "lines.16": 51304,
+    "form8959.6": 50000,
+    "form8959.7": 450,
+    "form8959.18": 450,
+    "form8959.19": 4075,
+    "form8959.21": 3625,
+    "form8959.22": 450,
+    "form8959.24": 450,
+    "lines.23": 450,
+    "lines.24a": 51754,
+    "lines.24c": 51754,
+    "lines.25c": 450,
+    "lines.25d": 60450,
+    "lines.33": 60450,
+    "lines.34": 8696,
+    "lines.35a": 8696
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": [
+    "FORM_8959_2025_EDITION"
+  ],
+  "expectedNeedsReview": false
+}

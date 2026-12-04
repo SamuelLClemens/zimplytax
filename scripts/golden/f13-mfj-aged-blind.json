@@ -11,29 +11,33 @@
     "taxpayerBlind": true,
     "spouseAge65": true,
     "spouseBlind": false,
+    "spouseValidSsn": true,
     "mainHomeInUSMoreThanHalfYear": true
   },
   "derivation": [
     "Sources: Rev. Proc. 2025-32 sections 4.14(1) and 4.14(3) https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Tax Table method https://www.irs.gov/instructions/i1040gi; 2026 Schedule 1-A https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
     "Line 1z = 60,000. Line 11b = 60,000.",
     "Line 12e = MFJ basic 32,200 + 3 conditions (taxpayer 65, taxpayer blind, spouse 65) x 1,650 (married) = 32,200 + 4,950 = 37,150.",
-    "Line 15 = 60,000 - 37,150 = 22,850.",
-    "Tax Table row 22,850 to 22,900, midpoint 22,875. MFJ 10% band (up to 24,800): 10% x 22,875 = 2,287.50, rounded 2,288. Line 16 = 2,288. Line 24c = 2,288.",
-    "Line 33 = 3,000. Line 34 = 3,000 - 2,288 = 712. Line 35a = 712.",
-    "Review flags: Schedule 1-A (enhanced deduction for seniors) applies to filers 65 or older and its amounts are UNVERIFIED, so line 13a is left at 0 and flagged; main home in the US means the earned income credit may apply and is not computed."
+    "Schedule 1-A Part V: line 3 (MAGI) = 60,000, no excluded income. Line 38 = 150,000 (MFJ). Line 39 = 0, so line 41 = 6,000. Line 42a = 6,000 (taxpayer born before January 2, 1962, valid SSN); line 42b = 6,000 (spouse born before January 2, 1962, valid SSN). Line 43 = 12,000. Line 44 = 12,000. Form 1040 line 13a = 12,000.",
+    "Line 14 = 37,150 + 12,000 = 49,150. Line 15 = 60,000 - 49,150 = 10,850.",
+    "Tax Table row 10,850 to 10,900, midpoint 10,875. MFJ 10% band (up to 24,800): 10% x 10,875 = 1,087.50, rounded 1,088. Line 16 = 1,088. Line 24c = 1,088.",
+    "Line 33 = 3,000. Line 34 = 3,000 - 1,088 = 1,912. Line 35a = 1,912.",
+    "Review flag: main home in the US means the earned income credit may apply and is not computed."
   ],
   "expected": {
     "lines.11b": 60000,
     "lines.12e": 37150,
-    "lines.13a": 0,
-    "lines.15": 22850,
-    "lines.16": 2288,
-    "lines.24c": 2288,
+    "lines.13a": 12000,
+    "lines.14": 49150,
+    "lines.15": 10850,
+    "lines.16": 1088,
+    "lines.24c": 1088,
+    "schedule1A.43": 12000,
     "lines.27a": 0,
-    "lines.34": 712,
-    "lines.35a": 712
+    "lines.34": 1912,
+    "lines.35a": 1912
   },
-  "expectedReviewFlags": ["SCHEDULE_1A_NOT_COMPUTED", "EIC_NOT_COMPUTED"],
+  "expectedReviewFlags": ["EIC_NOT_COMPUTED"],
   "expectedInfoFlags": ["TAX_TABLE_2026_INFERRED"],
   "expectedNeedsReview": true
 }

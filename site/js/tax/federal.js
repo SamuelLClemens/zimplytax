@@ -18,6 +18,8 @@ export { taxOnIncome, checkBrackets, taxTableRow } from './tax-function.js';
 const PERCENT = 100;
 const HALF = 2;
 const MFJ_PERSONS = 2;
+const MILLE = 1000;
+const TEN_THOUSAND = 10000;
 
 const FLAG_TEXT = {
   FEI_WORKSHEET_2025_TEXT: ['info', 'Tax on line 16 uses the Foreign Earned Income Tax Worksheet as printed in the 2025 Form 1040 instructions; the 2026 instructions are not yet published.'],
@@ -28,8 +30,11 @@ const FLAG_TEXT = {
   SCHEDULE_3A_DRAFT: ['review', 'Line 28 or another refundable credit has an amount, so Schedule 3-A is required, and Schedule 3-A exists only as a draft.'],
   SCHEDULE_3A_STATUS_MISSING: ['review', 'Schedule 3-A line 8 needs to know whether the filer or spouse is a US citizen, US national or qualified alien; line 32b was left at 0.'],
   EIC_NOT_COMPUTED: ['review', 'The main home was in the US for more than half the year, so the earned income credit may apply; it is not computed.'],
-  SCHEDULE_1A_NOT_COMPUTED: ['review', 'Schedule 1-A deductions (age 65 or older, tips, overtime) may apply; they are not computed and line 13a is 0, so your tax may be lower than shown. Ask a tax professional before filing.'],
-  ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED: ['review', 'Medicare wages (W-2 box 5) are over the Form 8959 threshold; Additional Medicare Tax is not computed, so your tax may be higher than shown. Ask a tax professional before filing.'],
+  SCHEDULE_1A_NOT_COMPUTED: ['review', 'Schedule 1-A deductions for tips, overtime or car loan interest may apply; they are not computed, and line 13a (which would also hold the senior deduction) is left blank, so your tax may be lower than shown. Ask a tax professional before filing.'],
+  SENIOR_DEDUCTION_MFS: ['review', 'A married person must file jointly to claim the senior deduction (Schedule 1-A, Part V), so it is not claimed on a separate return.'],
+  SENIOR_DEDUCTION_SPOUSE_SSN: ['info', 'The spouse is 65 or older but a valid Social Security number was not confirmed, so the spouse part of the senior deduction is not claimed.'],
+  ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN: ['review', 'Medicare tax withheld (W-2 box 6) was not entered, so Form 8959 Part V and line 25c are left at 0; your tax may be higher than shown.'],
+  FORM_8959_2025_EDITION: ['info', 'Form 8959 is filled on the 2025 edition because the 2026 edition is not yet published.'],
   DEPENDENT_FILER: ['review', 'The filer can be claimed as a dependent; the limited standard deduction for dependents is not computed.'],
   MFJ_SPOUSE_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had pay or other income. This version works out one person\'s pay, one set of Form 2555 tests and one exclusion, so the joint return is incomplete. Ask a tax professional before filing.'],
   MFS_SPOUSE_ITEMIZES: ['review', 'The spouse itemizes, so the standard deduction is 0 and itemized deductions are not computed.'],
@@ -90,6 +95,8 @@ function readInput(input) {
     ssWithheld: nonNegative(input.socialSecurityTaxWithheld, 'socialSecurityTaxWithheld'),
     medicareWithheld: nonNegative(input.medicareTaxWithheld, 'medicareTaxWithheld'),
     medicareWages: input.medicareWages === undefined ? wages : nonNegative(input.medicareWages, 'medicareWages'),
+    medicareWithheldGiven: input.medicareTaxWithheld !== undefined,
+    spouseValidSsn: input.spouseValidSsn === true,
     taxpayerAge65: input.taxpayerAge65 === true,
     taxpayerBlind: input.taxpayerBlind === true,
     spouseAge65: input.spouseAge65 === true,
@@ -247,16 +254,79 @@ function scheduleB(x, figures, flags) {
   return { required: partIRequired || partIIIRequired, partIRequired, partIIIRequired, '4': x.interest };
 }
 
+// Schedule 1-A Part I (MAGI) and Part V (senior deduction), 2026 form and the senior rules in the
+// 2025 Form 1040 instructions (Schedule 1-A, Part V). Tips, overtime and car loan interest (Parts II
+// to IV) are not computed: a person who may have them gets the SCHEDULE_1A_NOT_COMPUTED flag and line 13a
+// stays blank. A taxpayer with a W-2 who is a US citizen or green card holder is taken to have a Social
+// Security number valid for employment; the spouse's is asked.
+function schedule1A(L, x, figures, flags) {
+  if (x.tipsOrOvertime) return null;
+  const taxpayer = x.taxpayerAge65;
+  const spouse = x.status === 'mfj' && x.spouseAge65 && x.spouseValidSsn;
+  if (x.status === 'mfj' && x.spouseAge65 && !x.spouseValidSsn) addFlag(flags, 'SENIOR_DEDUCTION_SPOUSE_SSN');
+  if (x.status === 'mfs' && x.taxpayerAge65) {
+    addFlag(flags, 'SENIOR_DEDUCTION_MFS');
+    return null;
+  }
+  if (!taxpayer && !spouse) return null;
+  const s = {};
+  if (x.excluded > 0) {
+    s['1'] = L['11b'];
+    s['2b'] = x.excluded;
+    s['2e'] = s['2b'];
+    s['3'] = s['1'] + s['2e'];
+  } else {
+    s['3'] = L['11b'];
+  }
+  s['37'] = s['3'];
+  s['38'] = fig(figures, x.status === 'mfj' ? 'seniorDeduction.magiThresholdMfj' : 'seniorDeduction.magiThresholdOther');
+  s['39'] = Math.max(0, s['37'] - s['38']);
+  const max = fig(figures, 'seniorDeduction.maximumPerPerson');
+  if (s['39'] === 0) {
+    s['41'] = max;
+  } else {
+    s['40'] = percentOf(s['39'], fig(figures, 'seniorDeduction.reductionRatePercent'));
+    s['41'] = Math.max(0, max - s['40']);
+  }
+  s['42a'] = taxpayer ? s['41'] : 0;
+  s['42b'] = spouse ? s['41'] : 0;
+  s['43'] = s['42a'] + s['42b'];
+  s['44'] = s['43'];
+  return s;
+}
+
+// Form 8959 Parts I, IV and V (Medicare wages only: no self-employment or railroad compensation).
+// The form is needed when Additional Medicare Tax is due or when more than the regular 1.45% was
+// withheld (so the extra is claimed back on line 25c).
+function form8959(x, figures, flags) {
+  const key = x.status === 'mfj' ? 'mfj' : x.status === 'mfs' ? 'mfs' : 'other';
+  const f = {};
+  f['1'] = x.medicareWages;
+  f['4'] = f['1'];
+  f['5'] = fig(figures, 'additionalMedicareThreshold.' + key);
+  f['6'] = Math.max(0, f['4'] - f['5']);
+  const rate = fig(figures, 'additionalMedicare.ratePerMille');
+  f['7'] = Math.floor((f['6'] * rate + MILLE / HALF) / MILLE);
+  f['18'] = f['7'];
+  f['19'] = x.medicareWithheld;
+  f['20'] = f['1'];
+  const reg = fig(figures, 'additionalMedicare.regularMedicareRatePer10000');
+  f['21'] = Math.floor((f['20'] * reg + TEN_THOUSAND / HALF) / TEN_THOUSAND);
+  f['22'] = Math.max(0, f['19'] - f['21']);
+  f['24'] = f['22'];
+  if (f['7'] === 0 && f['22'] === 0) return null;
+  addFlag(flags, 'FORM_8959_2025_EDITION');
+  if (!x.medicareWithheldGiven) addFlag(flags, 'ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN');
+  return f;
+}
+
 function reviewChecks(x, figures, flags) {
   if (x.excluded > x.wages) addFlag(flags, 'INPUT_INVALID');
   const persons = x.status === 'mfj' ? MFJ_PERSONS : 1;
   if (x.excluded > persons * fig(figures, 'feie.maximumExclusion')) addFlag(flags, 'EXCLUSION_ABOVE_FEIE_MAXIMUM');
   if (x.status === 'mfj' && x.spouseHasPay) addFlag(flags, 'MFJ_SPOUSE_INCOME_NOT_COMPUTED');
   if (x.mainHomeInUS && x.excluded === 0) addFlag(flags, 'EIC_NOT_COMPUTED');
-  const senior = x.taxpayerAge65 || (x.status === 'mfj' && x.spouseAge65);
-  if (senior || x.tipsOrOvertime) addFlag(flags, 'SCHEDULE_1A_NOT_COMPUTED');
-  const key = x.status === 'mfj' ? 'mfj' : x.status === 'mfs' ? 'mfs' : 'other';
-  if (x.medicareWages > fig(figures, 'additionalMedicareThreshold.' + key)) addFlag(flags, 'ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED');
+  if (x.tipsOrOvertime) addFlag(flags, 'SCHEDULE_1A_NOT_COMPUTED');
 }
 
 export function computeReturn(input, figures) {
@@ -280,7 +350,8 @@ export function computeReturn(input, figures) {
   // Deductions
   L['12e'] = standardDeduction(x, figures, flags);
   L['12f'] = 0;
-  L['13a'] = 0;
+  const s1a = schedule1A(L, x, figures, flags);
+  L['13a'] = s1a ? s1a['44'] : 0;
   L['13b'] = 0;
   L['14'] = L['12e'] + L['12f'] + L['13a'] + L['13b'];
   L['15'] = Math.max(0, L['11b'] - L['14']);
@@ -305,7 +376,8 @@ export function computeReturn(input, figures) {
   L['20'] = x.ftc;
   L['21'] = L['19'] + L['20'];
   L['22'] = Math.max(0, L['18'] - L['21']);
-  L['23'] = 0;
+  const f8959 = form8959(x, figures, flags);
+  L['23'] = f8959 ? f8959['18'] : 0;
   L['24a'] = L['22'] + L['23'];
   L['24b'] = 0;
   L['24c'] = L['24a'] + L['24b'];
@@ -313,7 +385,7 @@ export function computeReturn(input, figures) {
   // Payments
   L['25a'] = x.withholding;
   L['25b'] = 0;
-  L['25c'] = 0;
+  L['25c'] = f8959 ? f8959['24'] : 0;
   L['25d'] = L['25a'] + L['25b'] + L['25c'];
   L['26'] = x.estimated;
   L['27a'] = 0;
@@ -347,6 +419,8 @@ export function computeReturn(input, figures) {
     schedule8812: s8812,
     creditLimitWorksheetA: clwa,
     schedule3A: s3a,
+    schedule1A: s1a,
+    form8959: f8959,
     scheduleB: schedB,
     flags,
     needsReview: flags.some((f) => f.level === 'review')

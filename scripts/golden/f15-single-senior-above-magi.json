@@ -1,0 +1,44 @@
+{
+  "id": "f15-single-senior-above-magi",
+  "title": "Single, age 65, wages 100,000 with no excluded income: senior deduction reduced by the MAGI rule",
+  "taxpayer": "Invented person: Casey Fixture, SSN 000-00-0000. Not real data.",
+  "input": {
+    "filingStatus": "single",
+    "wages": 100000,
+    "taxableInterest": 0,
+    "federalWithholding": 12000,
+    "taxpayerAge65": true,
+    "medicareTaxWithheld": 1450
+  },
+  "derivation": [
+    "Sources: 2026 Schedule 1-A https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf; Schedule 1-A Part V in the 2025 Form 1040 instructions https://www.irs.gov/pub/irs-pdf/i1040gi.pdf; Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf and https://www.irs.gov/pub/irs-pdf/i8959.pdf; 2026 Schedule 2 https://www.irs.gov/pub/irs-pdf/f1040s2.pdf; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Line 1z = 100,000. Line 11b = 100,000. Line 12e = single 16,100 + 1 condition x 2,050 (unmarried) = 18,150.",
+    "Schedule 1-A: no excluded income, so line 3 = line 11b = 100,000. Line 37 = 100,000. Line 38 = 75,000. Line 39 = 25,000. Line 40 = 6% x 25,000 = 1,500. Line 41 = 6,000 - 1,500 = 4,500. Line 42a = 4,500; line 42b = 0. Line 43 = 4,500. Line 44 = 4,500. Form 1040 line 13a = 4,500.",
+    "Line 14 = 18,150 + 4,500 = 22,650. Line 15 = 100,000 - 22,650 = 77,350.",
+    "Tax Table row 77,350 to 77,400, midpoint 77,375. Single: 1,240 (10% to 12,400) + 12% x 38,000 = 4,560 gives 5,800 at 50,400; plus 22% x (77,375 - 50,400) = 22% x 26,975 = 5,934.50. Total 11,734.50, rounded 11,735. Line 16 = 11,735. Line 24c = 11,735.",
+    "Medicare wages 100,000 are under the 200,000 threshold; box 6 = 1.45% x 100,000 = 1,450 so nothing extra was withheld: no Form 8959.",
+    "Line 33 = 12,000. Line 34 = 12,000 - 11,735 = 265. Line 35a = 265."
+  ],
+  "expected": {
+    "lines.11b": 100000,
+    "lines.12e": 18150,
+    "lines.13a": 4500,
+    "lines.14": 22650,
+    "lines.15": 77350,
+    "schedule1A.3": 100000,
+    "schedule1A.39": 25000,
+    "schedule1A.40": 1500,
+    "schedule1A.41": 4500,
+    "schedule1A.43": 4500,
+    "lines.16": 11735,
+    "lines.23": 0,
+    "lines.24c": 11735,
+    "lines.34": 265,
+    "lines.35a": 265
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": [
+    "TAX_TABLE_2026_INFERRED"
+  ],
+  "expectedNeedsReview": false
+}

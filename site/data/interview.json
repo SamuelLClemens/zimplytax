@@ -31,6 +31,12 @@
       "example": "Born on or before January 1, 1962: answer yes."
     },
     {
+      "id": "spouseValidSsn", "type": "yesno", "title": "Does your spouse have a Social Security number that allows work in the US?",
+      "showIf": [{ "q": "status", "op": "is", "value": "mfj" }, { "q": "spouseAge65", "op": "yes" }],
+      "explain": "An extra deduction for people 65 or older needs a Social Security number that allows work in the US. A number marked as not valid for work, or a tax number (ITIN) instead, does not count. If your spouse has no such number, I leave out that part of the deduction.",
+      "example": "A spouse with a normal Social Security card: yes. A spouse with only an ITIN: no."
+    },
+    {
       "id": "spouseBlind", "type": "yesno", "title": "Is your spouse blind?",
       "showIf": [{ "q": "status", "op": "is", "value": "mfj" }],
       "explain": "A legally blind spouse adds a little extra tax-free amount when you file together.",
@@ -79,12 +85,12 @@
     },
     {
       "id": "medicareWages", "type": "money", "title": "How much pay was counted for Medicare (W-2 box 5)?",
-      "explain": "Box 5 is often the same as box 1 but can be higher, for example when you put money into a retirement plan at work. I use it to check whether an extra Medicare tax may apply to you. I do not work that tax out yet, but I will tell you if it may apply.",
+      "explain": "Box 5 is often the same as box 1 but can be higher, for example when you put money into a retirement plan at work. I use it to work out the extra Medicare tax that applies when this pay is over $200,000 (single) or $250,000 (married filing jointly, both W-2s together). If you file jointly and you both have a W-2, add the box 5 amounts together.",
       "example": "Box 5 shows 152,000.00: type 152000."
     },
     {
-      "id": "qualifiedTipsOrOvertime", "type": "yesno", "title": "Did you get tips, or overtime pay above your normal hourly pay, in 2026?",
-      "explain": "A new US rule lets some tips and some overtime pay lower your tax. I do not work this out yet. If you answer yes, I will tell you that your tax may be lower than shown, so you can ask a tax professional.",
+      "id": "qualifiedTipsOrOvertime", "type": "yesno", "title": "Did you get tips, or overtime pay above your normal hourly pay, or pay interest on a loan for a new car built in the US, in 2026?",
+      "explain": "A new US rule lets some tips, some overtime pay and some car loan interest lower your tax. I do not work this out yet. If you answer yes, I will tell you that your tax may be lower than shown, so you can ask a tax professional.",
       "example": "You work as a waiter and get tips: yes. A salary with no overtime: no."
     },
     {

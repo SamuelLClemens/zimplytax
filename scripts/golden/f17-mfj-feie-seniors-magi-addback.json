@@ -1,0 +1,46 @@
+{
+  "id": "f17-mfj-feie-seniors-magi-addback",
+  "title": "Married filing jointly, both 65 with valid SSNs, FEIE 132,900: the excluded income is added back to MAGI",
+  "taxpayer": "Invented couple: Sam and Alex Fixture, SSNs 000-00-0000 and 000-00-0001. Not real data.",
+  "input": {
+    "filingStatus": "mfj",
+    "wages": 160000,
+    "taxableInterest": 0,
+    "federalWithholding": 5000,
+    "excludedForeignEarnedIncome": 132900,
+    "taxpayerAge65": true,
+    "spouseAge65": true,
+    "spouseValidSsn": true,
+    "medicareTaxWithheld": 2320
+  },
+  "derivation": [
+    "Sources: 2026 Schedule 1-A https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf; Schedule 1-A Part V in the 2025 Form 1040 instructions https://www.irs.gov/pub/irs-pdf/i1040gi.pdf; Form 8959 https://www.irs.gov/pub/irs-pdf/f8959.pdf and https://www.irs.gov/pub/irs-pdf/i8959.pdf; 2026 Schedule 2 https://www.irs.gov/pub/irs-pdf/f1040s2.pdf; 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Line 1z = 160,000. Line 8 = -132,900. Line 9 = 27,100. Line 11b = 27,100.",
+    "Line 12e = MFJ 32,200 + 2 conditions x 1,650 = 35,500.",
+    "Schedule 1-A Part I: line 1 = 27,100; line 2b = 132,900 (Form 2555 line 45); line 2e = 132,900; line 3 = 27,100 + 132,900 = 160,000.",
+    "Part V: line 37 = 160,000. Line 38 = 150,000 (MFJ). Line 39 = 10,000. Line 40 = 6% x 10,000 = 600. Line 41 = 6,000 - 600 = 5,400. Line 42a = 5,400 and line 42b = 5,400. Line 43 = 10,800. Line 44 = 10,800. Form 1040 line 13a = 10,800.",
+    "Line 14 = 35,500 + 10,800 = 46,300. Line 15 = 27,100 - 46,300 below zero, so 0. Taxable income is 0, so the tax is 0 and the Foreign Earned Income Tax Worksheet is not needed. Line 16 = 0.",
+    "Medicare wages 160,000 are under 250,000 and box 6 = 1.45% x 160,000 = 2,320: no Form 8959.",
+    "Line 33 = 5,000. Line 34 = 5,000. Line 35a = 5,000."
+  ],
+  "expected": {
+    "lines.11b": 27100,
+    "lines.12e": 35500,
+    "schedule1A.2e": 132900,
+    "schedule1A.3": 160000,
+    "schedule1A.39": 10000,
+    "schedule1A.40": 600,
+    "schedule1A.41": 5400,
+    "schedule1A.43": 10800,
+    "lines.13a": 10800,
+    "lines.14": 46300,
+    "lines.15": 0,
+    "lines.16": 0,
+    "lines.24c": 0,
+    "lines.34": 5000,
+    "lines.35a": 5000
+  },
+  "expectedReviewFlags": [],
+  "expectedInfoFlags": [],
+  "expectedNeedsReview": false
+}

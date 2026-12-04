@@ -45,6 +45,7 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 | `hasForeignAccount` | boolean | Schedule B Part III trigger |
 | `federalPublicBenefitEligible` | boolean | Schedule 3-A line 8: true if the filer or spouse is a US citizen, US national or qualified alien (line 32b = 0); false gives line 32b = Schedule 3-A line 6 |
 | `qualifiedTipsOrOvertime` | boolean | Raises SCHEDULE_1A_NOT_COMPUTED |
+| `spouseValidSsn` | boolean | MFJ: the spouse 65 or older counts for the senior deduction only when true |
 
 ## Output
 
@@ -124,8 +125,11 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 | SCHEDULE_3A_DRAFT | review | Line 32a is more than 0, and Schedule 3-A exists only as a draft |
 | SCHEDULE_3A_STATUS_MISSING | review | Line 32a is more than 0 and `federalPublicBenefitEligible` was not given (line 32b left at 0) |
 | EIC_NOT_COMPUTED | review | The main home was in the US for more than half the year and no exclusion is claimed |
-| SCHEDULE_1A_NOT_COMPUTED | review | The filer is age 65 or older (or the spouse, on MFJ), or has tips or overtime |
-| ADDITIONAL_MEDICARE_TAX_NOT_COMPUTED | review | Medicare wages are over 250,000 (MFJ), 125,000 (MFS) or 200,000 (all other statuses) |
+| SCHEDULE_1A_NOT_COMPUTED | review | The filer has tips, overtime or car loan interest (Schedule 1-A Parts II to IV are not computed; line 13a stays blank) |
+| SENIOR_DEDUCTION_MFS | review | Married filing separately and age 65 or older: the senior deduction needs a joint return |
+| SENIOR_DEDUCTION_SPOUSE_SSN | info | The spouse is 65 or older but a valid SSN was not confirmed (`spouseValidSsn`), so the spouse part is not claimed |
+| ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN | review | Form 8959 is needed but `medicareTaxWithheld` (box 6) was not given; line 25c is 0 |
+| FORM_8959_2025_EDITION | info | Form 8959 is filled on the 2025 edition (the 2026 edition is not published) |
 | DEPENDENT_FILER | review | The filer can be claimed as a dependent |
 | MFS_SPOUSE_ITEMIZES | review | MFS and the spouse itemizes |
 | PART_IIB_INPUT_MISSING | review | Schedule 8812 Part II-B is needed but W-2 boxes 4 and 6 were not given |

@@ -18,7 +18,6 @@ const FLAG_TEXT = {
   PPT_PERIOD_INVALID: ['review', 'The 12-month period must be 365 or 366 days and the days abroad cannot be more than the period.'],
   PARTIAL_YEAR_WORKDAYS: ['info', 'The qualifying period is shorter than the year: count only workdays inside the qualifying period as foreign workdays.'],
   US_WAGES_NOT_EXCLUDABLE: ['info', 'Pay for days worked in the United States is US-source income and stays taxable.'],
-  HOUSING_NO_EMPLOYER_AMOUNT: ['info', 'No housing amount was paid by the employer, so the housing exclusion is 0 (the housing deduction is only for self-employed people).'],
   HOUSING_BELOW_BASE: ['info', 'Housing costs after the location limit are not above the base housing amount, so there is no housing exclusion.'],
   MEALS_LODGING_NOT_COMPUTED: ['info', 'Meals and lodging excluded under section 119 (line 25) are not computed; enter 0 unless a professional says otherwise.']
 };
@@ -58,7 +57,7 @@ function notQualified(reasonCodes, flags, foreignWages, usWages) {
 
 // input: { taxHomeForeign, test: 'bfr'|'ppt'|'none', qualifyingDays,
 //   bfrEligible (false blocks bfr: green card holder without a treaty country), periodDays, fullDaysAbroad (ppt), wages, totalWorkdays, foreignWorkdays,
-//   claimHousing, housingExpenses, housingLocation, employerProvidedHousing,
+//   claimHousing, housingExpenses, housingLocation,
 //   deductionsRelatedToExcludedIncome }
 export function computeForm2555(input, figures) {
   const flags = [];
@@ -119,10 +118,13 @@ export function computeForm2555(input, figures) {
       L['33'] = 0;
       flag(flags, 'HOUSING_BELOW_BASE');
     } else {
-      L['34'] = whole(input.employerProvidedHousing, 'employerProvidedHousing');
+      // Line 34, employer-provided amounts: all foreign earned income the employer paid, the salary
+      // included, not only a housing extra (Form 2555 instructions, line 34; Pub. 54; 26 CFR
+      // 1.911-4(d)(2)). This engine handles employees whose foreign earned income is all pay from
+      // an employer, so line 34 equals line 27.
+      L['34'] = L['27'];
       L['35'] = L['27'] === 0 ? 0 : Math.min(1, thousandths(L['34'] / L['27']));
       L['36'] = Math.min(Math.floor(L['33'] * L['35'] + 0.5), L['34']);
-      if (L['34'] === 0) flag(flags, 'HOUSING_NO_EMPLOYER_AMOUNT');
     }
   }
 

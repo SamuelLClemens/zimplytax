@@ -81,8 +81,7 @@
      "foreignWorkdays": 260,
      "claimHousing": true,
      "housingExpenses": 40000,
-     "housingLocation": "telAviv",
-     "employerProvidedHousing": 30000
+     "housingLocation": "telAviv"
     },
     "israeliTax": 30000,
     "ftcCarryover": 0

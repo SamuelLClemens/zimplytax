@@ -53,15 +53,11 @@ export function parseAmount(text) {
 }
 
 // Returns an error message, or null when the raw typed value is fine. raw is the form value.
-// answers (optional) are the answers so far: two questions are checked against an earlier one.
+// answers (optional) are the answers so far: one question is checked against an earlier one.
 export function validate(q, raw, answers) {
   if (q.type === "money") {
     const amount = parseAmount(raw);
     if (amount === null) return "Please type a number, like 1200. Type 0 if there is none.";
-    const housing = answers && answers.housingExpenses;
-    if (q.id === "employerProvidedHousing" && typeof housing === "number" && amount > housing) {
-      return "This cannot be more than the " + housing.toLocaleString("en-US") + " you gave for the total housing cost. Check both numbers.";
-    }
     return null;
   }
   if (q.type === "count") {
@@ -148,8 +144,7 @@ export function toOptimizerInput(answers) {
     foreignWorkdays: abroad ? Math.max(0, totalWorkdays - n("usWorkdays")) : 0,
     claimHousing: b("claimHousing"),
     housingExpenses: n("housingExpenses"),
-    housingLocation: answers.housingLocation || "other",
-    employerProvidedHousing: n("employerProvidedHousing")
+    housingLocation: answers.housingLocation || "other"
   };
   return { ret, feie, israeliTax: n("israeliTax"), ftcCarryover: n("ftcCarryover") };
 }

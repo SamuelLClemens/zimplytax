@@ -137,8 +137,8 @@ def check_network():
     html = SITE / "index.html"
     if html.exists():
         text = html.read_text(encoding="utf-8")
-        if "connect-src 'self'" not in text:
-            errs.append("site/index.html: CSP must keep connect-src 'self'")
+        if "Content-Security-Policy" in text and "connect-src 'self'" not in text:
+            errs.append("site/index.html: a CSP meta tag must keep connect-src 'self'")
         if re.search(r"""<(script|link)[^>]+(src|href)=["'](?:https?:)?//""", text):
             errs.append("site/index.html: script or stylesheet from an outside host")
     headers = SITE / "_headers"   # Cloudflare Pages response headers (docs/PLAN.md decision T10)
@@ -146,6 +146,12 @@ def check_network():
     for want in ("X-Frame-Options: DENY", "Referrer-Policy: no-referrer"):
         if want not in lines:
             errs.append(f"site/_headers: must keep '{want}'")
+    # Decision T17: the whole content policy is the header (the meta tag is gone from index.html).
+    csp = next((l for l in lines if l.startswith("Content-Security-Policy:")), "")
+    for want in ("default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "connect-src 'self'", "object-src 'none'",
+                 "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"):
+        if want not in csp:
+            errs.append(f"site/_headers: Content-Security-Policy must keep {want}")
     return errs
 
 DASH_SCAN_SUFFIX = {".js", ".json", ".html", ".css", ".md", ".py", ".yml", ".webmanifest"}

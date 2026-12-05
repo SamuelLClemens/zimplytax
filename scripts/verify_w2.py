@@ -15,7 +15,7 @@ IMAGE = ROOT / "scripts" / "fixtures" / "w2-sample.png"
 OUT.mkdir(parents=True, exist_ok=True)
 port = free_port()
 BASE = f"http://127.0.0.1:{port}/"
-server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(SITE)],
+server = subprocess.Popen([sys.executable, "-I", str(ROOT / "scripts" / "headers_server.py"), str(port), str(SITE)],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 wait_http(BASE)
 NETLOG = OUT / "netlog.json"

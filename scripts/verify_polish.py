@@ -30,7 +30,7 @@ SEED = """(async () => {
   const T = { status: 'single', taxpayerAge65: false, taxpayerBlind: false, canBeClaimedAsDependent: false, qualifyingChildren: 0,
     otherDependents: 0, wages: 120000, federalWithholding: 5000, socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, citizenship: 'citizen',
     taxableInterest: 0, estimatedTaxPayments: 0, taxHomeForeign: true, test: 'bfr', qualifyingDays: 365, totalWorkdays: 250,
-    usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0, lastState: 'other', foreignTrust: false, usDays: ['2026-03-02', '2026-03-03'],
+    usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0, lastState: 'other', foreignTrust: false, usDays: ['2026-03-02', '2026-03-03'], travelDaysLost: 0,
     accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }] };
   const g = await A.loadGraph(); let n = 0;
   for (;;) { const q = I.firstUnanswered(g, A.getAnswers()); if (!q || n++ > 80) break;

@@ -4,16 +4,16 @@
 # Access-Control-Allow-Origin is detached (the leading !): Pages adds a wildcard by default, and no other
 # site has a reason to read these files (audit finding E2, owner decision 2026-12-04).
 # Referrer-Policy: same value as the meta tag in index.html, for every file, not only the page.
-# Scores slice (docs/PLAN.md decision T17): the page's own policy stays in the meta tag of index.html. The header
-# policy below carries only frame-ancestors, the one rule a meta tag cannot give; it adds no fetch rule, so the
-# picture reader's worker files load exactly as before.
+# Content-Security-Policy (decision T17, 2026-12-05): the whole policy is a response header now, not a meta tag, so it also
+# covers the worker and wasm files of the picture reader and carries frame-ancestors. Proved first: the picture reader
+# (W-2 photo, scripts/verify_w2.py) and the PDF path (scripts/verify_interview.py) ran with this exact header, 0 console errors.
 # Strict-Transport-Security: 180 days, this host only. Permissions-Policy: the app uses none of these features.
 # Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy: no other site gets a handle on the window or loads
 # these files (same-site keeps zimpost.com able to show the icon).
 /*
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=15552000
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin

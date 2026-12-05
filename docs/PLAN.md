@@ -37,14 +37,14 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 ## Architecture
 - Plain ES modules, no build step. Cloudflare Pages publishes `site/` only; docs and scripts stay
   outside it (same pattern as ZimPost). Paths below are inside `site/`.
-- `index.html` (CSP meta), `js/app.js` router (at most 300 lines), `js/screens/`, `js/lib/`,
+- `index.html`, `_headers` (the CSP), `js/app.js` router (at most 300 lines), `js/screens/`, `js/lib/`,
   `js/tax/` (pure engine: no DOM, storage or network), `js/forms/` (field maps, filler),
   `forms/2026/*.pdf`, `data/tax-2026.json` (every figure with a source URL), `data/interview.json`,
   `css/tokens.css` and `css/app.css`, `sw.js` with `asset-manifest.json`, `manifest.webmanifest`.
 - Files at most 1,500 lines and 100 KB (`scripts/check.py`); `js/vendor/` exempt.
-- CSP: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:;
+- CSP (a response header in `site/_headers` since T17b, 2026-12-05; no meta tag): `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:;
   connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; object-src 'none';
-  base-uri 'none'; form-action 'none'`. No server functions in this project, so `'self'` has
+  base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. No server functions in this project, so `'self'` has
   nothing to send data to. A guard also fails on `fetch(` to anything but local assets,
   `XMLHttpRequest`, `sendBeacon`, `WebSocket` and `EventSource`.
 - OCR: self-hosted Tesseract.js, loaded only when the user picks "take a picture", cached apart from
@@ -72,7 +72,8 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 | O3 | Late filing of the 2025 return: later (owner, 2026-12-04) | Finish 2026 first; 2025 needs its own forms, figures and engine data. Backlog entry below |
 | T10 | `site/_headers` sends `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` (audit 2026-12-04, finding E) | Measured live on 2026-12-04: no frame protection, and the header said `strict-origin-when-cross-origin` while the page's meta tag says `no-referrer`. A meta tag cannot forbid framing, so it needs a response header. The CSP itself is unchanged; `scripts/check.py` (network guard) keeps both lines |
 | T8 | Private repo for now | Matches ZimPost; making it public later lets anyone check the privacy promise (owner choice) |
-| T17 | Scores slice (2026-12-05): `site/_headers` also sends `Strict-Transport-Security` (180 days, this host only), `Permissions-Policy` (camera, microphone, geolocation, payment, usb all off), `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site` and a header `Content-Security-Policy: frame-ancestors 'none'`. `site/robots.txt` added (allow all, same as before) | Measured live on 2026-12-05 with Lighthouse 13.7: SEO 92 because `/robots.txt` answered with the app page; 3 of 8 security headers present. The page's CSP in the meta tag is unchanged. The header policy has only `frame-ancestors`, which a meta tag cannot carry, and no fetch rule, so worker files (picture reader) are not restricted further. Still open: moving the whole CSP into the header needs a full picture-reader and PDF run first |
+| T17 | Scores slice (2026-12-05): `site/_headers` also sends `Strict-Transport-Security` (180 days, this host only), `Permissions-Policy` (camera, microphone, geolocation, payment, usb all off), `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site` and a header `Content-Security-Policy: frame-ancestors 'none'`. `site/robots.txt` added (allow all, same as before) | Measured live on 2026-12-05 with Lighthouse 13.7: SEO 92 because `/robots.txt` answered with the app page; 3 of 8 security headers present. The page's CSP in the meta tag is unchanged. The header policy has only `frame-ancestors`, which a meta tag cannot carry, and no fetch rule, so worker files (picture reader) are not restricted further. Still open at that time: moving the whole CSP into the header needed a full picture-reader and PDF run first (done, T17b) |
+| T17b | The whole CSP moves from the meta tag into the `_headers` header (2026-12-05) | Proof before the move: `verify_w2.py` ALL PASS (picture reader worker, wasm and language data, 69 requests all same-origin, 0 console errors) and `verify_interview.py` ALL PASS (69 checks, combined PDF made offline, 54 requests same-origin) with the exact header and no meta tag, served by `scripts/headers_server.py`. Live check after the deploy is in `docs/HANDOFF.md`. If the live run shows a block, the meta tag comes back and the reason is recorded here |
 
 ## Gates and owner steps
 - G1 Legal (Omer Hanegbi or Omri Siri): disclaimer, "maximum refund" wording, liability, name and

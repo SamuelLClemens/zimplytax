@@ -30,7 +30,9 @@ function need(v, name) {
 //   grossIncomeAllSources (wages plus interest, before any exclusion),
 //   foreignTax (taxes paid or accrued to Israel, US dollars, on the foreign wages),
 //   carryover (unused general category taxes from other years),
-//   definitelyRelatedExpenses (line 2) }
+//   definitelyRelatedExpenses (line 2),
+//   taxAllocableToExcluded (optional, line 12: used by a joint return where each spouse's own foreign tax is
+//     split by that spouse's own excluded share; without it line 12 uses the single pool) }
 export function computeForm1116(ret, ctx) {
   const L = {};
   const foreignWages = need(ctx.foreignWages, 'foreignWages');
@@ -65,7 +67,8 @@ export function computeForm1116(ret, ctx) {
   L['10'] = need(ctx.carryover, 'carryover');
   L['11'] = L['9'] + L['10'];
   // Taxes allocable to excluded income are not creditable (instructions, line 12).
-  L['12'] = excluded > 0 && foreignWages > 0 ? round((L['9'] * excluded) / foreignWages) : 0;
+  L['12'] = ctx.taxAllocableToExcluded !== undefined ? need(ctx.taxAllocableToExcluded, 'taxAllocableToExcluded')
+    : excluded > 0 && foreignWages > 0 ? round((L['9'] * excluded) / foreignWages) : 0;
   L['13'] = 0;
   L['14'] = L['11'] - L['12'] + L['13'];
   L['15'] = L['7'];

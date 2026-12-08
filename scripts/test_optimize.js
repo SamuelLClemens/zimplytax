@@ -3,6 +3,7 @@
 // Run: `jsc -m scripts/test_optimize.js` or `node scripts/test_optimize.js` from the repo root.
 
 import { optimize } from '../site/js/tax/optimize.js';
+import { computeReturn } from '../site/js/tax/federal.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
@@ -75,6 +76,40 @@ const CASES = [
     id: 'o7 exclusion tests fail: only the credit is available',
     input: { ret: { filingStatus: 'single', wages: 120000, federalWithholding: 0 }, feie: { ...FEIE, test: 'ppt', periodDays: 365, fullDaysAbroad: 320 }, israeliTax: 40000, ftcCarryover: 0 },
     expected: { winner: 'B', 'options.0.available': true, 'options.1.available': false, 'options.2.available': false, 'options.0.net': 0 }
+  },
+  {
+    id: 'c1 couple: one spouse above the exclusion maximum, one joint credit, line 12 per spouse',
+    // MFJ 2026 (standard deduction 32,200), you 140,000 and spouse 60,000 of pay, all earned abroad, Israeli tax 20,000 and 5,000.
+    // B (nobody excludes): taxable 167,800, tax 11,600 + 22% x 67,000 = 26,340; joint Form 1116: 7 = 200,000 - 32,200 = 167,800,
+    // 19 = 1.0000, 24 = min(25,000, 26,340) = 25,000; tax 1,340, net -1,340.
+    // Y (you exclude 132,900, the maximum): taxable 34,900; Foreign Earned Income Tax Worksheet 26,340 - (11,600 + 22% x 32,100 = 18,662) = 7,678.
+    // Form 1116: line 12 = 20,000 x 132,900 / 140,000 = 18,985.7 -> 18,986 (a single pool 25,000 x 132,900 / 200,000 would give 16,613),
+    // 14 = 25,000 - 18,986 = 6,014, 7 = 67,100 - 32,200 = 34,900, 19 = 1.0000, 21 = 7,678, 24 = 6,014; tax 1,664, net -1,664.
+    // S (spouse excludes 60,000): taxable 107,800; worksheet 26,340 - 6,707 (Tax Table row 60,000 to 60,050, midpoint 60,025: 2,480 + 12% x 35,225) = 19,633.
+    // Form 1116: line 12 = 5,000, 14 = 20,000, 7 = 107,800, 21 = 19,633, 24 = 19,633; tax 0, net 0, carryover 367.
+    // YS: excluded 192,900, taxable 0, tax 0, net 0; line 12 = 18,986 + 5,000, 14 = 1,014 carried forward, credit 0.
+    // S and YS tie at 0: the one with fewer elections (S) wins.
+    input: { ret: { filingStatus: 'mfj', wages: 200000, federalWithholding: 0 }, youWages: 140000, feie: FEIE, israeliTax: 20000, ftcCarryover: 0,
+      spouse: { feie: FEIE, wages: 60000, israeliTax: 5000 } },
+    expected: { winner: 'S', 'options.0.net': -1340, 'options.0.credit': 25000, 'options.1.net': -1664, 'options.1.form1116.lines.12': 18986,
+      'options.1.form1116.lines.14': 6014, 'options.1.form2555.excludedForeignEarnedIncome': 132900, 'options.1.spouseForm2555': null,
+      'options.2.net': 0, 'options.2.credit': 19633, 'options.2.carryoverOut': 367, 'options.2.form1116.lines.12': 5000, 'options.2.form2555': null,
+      'options.2.spouseForm2555.excludedForeignEarnedIncome': 60000, 'options.3.net': 0, 'options.3.credit': 0, 'options.3.carryoverOut': 1014,
+      'options.3.form1116.lines.12': 23986 }
+  },
+  {
+    id: 'c2 couple: your spouse fails the tests, only you can exclude',
+    // Spouse 320 full days abroad (under 330): S and YS unavailable. Same figures as c1, so B -1,340 and Y -1,664 stand.
+    input: { ret: { filingStatus: 'mfj', wages: 200000, federalWithholding: 0 }, youWages: 140000, feie: FEIE, israeliTax: 20000, ftcCarryover: 0,
+      spouse: { feie: { ...FEIE, test: 'ppt', periodDays: 365, fullDaysAbroad: 320 }, wages: 60000, israeliTax: 5000 } },
+    expected: { winner: 'B', 'options.0.net': -1340, 'options.1.net': -1664, 'options.2.available': false, 'options.3.available': false }
+  },
+  {
+    id: 'c3 couple: nobody qualifies, only the credit, and an unclear spouse is flagged',
+    input: { ret: { filingStatus: 'mfj', wages: 200000, federalWithholding: 0 }, youWages: 140000, feie: { ...FEIE, test: 'none' }, israeliTax: 20000, ftcCarryover: 0,
+      spouse: { feie: { ...FEIE, test: 'none' }, wages: 60000, israeliTax: 5000, residencyUnclear: true } },
+    expected: { winner: 'B', 'options.0.net': -1340, 'options.1.available': false, 'options.2.available': false, 'options.3.available': false,
+      'options.0.result.needsReview': true }
   }
 ];
 
@@ -115,6 +150,30 @@ for (const c of CASES) {
     if (!threw) problems.push('did not throw for ' + JSON.stringify(bad));
   }
   report('bad input throws', problems);
+}
+
+// Form 8959 on a joint return: the box 5 total decides the tax, but the "did an employer start withholding"
+// test looks at the largest single W-2 (an employer withholds the extra tax by its own W-2 only).
+{
+  const problems = [];
+  const mfj = (extra) => computeReturn({ filingStatus: 'mfj', wages: 220000, medicareWages: 220000, federalWithholding: 0,
+    socialSecurityTaxWithheld: 13640, medicareTaxWithheld: 3500, ...extra }, figures);
+  // Two W-2s of 110,000 each: 1.45% x 220,000 = 3,190; box 6 of 3,500 is 310 too much, and no employer could have withheld extra.
+  const two = mfj({ largestMedicareWages: 110000 });
+  if (!two.flags.some((f) => f.code === 'MEDICARE_WITHHOLDING_MISMATCH')) problems.push('two W-2s: mismatch not flagged');
+  if (two.lines['25c'] !== undefined && two.lines['25c'] !== 0) problems.push('two W-2s: 25c should stay 0, got ' + two.lines['25c']);
+  // One W-2 of 220,000: the employer withheld 0.9% x 20,000 = 180 extra, so box 6 of 3,370 is right and 180 comes back on line 25c.
+  const one = mfj({ largestMedicareWages: 220000, medicareTaxWithheld: 3370 });
+  if (one.flags.some((f) => f.code === 'MEDICARE_WITHHOLDING_MISMATCH')) problems.push('one W-2: mismatch flagged by mistake');
+  if (one.lines['25c'] !== 180) problems.push('one W-2: 25c expected 180, got ' + one.lines['25c']);
+  // Without the new field the answer is the old one (the single total is the one W-2).
+  const old = mfj({ medicareTaxWithheld: 3370 });
+  if (old.lines['25c'] !== 180) problems.push('old behaviour changed: 25c ' + old.lines['25c']);
+  // Both W-2s under 200,000 but a total over 250,000: tax 0.9% x 50,000 = 450, nothing withheld extra, no mismatch.
+  const tax = computeReturn({ filingStatus: 'mfj', wages: 300000, medicareWages: 300000, largestMedicareWages: 150000, federalWithholding: 0,
+    socialSecurityTaxWithheld: 18600, medicareTaxWithheld: 4350 }, figures);
+  if (tax.lines['23'] !== 450 || tax.lines['25c'] !== 0 || tax.flags.some((f) => f.code === 'MEDICARE_WITHHOLDING_MISMATCH')) problems.push('combined over 250,000: line 23 ' + tax.lines['23'] + ', 25c ' + tax.lines['25c']);
+  report('couple: Form 8959 uses the total for the tax and the largest W-2 for the withholding test', problems);
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

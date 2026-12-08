@@ -6,6 +6,13 @@ import { checkPeriod, inPeriod } from "../tax/period.js";
 const DAYS_IN_YEAR = 365;
 const TAX_YEAR = 2026;
 const FBAR_THRESHOLD = 10000;
+// The spouse's own answers use the same question ids with this prefix (sp_wages, sp_usDays, ...).
+const SP = "sp_";
+
+// A joint return where the spouse also has W-2 pay: the spouse is then asked the same questions as you.
+export function hasSpousePay(answers) {
+  return answers.status === "mfj" && answers.spouseHasW2 === true;
+}
 
 export function conditionHolds(cond, answers) {
   const v = answers[cond.q];
@@ -15,8 +22,11 @@ export function conditionHolds(cond, answers) {
     case "in": return Array.isArray(cond.value) && cond.value.includes(v);
     case "gt": return typeof v === "number" && v > cond.value;
     case "yes": return v === true;
-    case "pptTest": return effectiveTest(answers) === "ppt";
-    case "notCustomPeriod": return !(effectiveTest(answers) === "ppt" && answers.periodChoice === "custom");
+    case "pptTest": return effectiveTest(answers, cond.p || "") === "ppt";
+    case "notCustomPeriod": return !(effectiveTest(answers, cond.p || "") === "ppt" && answers[(cond.p || "") + "periodChoice"] === "custom");
+    case "hasSpouseW2": return hasSpousePay(answers);
+    case "someoneAbroad": return answers.taxHomeForeign === true || (hasSpousePay(answers) && answers[SP + "taxHomeForeign"] === true);
+    case "bothAbroad": return answers.taxHomeForeign === true && hasSpousePay(answers) && answers[SP + "taxHomeForeign"] === true;
     case "no": return v === false;
     default: throw new Error("unknown showIf op: " + cond.op);
   }
@@ -77,16 +87,18 @@ export function validate(q, raw, answers, today) {
     const n = Number(clean);
     if (q.min !== undefined && n < q.min) return "The smallest number here is " + q.min + ".";
     if (q.max !== undefined && n > q.max) return "The biggest number here is " + q.max + ".";
-    if (q.id === "periodOutsideUsDays") {
+    const pre = q.person === "spouse" ? SP : "";
+    const base = q.base || q.id;
+    const total = answers && answers[pre + "totalWorkdays"];
+    if (base === "periodOutsideUsDays") {
       let outside = null;
-      try { outside = answers ? customPeriod(answers) : null; } catch (e) { outside = null; }
+      try { outside = answers ? customPeriod(answers, pre) : null; } catch (e) { outside = null; }
       if (outside && n > outside.periodDays - outside.daysInYear) return "The part of your 12 months outside " + TAX_YEAR + " has only " + (outside.periodDays - outside.daysInYear) + " days. Check the number.";
     }
-    const total = answers && answers.totalWorkdays;
-    if (q.id === "foreignWorkdaysInPeriod" && typeof total === "number" && n > total) {
+    if (base === "foreignWorkdaysInPeriod" && typeof total === "number" && n > total) {
       return "This cannot be more than the " + total + " days you worked in all. Check both numbers.";
     }
-    if (q.id === "usWorkdays" && typeof total === "number" && n > total) {
+    if (base === "usWorkdays" && typeof total === "number" && n > total) {
       return "This cannot be more than the " + total + " days you worked in all. Check both numbers.";
     }
     return null;
@@ -105,18 +117,23 @@ export function validate(q, raw, answers, today) {
 // The proof the person relies on for the foreign earned income exclusion. A green card holder who is not
 // known to be a citizen or national of a treaty country answers testPpt (days abroad); an old saved
 // "bfr" answer is ignored for that person.
-export function effectiveTest(answers) {
-  if (answers.taxHomeForeign !== true) return "none";
-  return answers.citizenship === "greencard-other" ? answers.testPpt : answers.test;
+// pre is "" for you and "sp_" for your spouse. A spouse who is neither a citizen nor a green card holder (or
+// not sure) is never given the exclusion here; the result screen says so.
+export function effectiveTest(answers, pre = "") {
+  if (answers[pre + "taxHomeForeign"] !== true) return "none";
+  const c = answers[pre + "citizenship"];
+  if (c === "other") return "none";
+  return c === "greencard-other" ? answers[pre + "testPpt"] : answers[pre + "test"];
 }
 
 // The chosen 12 months, or null when the person uses the calendar year. Throws when "other 12 months" is
 // chosen but the first day is missing or not allowed (the interview asks it before the result).
-export function customPeriod(answers) {
-  if (effectiveTest(answers) !== "ppt" || answers.periodChoice !== "custom") return null;
-  const check = checkPeriod(String(answers.periodStart), TAX_YEAR);
-  if (!check.ok || answers.periodStart === TAX_YEAR + "-01-01") throw new Error("periodStart is missing or not allowed");
-  return { start: answers.periodStart, end: check.end, periodDays: check.periodDays, daysInYear: check.daysInYear };
+export function customPeriod(answers, pre = "") {
+  if (effectiveTest(answers, pre) !== "ppt" || answers[pre + "periodChoice"] !== "custom") return null;
+  const start = answers[pre + "periodStart"];
+  const check = checkPeriod(String(start), TAX_YEAR);
+  if (!check.ok || start === TAX_YEAR + "-01-01") throw new Error("periodStart is missing or not allowed");
+  return { start, end: check.end, periodDays: check.periodDays, daysInYear: check.daysInYear };
 }
 
 export function usDayCount(days) {
@@ -129,55 +146,33 @@ export function fbarSummary(accounts) {
   return { count: list.length, total, required: total > FBAR_THRESHOLD };
 }
 
-// Everything the optimizer needs, from the answers. Throws if a visible question is open.
-export function toOptimizerInput(answers) {
-  const n = (id) => (typeof answers[id] === "number" ? answers[id] : 0);
-  const b = (id) => answers[id] === true;
-  const abroad = answers.taxHomeForeign === true;
-  const usDays = usDayCount(answers.usDays);
-  const mfj = answers.status === "mfj";
-  const ret = {
-    filingStatus: answers.status,
-    wages: n("wages"),
-    taxableInterest: n("taxableInterest"),
-    federalWithholding: n("federalWithholding"),
-    estimatedTaxPayments: n("estimatedTaxPayments"),
-    qualifyingChildren: n("qualifyingChildren"),
-    otherDependents: n("otherDependents"),
-    socialSecurityTaxWithheld: n("socialSecurityTaxWithheld"),
-    medicareTaxWithheld: n("medicareTaxWithheld"),
-    medicareWages: n("medicareWages"),
-    qualifiedTipsOrOvertime: b("qualifiedTipsOrOvertime"),
-    taxpayerAge65: b("taxpayerAge65"),
-    taxpayerBlind: b("taxpayerBlind"),
-    spouseAge65: mfj && b("spouseAge65"),
-    spouseBlind: mfj && b("spouseBlind"),
-    spouseHasPay: mfj && b("spouseHasPay"),
-    spouseValidSsn: mfj && b("spouseValidSsn"),
-    canBeClaimedAsDependent: b("canBeClaimedAsDependent"),
-    hasForeignAccount: Array.isArray(answers.accounts) && answers.accounts.length > 0,
-    foreignTrust: typeof answers.foreignTrust === "boolean" ? answers.foreignTrust : undefined,
-    mainHomeInUSMoreThanHalfYear: usDays > DAYS_IN_YEAR / 2,
-    federalPublicBenefitEligible: true,
-    // Words and dates for Form 2555 Parts I to III (not used by the engine).
-    form2555Info: { test: effectiveTest(answers), citizenship: answers.citizenship, days: Array.isArray(answers.usDays) ? answers.usDays : [], year: 2026 }
-  };
-  const period = customPeriod(answers);
-  const usDaysIn = period ? [...new Set(Array.isArray(answers.usDays) ? answers.usDays : [])].filter((d) => inPeriod(period.start, d)).length : usDays;
+// The Form 2555 side of one person's answers: pre is "" for you and "sp_" for your spouse. housing says whether
+// the housing costs (asked once for the household) are claimed on this person's Form 2555.
+function personFeie(answers, pre, housing) {
+  const n = (id) => (typeof answers[pre + id] === "number" ? answers[pre + id] : 0);
+  const abroad = answers[pre + "taxHomeForeign"] === true;
+  const test = effectiveTest(answers, pre);
+  const days = Array.isArray(answers[pre + "usDays"]) ? answers[pre + "usDays"] : [];
+  const usDays = usDayCount(answers[pre + "usDays"]);
+  const citizenship = answers[pre + "citizenship"];
+  const period = customPeriod(answers, pre);
+  const usDaysIn = period ? [...new Set(days)].filter((d) => inPeriod(period.start, d)).length : usDays;
   const totalWorkdays = abroad ? n("totalWorkdays") : 260;
   const feie = {
     taxHomeForeign: abroad,
-    test: effectiveTest(answers),
-    bfrEligible: answers.citizenship === "citizen" || answers.citizenship === "greencard-treaty",
-    qualifyingDays: effectiveTest(answers) === "bfr" ? n("qualifyingDays") : DAYS_IN_YEAR,
+    test,
+    bfrEligible: citizenship === "citizen" || citizenship === "greencard-treaty",
+    qualifyingDays: test === "bfr" ? n("qualifyingDays") : DAYS_IN_YEAR,
     periodDays: DAYS_IN_YEAR,
     fullDaysAbroad: Math.max(0, DAYS_IN_YEAR - usDays - n("travelDaysLost")),
     totalWorkdays,
     foreignWorkdays: abroad ? Math.max(0, totalWorkdays - n("usWorkdays")) : 0,
-    claimHousing: b("claimHousing"),
-    housingExpenses: n("housingExpenses"),
+    claimHousing: housing && answers.claimHousing === true,
+    housingExpenses: housing && typeof answers.housingExpenses === "number" ? answers.housingExpenses : 0,
     housingLocation: answers.housingLocation || "other"
   };
+  // Words and dates for Form 2555 Parts I to III (not used by the engine).
+  const info = { test, citizenship, days, year: 2026 };
   if (period) {
     // Other 12 months in a row: days abroad are counted in those months, only the days of the period inside the
     // tax year set the limit, and only work done abroad inside the period counts as foreign pay.
@@ -186,11 +181,64 @@ export function toOptimizerInput(answers) {
     feie.qualifyingDays = period.daysInYear;
     feie.fullDaysAbroad = Math.max(0, period.periodDays - usDaysIn - n("travelDaysLost") - n("periodOutsideUsDays"));
     feie.foreignWorkdays = abroad ? Math.min(totalWorkdays, n("foreignWorkdaysInPeriod")) : 0;
-    ret.form2555Info.periodStart = period.start;
-    ret.form2555Info.periodEnd = period.end;
-    ret.form2555Info.outsideUsDays = n("periodOutsideUsDays");
+    info.periodStart = period.start;
+    info.periodEnd = period.end;
+    info.outsideUsDays = n("periodOutsideUsDays");
   }
-  return { ret, feie, israeliTax: n("israeliTax"), ftcCarryover: n("ftcCarryover") };
+  return { feie, info };
+}
+
+// Everything the optimizer needs, from the answers. Throws if a visible question is open.
+// A joint return where the spouse also has W-2 pay adds spouse: { ... } and youWages (see tax/optimize.js).
+export function toOptimizerInput(answers) {
+  const n = (id) => (typeof answers[id] === "number" ? answers[id] : 0);
+  const b = (id) => answers[id] === true;
+  const usDays = usDayCount(answers.usDays);
+  const mfj = answers.status === "mfj";
+  const couple = hasSpousePay(answers);
+  const sn = (id) => (couple && typeof answers[SP + id] === "number" ? answers[SP + id] : 0);
+  // Housing is asked once. With two people abroad it goes on the Form 2555 of the one named; with one person
+  // abroad it goes on that person's form.
+  const youAbroad = answers.taxHomeForeign === true;
+  const spouseAbroad = couple && answers[SP + "taxHomeForeign"] === true;
+  const spouseHousing = spouseAbroad && (!youAbroad || answers.housingClaimant === "spouse");
+  const ret = {
+    filingStatus: answers.status,
+    wages: n("wages") + sn("wages"),
+    taxableInterest: n("taxableInterest"),
+    federalWithholding: n("federalWithholding") + sn("federalWithholding"),
+    estimatedTaxPayments: n("estimatedTaxPayments"),
+    qualifyingChildren: n("qualifyingChildren"),
+    otherDependents: n("otherDependents"),
+    socialSecurityTaxWithheld: n("socialSecurityTaxWithheld") + sn("socialSecurityTaxWithheld"),
+    medicareTaxWithheld: n("medicareTaxWithheld") + sn("medicareTaxWithheld"),
+    medicareWages: n("medicareWages") + sn("medicareWages"),
+    qualifiedTipsOrOvertime: b("qualifiedTipsOrOvertime"),
+    taxpayerAge65: b("taxpayerAge65"),
+    taxpayerBlind: b("taxpayerBlind"),
+    spouseAge65: mfj && b("spouseAge65"),
+    spouseBlind: mfj && b("spouseBlind"),
+    spouseOtherIncome: mfj && b("spouseOtherIncome"),
+    spouseValidSsn: mfj && b("spouseValidSsn"),
+    canBeClaimedAsDependent: b("canBeClaimedAsDependent"),
+    hasForeignAccount: Array.isArray(answers.accounts) && answers.accounts.length > 0,
+    foreignTrust: typeof answers.foreignTrust === "boolean" ? answers.foreignTrust : undefined,
+    mainHomeInUSMoreThanHalfYear: usDays > DAYS_IN_YEAR / 2,
+    federalPublicBenefitEligible: true
+  };
+  if (couple) ret.largestMedicareWages = Math.max(n("medicareWages"), sn("medicareWages"));
+  const you = personFeie(answers, "", !spouseHousing);
+  ret.form2555Info = you.info;
+  const out = { ret, feie: you.feie, israeliTax: n("israeliTax"), ftcCarryover: n("ftcCarryover") };
+  if (couple) {
+    const sp = personFeie(answers, SP, spouseHousing);
+    out.youWages = n("wages");
+    ret.spouseForm2555Info = sp.info;
+    out.spouse = { feie: sp.feie, wages: sn("wages"), israeliTax: sn("israeliTax"),
+      residencyUnclear: answers[SP + "taxHomeForeign"] === true && answers[SP + "citizenship"] === "other",
+      housingSharedBothAbroad: youAbroad && spouseAbroad && answers.claimHousing === true };
+  }
+  return out;
 }
 
 // Plain words for one answer, for the review screen.

@@ -216,5 +216,18 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('unmappedLines: mapped lines are fine at zero', unmappedLines(m, { a: 0 }).length === 0);
 }
 
+// 13. ZT-SPOUSE: a joint return where both spouses exclude pay gets two Forms 2555 (one each), one Form 1116, and one 1040.
+{
+  const c = JSON.parse(readText('scripts/fixtures/forms-cases.json')).cases.find((x) => x.id === 'c1-couple-both-abroad');
+  const both = optimize(c.input, figures).options.find((x) => x.id === 'YS');
+  const items = selectForms(both, c.input.ret, figures);
+  const f2555 = items.filter((i) => i.id === 'f2555');
+  check('couple: two Forms 2555, yours first and the spouse form keyed apart', f2555.length === 2 && f2555[0].key === undefined && f2555[1].key === 'f2555-spouse' && f2555[1].who === 'spouse');
+  check('couple: the two forms carry their own exclusion (132,900 and 60,000), one 1040 and one Form 1116', f2555[0].values['45'] === 132900 && f2555[1].values['45'] === 60000 && items.filter((i) => i.id === 'f1040').length === 1 && items.filter((i) => i.id === 'f1116').length <= 1);
+  const only = optimize(c.input, figures).options.find((x) => x.id === 'Y');
+  check('couple: when only you exclude there is one Form 2555', selectForms(only, c.input.ret, figures).filter((i) => i.id === 'f2555').length === 1);
+  check('couple: the screen lists the blank items of the second Form 2555', readText('site/js/screens/forms.js').includes('"f2555-spouse", "On the second Form 2555'));
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (typeof process !== 'undefined' && failures) process.exitCode = 1;

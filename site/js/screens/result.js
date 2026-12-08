@@ -38,8 +38,9 @@ export async function result() {
     return failed(err, "calc", { back: { href: "#/review", text: "Check my answers" } });
   }
   const win = r.options.find((o) => o.id === r.winner);
-  const flags = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : [])].filter((f) => f.level === "review");
-  const estimated = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : [])].filter((f) => f.level === "estimated");
+  const allFlags = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : []), ...(win.spouseForm2555 ? win.spouseForm2555.flags : [])];
+  const flags = allFlags.filter((f) => f.level === "review");
+  const estimated = allFlags.filter((f) => f.level === "estimated");
   const fbar = fbarSummary(answers.accounts);
   const stateQ = graph.questions.find((q) => q.id === "stateNote");
   const first = once("result");

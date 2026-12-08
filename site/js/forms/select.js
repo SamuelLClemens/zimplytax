@@ -28,6 +28,8 @@ export function selectForms(option, input, figures) {
   // the form says nothing: it is left out.
   if (option.form1116 && (option.form1116.credit > 0 || option.form1116.lines["14"] > 0)) out.push({ id: "f1116", values: option.form1116.lines, boxes: ["generalCategory"] });
   if (option.form2555 && option.form2555.lines) out.push({ id: "f2555", values: option.form2555.lines, blank: blankLines(option.form2555.flags), texts: part23Texts(input && input.form2555Info) });
+  // A joint return where your spouse also excludes pay: a second Form 2555, the spouse's own (each spouse files an own form).
+  if (option.spouseForm2555 && option.spouseForm2555.lines) out.push({ id: "f2555", key: "f2555-spouse", who: "spouse", values: option.spouseForm2555.lines, blank: blankLines(option.spouseForm2555.flags), texts: part23Texts(input && input.spouseForm2555Info) });
   if (r.schedule8812) out.push(schedule8812Item(r.schedule8812, figures));
   return out;
 }

@@ -39,7 +39,7 @@ const FLAG_TEXT = {
   SCHEDULE_8812_LINE_21_2025_WORKSHEET: ['info', 'Schedule 8812 line 21 uses the Additional Medicare Tax and RRTA Tax Worksheet as printed in the 2025 instructions; the 2026 instructions are not yet published.'],
   FORM_8959_2025_EDITION: ['info', 'Form 8959 is filled on the 2025 edition because the 2026 edition is not yet published.'],
   DEPENDENT_FILER: ['review', 'The filer can be claimed as a dependent; the limited standard deduction for dependents is not computed.'],
-  MFJ_SPOUSE_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had pay or other income. This version works out one person\'s pay, one set of Form 2555 tests and one exclusion, so the joint return is incomplete. Ask a tax professional before filing.'],
+  MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had income other than W-2 pay. This version works out W-2 pay for each of you, but not other income, so the joint return is incomplete. Ask a tax professional before filing.'],
   MFS_SPOUSE_ITEMIZES: ['review', 'The spouse itemizes, so the standard deduction is 0 and itemized deductions are not computed.'],
   PART_IIB_INPUT_MISSING: ['review', 'Schedule 8812 Part II-B needs W-2 boxes 4 and 6; line 27 was limited to line 20.'],
   FTC_EXCEEDS_TAX: ['review', 'The foreign tax credit entered is more than the tax on line 18; check Form 1116.'],
@@ -99,6 +99,9 @@ function readInput(input) {
     medicareWithheld: nonNegative(input.medicareTaxWithheld, 'medicareTaxWithheld'),
     medicareWages: input.medicareWages === undefined ? wages : nonNegative(input.medicareWages, 'medicareWages'),
     medicareWithheldGiven: input.medicareTaxWithheld !== undefined,
+    // Largest Medicare pay (box 5) on any one W-2. On a joint return the box 5 total is the sum of two W-2s, but an
+    // employer starts withholding the extra tax by its own W-2 only, so the withholding test looks at one W-2.
+    largestMedicareWages: input.largestMedicareWages === undefined ? undefined : nonNegative(input.largestMedicareWages, 'largestMedicareWages'),
     spouseValidSsn: input.spouseValidSsn === true,
     taxpayerAge65: input.taxpayerAge65 === true,
     taxpayerBlind: input.taxpayerBlind === true,
@@ -106,7 +109,7 @@ function readInput(input) {
     spouseBlind: input.spouseBlind === true,
     dependentFiler: input.canBeClaimedAsDependent === true,
     spouseItemizes: input.spouseItemizes === true,
-    spouseHasPay: input.spouseHasPay === true,
+    spouseOtherIncome: input.spouseOtherIncome === true,
     mainHomeInUS: input.mainHomeInUSMoreThanHalfYear === true,
     hasForeignAccount: input.hasForeignAccount,
     foreignTrust: input.foreignTrust === true,
@@ -326,7 +329,8 @@ function form8959Lines(x, figures) {
   // Who must file (Form 8959 instructions): Medicare wages on one W-2 over the amount where an employer
   // starts to withhold the tax, or a total over the filing-status amount. At or under the employer amount
   // no Additional Medicare Tax can have been withheld, so a line 22 above 0 is rounding or a typing slip.
-  const belowEmployerAmount = f['7'] === 0 && f['1'] <= fig(figures, 'additionalMedicare.employerWithholdingThreshold');
+  const oneW2 = x.largestMedicareWages === undefined ? f['1'] : x.largestMedicareWages;
+  const belowEmployerAmount = f['7'] === 0 && oneW2 <= fig(figures, 'additionalMedicare.employerWithholdingThreshold');
   const filed = !belowEmployerAmount && !(f['7'] === 0 && f['22'] === 0);
   return { f, filed, mismatch: belowEmployerAmount && f['22'] > ROUNDING_SLACK };
 }
@@ -344,7 +348,7 @@ function reviewChecks(x, figures, flags) {
   if (x.excluded > x.wages) addFlag(flags, 'INPUT_INVALID');
   const persons = x.status === 'mfj' ? MFJ_PERSONS : 1;
   if (x.excluded > persons * fig(figures, 'feie.maximumExclusion')) addFlag(flags, 'EXCLUSION_ABOVE_FEIE_MAXIMUM');
-  if (x.status === 'mfj' && x.spouseHasPay) addFlag(flags, 'MFJ_SPOUSE_INCOME_NOT_COMPUTED');
+  if (x.status === 'mfj' && x.spouseOtherIncome) addFlag(flags, 'MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED');
   if (x.mainHomeInUS && x.excluded === 0) addFlag(flags, 'EIC_NOT_COMPUTED');
   if (x.tipsOrOvertime) addFlag(flags, 'SCHEDULE_1A_NOT_COMPUTED');
 }

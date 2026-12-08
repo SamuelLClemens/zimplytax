@@ -59,7 +59,7 @@ async function check(id, option, input) {
     const map = maps[item.id];
     const gaps = unmappedLines(map, item.values);
     if (gaps.length) out.problems.push(id + " " + item.id + ": non-zero lines without a field: " + gaps.join(","));
-    const back = await readBack(res.perForm[item.id]);
+    const back = await readBack(res.perForm[item.key || item.id]);
     for (const [key, v] of Object.entries(item.values)) {
       if (typeof v !== "number") continue;
       if ((item.blank || []).includes(key)) {
@@ -148,7 +148,7 @@ async function check(id, option, input) {
   // Form 2555 words and dates (Parts I to III): every mapped text field holds exactly what the item asks for, else it is empty.
   for (const item of items) {
     if (item.id !== "f2555") continue;
-    const back = await readBack(res.perForm.f2555);
+    const back = await readBack(res.perForm[item.key || item.id]);
     for (const [key, leaf] of Object.entries(maps.f2555.strings)) {
       const full = Object.keys(back).filter((n) => n === leaf || n.endsWith("." + leaf));
       const want = (item.texts || {})[key] || "";

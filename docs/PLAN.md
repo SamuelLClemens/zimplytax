@@ -222,3 +222,4 @@ PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.
 - ZT-STAMP: DONE (2026-12-08, owner decision): grey stamp removed from the form pages; banner stays on every screen. PR 64.
+- ZT-SPOUSE shipped 2026-12-08: a joint return asks the spouse the same questions (ids `sp_*`), works out an own Form 2555 for each spouse and one joint Form 1116 (owner decision L9 "Ask each person"). See `docs/tax-rules-2026.md` "Married couples". Backlog F5, F7, F8 (per-spouse questions) are done by this. Open: the joint Form 1116 is ESTIMATED; separate housing computation; spouse who is neither citizen nor green card holder; the W-2 picture button for the spouse; spouse other income; per-spouse tips and overtime.

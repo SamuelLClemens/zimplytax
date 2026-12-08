@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no, pptTest, notCustomPeriod). A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Words are plain on purpose.",
+  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no, pptTest, notCustomPeriod, hasSpouseW2, someoneAbroad, bothAbroad; pptTest and notCustomPeriod take p: \"sp_\" for the spouse). The spouse's own questions use the same ids with the prefix sp_ and carry person and base. A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Words are plain on purpose.",
   "questions": [
     {
       "id": "status", "type": "choice", "title": "How will you file?",
@@ -43,10 +43,16 @@
       "example": "Most people answer no."
     },
     {
-      "id": "spouseHasPay", "type": "yesno", "title": "Did your spouse also earn pay or other income in 2026?",
-      "showIf": [{ "q": "status", "op": "is", "value": "mfj" }],
-      "explain": "This version works out one person's pay, one set of tests and one exclusion. If your spouse earned pay too, I cannot finish a joint return. I will say so on the result screen and tell you to ask a tax professional.",
-      "example": "A spouse who stays home with no income: answer no."
+      "id": "spouseHasW2", "type": "yesno", "title": "Did your spouse have pay from a US employer (a W-2) in 2026?",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}],
+      "explain": "If your spouse had a W-2, I ask about your spouse's pay and days abroad the same way I asked about yours. The two of you share one tax form, but each of you can use the exclusion on your own pay. If your spouse had no W-2, answer no.",
+      "example": "A spouse with no income: no. A spouse with a W-2 from a US company: yes."
+    },
+    {
+      "id": "spouseOtherIncome", "type": "yesno", "title": "Did your spouse have any other income in 2026, apart from W-2 pay and the bank interest you listed?",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}],
+      "explain": "Other income can be a business, self-employment, rent, shares or a pension. I do not work out other income yet. If you answer yes, I will tell you that the joint return is not complete and that you should ask a tax professional.",
+      "example": "A spouse with a salary only: no. A spouse who also runs a small business: yes."
     },
     {
       "id": "canBeClaimedAsDependent", "type": "yesno", "title": "Can someone else list you on their tax form as a dependent?",
@@ -85,7 +91,7 @@
     },
     {
       "id": "medicareWages", "type": "money", "title": "How much pay was counted for Medicare (W-2 box 5)?",
-      "explain": "Box 5 is often the same as box 1 but can be higher, for example when you put money into a retirement plan at work. I use it to work out the extra Medicare tax that applies when this pay is over $200,000 (single) or $250,000 (married filing jointly, both W-2s together). If you file jointly and you both have a W-2, add the box 5 amounts together.",
+      "explain": "Box 5 is often the same as box 1 but can be higher, for example when you put money into a retirement plan at work. I use it to work out the extra Medicare tax that applies when this pay is over $200,000 (single) or $250,000 (married filing jointly, both W-2s together). If your spouse also has a W-2, that comes in a later question: give only your own box 5 here.",
       "example": "Box 5 shows 152,000.00: type 152000."
     },
     {
@@ -205,8 +211,147 @@
       "example": "Your 12 months start on July 1, 2025, and you worked 120 days abroad from January to June 2026: type 120."
     },
     {
+      "id": "spouseIntro", "type": "info", "title": "Now some questions about your spouse's pay.", "body": "Next come your spouse's W-2 boxes, then where your spouse worked and lived in 2026. It takes about as long as your own part.",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "On a joint return the two of you share one tax form. Each of you who works abroad has your own Form 2555 and your own count of days, so I ask about your spouse the same way I asked about you.",
+      "example": ""
+    },
+    {
+      "id": "sp_wages", "type": "money", "title": "How much pay does your spouse's W-2 show in box 1?", "person": "spouse", "base": "wages",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "Your spouse's US employer gives a form called W-2. Box 1 is the pay that counts for tax. If your spouse has more than one W-2, add box 1 of all of them.",
+      "example": "A W-2 that shows 60,000.00 in box 1: type 60000."
+    },
+    {
+      "id": "sp_federalWithholding", "type": "money", "title": "How much US income tax did your spouse's employer already pay (W-2 box 2)?", "person": "spouse", "base": "federalWithholding",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "Employers send part of the pay to the IRS during the year. Box 2 on your spouse's W-2 shows how much. Many people living in Israel have 0 here.",
+      "example": "Box 2 shows 3,100.00: type 3100. Nothing there: type 0."
+    },
+    {
+      "id": "sp_socialSecurityTaxWithheld", "type": "money", "title": "How much Social Security tax was taken from your spouse's pay (W-2 box 4)?", "person": "spouse", "base": "socialSecurityTaxWithheld",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "This is a separate tax for retirement. It is used to check one of the child credits.",
+      "example": "Box 4 shows 3,720.00: type 3720."
+    },
+    {
+      "id": "sp_medicareTaxWithheld", "type": "money", "title": "How much Medicare tax was taken from your spouse's pay (W-2 box 6)?", "person": "spouse", "base": "medicareTaxWithheld",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "This is a separate tax for health care for older people. It is used to check one of the child credits and the extra Medicare tax.",
+      "example": "Box 6 shows 870.00: type 870."
+    },
+    {
+      "id": "sp_medicareWages", "type": "money", "title": "How much of your spouse's pay was counted for Medicare (W-2 box 5)?", "person": "spouse", "base": "medicareWages",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "Box 5 is often the same as box 1 but can be higher, for example when money goes into a retirement plan at work. I add your box 5 and your spouse's box 5 to work out the extra Medicare tax that applies to a joint return over $250,000.",
+      "example": "Box 5 shows 60,000.00: type 60000."
+    },
+    {
+      "id": "sp_taxHomeForeign", "type": "yesno", "title": "Was your spouse's home base for work outside the US in 2026?", "person": "spouse", "base": "taxHomeForeign",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "The tax home is the place where your spouse works. Answer yes if the work place was in Israel (or another country), even for a US company. Answer no if your spouse worked mostly in the US.",
+      "example": "Your spouse works from the apartment in Tel Aviv for a company in New York: yes."
+    },
+    {
+      "id": "sp_citizenship", "type": "choice", "title": "Which of these describes your spouse?", "person": "spouse", "base": "citizenship",
+      "options": [
+        { "value": "citizen", "label": "My spouse is a US citizen" },
+        { "value": "greencard-treaty", "label": "My spouse has a US green card, and is also a citizen or national of a country that has an income tax treaty with the US" },
+        { "value": "greencard-other", "label": "My spouse has a US green card, and I am not sure about a treaty country or my spouse is not a citizen of one" },
+        { "value": "other", "label": "My spouse is neither a US citizen nor a green card holder, or I am not sure" }
+      ],
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}],
+      "explain": "One of the two proofs for skipping US tax on pay earned abroad, the real home abroad proof, is open to US citizens. It is open to green card holders only if they are also citizens or nationals of a country that has an income tax treaty in effect with the US. The other proof, counting days outside the US, is open to every US citizen and green card holder. If your spouse is neither a US citizen nor a green card holder, or you are not sure, choose the last answer: I do not guess here, I tell you to ask a tax professional.",
+      "example": "A spouse with a US passport: the first answer. A spouse with only a green card who is not sure about a treaty country: the third answer."
+    },
+    {
+      "id": "sp_test", "type": "choice", "title": "Which of these fits your spouse best?", "person": "spouse", "base": "test",
+      "options": [
+        { "value": "bfr", "label": "My spouse lived in Israel as the real home for the whole year" },
+        { "value": "ppt", "label": "My spouse did not move there for good, but was outside the US for almost all of the year" },
+        { "value": "none", "label": "Neither one fits my spouse" }
+      ],
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}, {"q": "sp_citizenship", "op": "in", "value": ["citizen", "greencard-treaty"]}],
+      "explain": "To skip US tax on pay earned abroad, the IRS wants one of two proofs: a real home abroad for the full year, or at least 330 full days outside the US in a row of 12 months. If you are not sure, choose the second and mark the days on the calendar next.",
+      "example": "A spouse who moved to Haifa in 2019 and has lived there since: the first one."
+    },
+    {
+      "id": "sp_testPpt", "type": "choice", "title": "Which of these fits your spouse best?", "person": "spouse", "base": "testPpt",
+      "options": [
+        { "value": "ppt", "label": "My spouse was outside the US for almost all of the year" },
+        { "value": "none", "label": "No, my spouse was in the US too much" }
+      ],
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}, {"q": "sp_citizenship", "op": "is", "value": "greencard-other"}],
+      "explain": "For your spouse, the IRS proof is at least 330 full days outside the US in a row of 12 months. Mark the days on the calendar next, and I will count them.",
+      "example": "A spouse who lived in Haifa the whole year and visited the US for two weeks: the first one."
+    },
+    {
+      "id": "sp_periodChoice", "type": "choice", "title": "Which 12 months in a row should I count for your spouse?", "optional": true, "default": "calendar", "person": "spouse", "base": "periodChoice",
+      "options": [
+        { "value": "calendar", "label": "The year 2026, January 1 to December 31" },
+        { "value": "custom", "label": "Another 12 months in a row, with my spouse's own first day" }
+      ],
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"op": "pptTest", "p": "sp_"}],
+      "explain": "The 330 days abroad can be counted in any 12 months in a row. They do not have to be the calendar year. If you do not pick, I use the year 2026. If you pick other months, only the days of those months that fall in 2026 count for this year's tax-free amount.",
+      "example": "Your spouse moved abroad on July 1, 2025: the 12 months from July 1, 2025 to June 30, 2026 are another choice."
+    },
+    {
+      "id": "sp_periodStart", "type": "date", "title": "On which day do your spouse's 12 months start?", "person": "spouse", "base": "periodStart",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"op": "pptTest", "p": "sp_"}, {"q": "sp_periodChoice", "op": "is", "value": "custom"}],
+      "explain": "Type the first day. The 12 months end one day before the same date a year later. The 12 months must include some days of 2026 and must already be over. Type the date like 2025-07-01 (year, month, day).",
+      "example": "A first day of 2025-07-01 gives the 12 months that end on 2026-06-30."
+    },
+    {
+      "id": "sp_usDays", "type": "calendar", "title": "Tap each day of 2026 that your spouse was in the United States.", "person": "spouse", "base": "usDays",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}],
+      "explain": "Tap a day to mark it. Tap again to unmark. To add a whole trip, pick the first and last day and tap \"Add these days\". A day that your spouse spent any part of in the US counts as a US day. Days at sea or in the air between countries do not count as US days.",
+      "example": "A trip from March 2 to March 12: pick those two dates and tap \"Add these days\". No trips: just tap Next."
+    },
+    {
+      "id": "sp_travelDaysLost", "type": "count", "title": "Besides the days you just tapped, on how many days was your spouse in the air or at sea for part of the day on a trip to or from the US?", "max": 60, "person": "spouse", "base": "travelDaysLost",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}],
+      "explain": "A full day abroad is 24 hours from midnight to midnight, and time over the ocean does not count as time in a foreign country. Count each such day that you did not already tap. This matters only when you count days outside the US. If you are not sure, count the day of landing.",
+      "example": "Your spouse flew from the US on June 10 and landed in Israel at 9:00 a.m. on June 11: count 1 for this trip."
+    },
+    {
+      "id": "sp_periodOutsideUsDays", "type": "count", "title": "In the part of your spouse's 12 months that is not in 2026, on how many days was your spouse in the United States, even for part of the day?", "max": 365, "person": "spouse", "base": "periodOutsideUsDays",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"op": "pptTest", "p": "sp_"}, {"q": "sp_periodChoice", "op": "is", "value": "custom"}],
+      "explain": "The calendar above shows only the days of 2026. Your spouse's 12 months also reach into another year. Count each day there that your spouse spent any part of in the US, and each day in the air or at sea on a trip to or from the US. If never in the US in that part, type 0.",
+      "example": "A 2-week visit to the US in October 2025, inside the 12 months: type 14."
+    },
+    {
+      "id": "sp_qualifyingDays", "type": "count", "title": "How many days of 2026 did your spouse live in Israel as home?", "max": 365, "person": "spouse", "base": "qualifyingDays",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}, {"q": "sp_test", "op": "is", "value": "bfr"}, {"q": "sp_citizenship", "op": "in", "value": ["citizen", "greencard-treaty"]}],
+      "explain": "If your spouse lived there the whole year, type 365. If your spouse moved there during the year, count the days since the move.",
+      "example": "A move on April 1: type 275."
+    },
+    {
+      "id": "sp_totalWorkdays", "type": "count", "title": "On how many days did your spouse work for the employer in 2026?", "min": 1, "max": 366, "person": "spouse", "base": "totalWorkdays",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}],
+      "explain": "Count every day your spouse worked, wherever your spouse was. Do not count weekends, holidays and vacation. A full year is often about 250 days.",
+      "example": "Five days a week for 50 weeks: type 250."
+    },
+    {
+      "id": "sp_usWorkdays", "type": "count", "title": "On how many of those days did your spouse work while in the United States?", "max": 366, "person": "spouse", "base": "usWorkdays",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"q": "sp_taxHomeForeign", "op": "yes"}, {"op": "notCustomPeriod", "p": "sp_"}],
+      "explain": "Pay for work done on US soil is still taxed in the US. Only the part of the pay earned abroad can be set free. If your spouse never worked in the US, type 0.",
+      "example": "A 2-week work trip to New York: type 10."
+    },
+    {
+      "id": "sp_foreignWorkdaysInPeriod", "type": "count", "title": "On how many days inside your spouse's 12 months, and inside 2026, did your spouse work while outside the United States?", "max": 366, "person": "spouse", "base": "foreignWorkdaysInPeriod",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}, {"op": "pptTest", "p": "sp_"}, {"q": "sp_periodChoice", "op": "is", "value": "custom"}],
+      "explain": "Only pay for work done abroad, inside the 12 months, can be set free. Pay for work before or after the 12 months, or for work done in the US, stays taxed. Count only the days of 2026 that fall in the 12 months.",
+      "example": "The 12 months start on July 1, 2025, and your spouse worked 120 days abroad from January to June 2026: type 120."
+    },
+    {
+      "id": "sp_israeliTax", "type": "money", "title": "How much income tax did your spouse pay to Israel on that pay for 2026, in US dollars?", "person": "spouse", "base": "israeliTax",
+      "showIf": [{"q": "status", "op": "is", "value": "mfj"}, {"q": "spouseHasW2", "op": "yes"}],
+      "explain": "This is the tax from the pay slips or the Israeli yearly report, not National Insurance (Bituach Leumi) and not health tax. To change shekels to dollars, divide by the shekels per dollar. The IRS yearly average page lists 3.451 shekels per dollar for 2025 and has no 2026 rate until the year is over (the IRS accepts any posted rate that you use the same way every time). If you do not know yet, type 0, and come back to change it.",
+      "example": "40,000 shekels at 3.451 is about 11,591 dollars: type 11591. None: type 0."
+    },
+    {
       "id": "claimHousing", "type": "yesno", "title": "Did you pay rent or other housing costs for your home in Israel in 2026?",
-      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "showIf": [{ "op": "someoneAbroad" }],
       "explain": "There is an extra tax-free amount for rent and some other housing costs when you live abroad and your pay comes from an employer. Your whole pay from the employer counts for it, not only a housing extra. Buying a home or paying a mortgage does not count.",
       "example": "You rent an apartment in Haifa: yes."
     },
@@ -227,6 +372,16 @@
       ],
       "explain": "The IRS has a cap on housing costs for each city. Cities not on its list use a general cap.",
       "example": "An apartment in Ramat Gan: Tel Aviv area."
+    },
+    {
+      "id": "housingClaimant", "type": "choice", "title": "On whose Form 2555 should the housing costs go?",
+      "options": [
+        { "value": "you", "label": "On mine" },
+        { "value": "spouse", "label": "On my spouse's" }
+      ],
+      "showIf": [{"op": "bothAbroad"}, {"q": "claimHousing", "op": "yes"}],
+      "explain": "You both live and work abroad in the same home, so the housing costs are counted on one Form 2555 only. I count them on the form of the person you pick. I do not work out whether sharing them between the two forms would give a lower tax; that is a question for a tax professional.",
+      "example": "The person with the larger pay is often the one who can use the whole amount."
     },
     {
       "id": "israeliTax", "type": "money", "title": "How much income tax did you pay to Israel on your pay for 2026, in US dollars?",

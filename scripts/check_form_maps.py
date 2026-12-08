@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Developer check (needs pypdf, so not run in CI; exits 1 when a mapped field is not in the PDF; CHECK lines are advisory): for every mapped text field, the printed row text
+"""Check (needs pypdf; runs in CI; exits 1 when a mapped field is not in the PDF; CHECK lines are advisory): for every mapped text field, the printed row text
 left of the field must contain the line label the map claims (for example "24c" or "3 f").
-Usage: python3 -I scripts/check_form_maps.py   from the repo root"""
+Usage: python3 scripts/check_form_maps.py [repo_root]   (default: this repo; the root holds site/data/form-maps.json)"""
 import json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pypdf, dump_pdf_fields as d
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 maps = json.loads((ROOT / "site/data/form-maps.json").read_text())
 bad = checked = missing = 0
 for fid, m in maps.items():

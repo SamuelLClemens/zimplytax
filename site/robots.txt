@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zimplytax.zimpost.com/sitemap.xml
+Sitemap: https://zimplytax.com/sitemap.xml

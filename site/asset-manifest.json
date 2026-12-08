@@ -1,7 +1,7 @@
 {
- "version": "2b379c0ac4",
+ "version": "4b2df59264",
  "files": {
-  "index.html": "e6876fe2580d",
+  "index.html": "710aa675b461",
   "sw.js": "ef09ce6bd493",
   "css/app.css": "22605ed94e8e",
   "css/tokens.css": "2f5d7e434bc6",
@@ -64,6 +64,7 @@
   "icons/icon-180.png": "0bec7b208ea3",
   "icons/icon-192.png": "91999e0975ba",
   "icons/icon-512.png": "2c9a62d084c3",
-  "icons/icon.svg": "310da09cd2db"
+  "icons/icon.svg": "310da09cd2db",
+  "icons/og-card.png": "8b6e352c6f66"
  }
 }

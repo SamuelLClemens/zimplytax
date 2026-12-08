@@ -11,16 +11,12 @@
 - Not exercised for real: opening and closing the issue, the Cloudflare rollback click path, the mirror restore. Scheduled runs pause after 60 days without repo activity.
 
 ## ZT-UNLOCK (design only)
-- Shipped `docs/unlock-design.md` and the `docs/PLAN.md` section "Unlock with a passkey (ZT-U)":
-  passcode stays a mandatory slot, up to 5 WebAuthn PRF passkey slots, no fake Face ID gate.
-- Verified: `scripts/check.py` all ok; no em dash. Facts with fewer than 3 sources are ESTIMATED.
-- Owner decisions 1 to 4 are on the desk (`reports/owner-desk-2026-12-08.md`, "ZimplyTax ZT-UNLOCK").
-- Next: ZT-KEEP (can go first), then ZT-U0 device spike on the owner's devices, then ZT-U1.
+- `docs/unlock-design.md` and the PLAN section "Unlock with a passkey (ZT-U)". Owner decisions 1 to 4 are on the desk. Next: ZT-KEEP, then ZT-U0, ZT-U1.
 
 ## Shipped
 - ZT-P2, honest error screen for failed loads, calculations and saves (backlog F) | PR 52 | merge commit 126f0c9.
 - ZT-P4, browser proofs and the form map check run in CI (`.github/workflows/guards.yml`, job `proofs`) | PR 53 | merge commit ba415a8.
-- ZT-P10, documentation only: the stale CLAUDE.md line about GitHub Actions is fixed, this handoff is rewritten, and the stale branches and worktrees are listed below for the owner. No source, test, workflow or tax figure changed. Checked against the repository on `main` at ba415a8.
+- ZT-P10, documentation only (stale CLAUDE.md CI line fixed, stale branches listed below).
 
 ## Verification of the shipped slices
 - `guards.yml` job `guards` runs `scripts/check.py`, `scripts/check_form_maps.py`, `scripts/test_form_maps_check.py` and the `scripts/test_*.js` files listed in the workflow (engine, Form 2555, optimizer, encrypted save, forms, Form 8938, interview, passcode hint, Form 2555 text, W-2 reader, error text).

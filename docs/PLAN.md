@@ -167,6 +167,7 @@ Score 6.4 of 10. The findings are an auditor's claims, not yet confirmed. The re
 - Running 2026-12-08: P2 (honest error screen, backlog F) and P4 (browser proofs and `check_form_maps.py` in CI), each in its own session.
 - P1 (Web Analytics off) is an owner step (desk item AU5).
 - P3, next after P2 merges: real 404 for unknown paths, a real or removed `sitemap.xml` and `security.txt`, canonical link, share card. Measured live on 2026-12-08: `sitemap.xml` and `security.txt` answer 200 with the app HTML (`text/html`), so they are false passes; `robots.txt` is real.
+- P9 shipped 2026-12-08: hourly `uptime` workflow (issue opens on failure, closes on recovery), `scripts/uptime_check.py` with `scripts/test_uptime_check.py` in CI, and `docs/rollback-and-backup.md`. Not exercised for real: the issue open and close calls of the workflow (they need a failing live site), and the Cloudflare rollback and mirror restore steps (written from the dashboard layout, not run).
 - P5 to P12: see the report's table.
 
 ## Plain words for the estimate page (ZT-WORDS, 2026-12-08)

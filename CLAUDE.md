@@ -2,6 +2,7 @@
 
 Single source of truth for this repo. Global rules in `~/.claude/CLAUDE.md` also apply.
 Plan and slice roadmap: `docs/PLAN.md`. Last session: `docs/HANDOFF.md`.
+Outage and recovery: `docs/rollback-and-backup.md` (hourly uptime check `.github/workflows/uptime.yml`, rollback steps, repository backup).
 Sourced tax figures and rules: `docs/tax-rules-2026.md` (every number has a source link).
 
 ## What it is

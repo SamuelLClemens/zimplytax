@@ -139,7 +139,8 @@ def check_network():
         text = html.read_text(encoding="utf-8")
         if "Content-Security-Policy" in text and "connect-src 'self'" not in text:
             errs.append("site/index.html: a CSP meta tag must keep connect-src 'self'")
-        if re.search(r"""<(script|link)[^>]+(src|href)=["'](?:https?:)?//""", text):
+        # A canonical link names this site's own address; it loads nothing.
+        if re.search(r"""<(script|link)(?![^>]*rel=["']canonical["'])[^>]+(src|href)=["'](?:https?:)?//""", text):
             errs.append("site/index.html: script or stylesheet from an outside host")
     headers = SITE / "_headers"   # Cloudflare Pages response headers (docs/PLAN.md decision T10)
     lines = [l.strip() for l in headers.read_text(encoding="utf-8").splitlines()] if headers.exists() else []
@@ -152,6 +153,31 @@ def check_network():
                  "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"):
         if want not in csp:
             errs.append(f"site/_headers: Content-Security-Policy must keep {want}")
+    return errs
+
+def check_discovery():
+    """Audit 2026-12-08 P3: a real 404 page, a real sitemap, and no false-pass files."""
+    errs = []
+    nf = SITE / "404.html"
+    if not nf.exists():
+        errs.append("site/404.html is missing: Cloudflare Pages answers unknown paths with the app page and status 200 without it")
+    else:
+        t = nf.read_text(encoding="utf-8")
+        if "<script" in t.lower():
+            errs.append("site/404.html: no script (keep it static)")
+    sm = SITE / "sitemap.xml"
+    if not sm.exists() or not sm.read_text(encoding="utf-8").lstrip().startswith("<?xml"):
+        errs.append("site/sitemap.xml must be a real XML sitemap")
+    robots = (SITE / "robots.txt").read_text(encoding="utf-8") if (SITE / "robots.txt").exists() else ""
+    if "Sitemap: https://" not in robots:
+        errs.append("site/robots.txt: needs a Sitemap line")
+    idx = (SITE / "index.html").read_text(encoding="utf-8")
+    for want in ('rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"'):
+        if want not in idx:
+            errs.append(f"site/index.html: missing {want}")
+    sec = SITE / ".well-known" / "security.txt"
+    if sec.exists() and "Contact:" not in sec.read_text(encoding="utf-8"):
+        errs.append("site/.well-known/security.txt: needs a Contact line (or remove the file)")
     return errs
 
 DASH_SCAN_SUFFIX = {".js", ".json", ".html", ".css", ".md", ".py", ".yml", ".webmanifest"}
@@ -193,7 +219,7 @@ def check_vendor():
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
-          ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes),
+          ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes), ("discovery", check_discovery),
           ("vendor", check_vendor)]
 
 def main():

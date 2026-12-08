@@ -1,5 +1,5 @@
 {
- "version": "7d44c8c7f2",
+ "version": "6686d3aa52",
  "files": {
   "index.html": "710aa675b461883f1397ff03394e83e627118ba10cadbefa34efd0bf3dc0109e",
   "sw.js": "e9150a1767abed45677fe35fae94d11ea4671fabc7e300d3c76144b680584f98",
@@ -46,7 +46,7 @@
   "data/form-maps.json": "d10a88e649dd9dd15a627a39beaf45f04bae354a7df522899da18af27125fd0c",
   "data/i18n/en.json": "bb27508cb8d54b21eb8f85f109d25f878da2b06cc9a808a0c4dd145677c8639c",
   "data/interview.json": "1ab7670dcc8990a2dda0ed195be3e6e9998c97a70b1f56d3ace035c70b72664e",
-  "data/tax-2026.json": "437b6ca5c410cb31678f9033b9063b2ce73527e4c5d0f87a66edc39b2d22fb01",
+  "data/tax-2026.json": "491f15833c43695ae308ccdc1c8c5341942cd464d2963c606b9946db3fe83a4d",
   "forms/2026/f1040.pdf": "b9c7d6f6027374fdd5dc4688bd9c8b1098084fabe719910aa2607c8e897ee2ef",
   "forms/2026/f1040s1.pdf": "975a0829bf951d2fd8e9120a7e24b795eed4d7651b0fd5969cca2c7188cb62c7",
   "forms/2026/f1040s1a.pdf": "d9fa8bcd087b92d10cad7be644b7369e18ecd719d9524f5b0849d2a9a2840b54",

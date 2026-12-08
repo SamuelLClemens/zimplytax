@@ -352,6 +352,7 @@ Sources (counts are of sources that agree on the point; the owner's bar is 10, r
 - Leap year: the 2026 instructions say the period is 365 days, or 366 in a leap year. A 29 February start ends on 28 February a year later. Line 39 divides by the actual days of the tax year (the form says "usually 365"; 2026 has 365).
 
 ## 10. Source register for the 7 short groups (slice ZT-P7, all read 2026-12-08)
+Owner bar (decision 2026-12-08, "use 10 source verifications"): aim for 10 independent sources that agree per group, official ones first, with every link and the count recorded. A group with 3 to 9 ships as verified but is listed as below the bar of 10 with its count; fewer than 3 stays flagged ESTIMATED. Counts recorded so far (primary plus corroboration, all below 10): standard deduction base 7, add-ons 4, brackets 6, housing base and default limit 3, Israeli city limits 1, Schedule B 3, Additional Medicare 3, Form 8938 3, Tax Table 1. Reaching 10 needs more research and is not done in this slice.
 Counting rule: a source counts when it is a separate primary document. The IRB page, the IRS PDF of the same notice and a booklet that only reprints another IRS table count once. News and tax-firm summaries are listed as corroboration and never counted. Nothing here is tax or legal advice. The practice banner stays. Status is stored in `site/data/tax-2026.json` under `sourceStatus`, and `scripts/test_sources.js` checks every group.
 
 | Group | Status | Counted sources (primary) | Corroboration only |

@@ -125,9 +125,9 @@ owner's bar of 10 independent sources in `docs/tax-rules-2026.md` before the eng
 `docs/PLAN.md`). The facts below are design inputs only, not shipped figures.
 | Number | Where it comes from | Used for | Rule status |
 |---|---|---|---|
-| Unused foreign tax, by year and category | Form 1116 result (`carryoverOut` in `optimize.js` today, one number) | Next year's `ftcCarryover`; unused foreign tax carries back 1 year and forward 10, tracked on Schedule B of Form 1116, so it must be kept by year | Fact T10, SOURCED (4 of 10) |
-| Last year's Form 2555, and whether the choice to exclude was revoked | Last year's method (A, B or C in `optimize.js`) | Form 2555 lines 6a to 6d ask for the last year filed and any revocation; the choice stays until revoked; after a revocation, a new choice needs IRS approval for 5 years | Facts T11 (SOURCED, 3 of 10), T12 (ESTIMATED, 2), T13 (read from the 2026 form itself) |
-| Last year's total tax | Form 1040 total tax line | Telling the user how much to pay during the year to avoid a penalty (100% of last year's tax, 110% above a set income) | Fact T14, SOURCED (4 of 10) |
+| Unused foreign tax, by year and category | Form 1116 result (`carryoverOut` in `optimize.js` today, one number) | Next year's `ftcCarryover`; unused foreign tax carries back 1 year and forward 10, tracked on Schedule B of Form 1116, so it must be kept by year | Fact T10, SOURCED (3 of 10) |
+| Last year's Form 2555, and whether the choice to exclude was revoked | Last year's method (A, B or C in `optimize.js`) | Form 2555 lines 6a to 6d ask for the last year filed and any revocation; the choice stays until revoked; after a revocation, a new choice needs IRS approval for 5 years | Facts T11 (ESTIMATED, 2), T12 (ESTIMATED, 2), T13 (read from the 2026 form itself) |
+| Last year's total tax | Form 1040 total tax line | Telling the user how much to pay during the year to avoid a penalty (100% of last year's tax, 110% above a set income) | Fact T14, SOURCED (3 of 10) |
 | Overpayment applied to next year | Form 1040 line for the amount applied to next year's estimated tax | Counted as a payment next year | Fact T15, ESTIMATED (1) |
 | Forms present last year that ZimplyTax does not handle | The form list of an imported return | A warning at the start (1.2) | Not a figure |
 
@@ -203,7 +203,7 @@ does not change here. Therefore:
 ### 4.5 Deletion that really deletes
 - **"Delete 2026"** removes that entry from `prior` and writes the record again at once.
 - **"Delete everything"** stays as today: the whole database is deleted, the key is dropped from
-  memory, and other tabs lock (`saved.js`).
+  memory, and other tabs lock (`screens/save.js`, `vault.deleteAll`).
 - **The honest limit.** A browser keeps its storage in database files on disk; deleted data can stay
   in those files until the browser compacts them (fact P7). ZimplyTax cannot wipe the disk. What it
   guarantees: every byte it ever wrote is ciphertext under the user's passcode, and the passcode and
@@ -334,30 +334,30 @@ result, not read in full. Research done 2026-12-08 by three read-only research p
 | T4 | Products show what was imported (H&R Block "View Summary"); Credit Karma says to check every pre-filled field; TurboTax and TaxAct imports overwrite entered data; same-product returning users get last year carried automatically | SOURCED, 4 of 10 [S1-S3, S6] |
 | T5 | No vendor page read says whether the PDF is uploaded and kept | ESTIMATED: absence in 2 pages, not a statement [S1, S3] |
 | T6 | The IRS return transcript shows most line items of the original return with its forms and schedules, omits later changes, and is not a copy of the return | SOURCED, 3 of 10 [S7, S8, S6, S9] |
-| T7 | Transcripts mask identity data (SSN and account numbers show the last 4 digits, names the first 4 characters, street address the first 6) and show money amounts in full | SOURCED, 3 of 10 (one by snippet) [S10, S11, S12] |
+| T7 | Transcripts mask identity data (SSN and account numbers show the last 4 digits, names the first 4 characters, street address the first 6) and show money amounts in full | ESTIMATED, 2 organisations with a link (IRS, Intuit); a TaxSlayer page agreed by snippet, no URL recorded [S10, S11, S12] |
 | T8 | Return transcripts cover the current year and 3 earlier years | ESTIMATED, 2 (one search summary said a different number) [S7, S8] |
 | T9 | The online transcript can be downloaded; whether as a PDF with selectable text is not stated | ESTIMATED, 1 [S13] |
-| T10 | Unused foreign tax carries back 1 year and forward 10; Schedule B (Form 1116) reconciles the carryover; the carryover enters Form 1116 line 10 | SOURCED, 4 of 10 [S14, S15, S16, S17, S18] |
-| T11 | The choice to exclude foreign earned income stays in effect for later years until revoked | SOURCED, 3 of 10 [S19, S20, S21] |
+| T10 | Unused foreign tax carries back 1 year and forward 10; Schedule B (Form 1116) reconciles the carryover; the carryover enters Form 1116 line 10 | SOURCED, 2 read (IRS: S14, S15) plus TaxSlayer by snippet with a link (S17): 3 of 10; Thomson Reuters and MyExpatTaxes agreed by snippet, no URL recorded [S16, S18] |
+| T11 | The choice to exclude foreign earned income stays in effect for later years until revoked | ESTIMATED, 2 organisations with a link (IRS, Cornell LII); MyExpatTaxes agreed by snippet, no URL recorded [S19, S20, S21] |
 | T12 | After a revocation, the same choice cannot be made again for 5 tax years without IRS approval | ESTIMATED, 2 organisations (IRS and Cornell LII, which republishes the regulation), all consistent [S19, S20, S22] |
 | T13 | Form 2555 lines 6a to 6d ask for the last year Form 2555 or 2555-EZ was filed, and whether and when an exclusion was revoked | Read from the form itself, `site/forms/2026/f2555.pdf` page 1 (primary, 1 source) [S23] |
-| T14 | Estimated tax safe harbor: pay the smaller of 90% of this year's tax or 100% of last year's (110% if last year's AGI was over $150,000, $75,000 married filing separately) | SOURCED, 4 of 10 [S24, S25, S26, S27] |
+| T14 | Estimated tax safe harbor: pay the smaller of 90% of this year's tax or 100% of last year's (110% if last year's AGI was over $150,000, $75,000 married filing separately) | SOURCED, 3 of 10 with links (IRS S24 and S25 read, Cornell LII S26 by snippet, Credit Karma S6); Thomson Reuters agreed by snippet, no URL recorded [S27] |
 | T15 | An overpayment can be applied to next year's estimated tax; on a timely return it counts as paid on April 15 | ESTIMATED, 1 [S25] |
 | L1 | Bitwarden encrypts on the device; a password-derived key protects a random key that encrypts the data; it offers a password-locked export and warns that plain exports should be deleted after use | ESTIMATED, 1 to 2 (vendor pages, one snippet from ghacks) [S28, S29, S30] |
 | L2 | Bitwarden vault timeout locks (data stays) or logs out (data removed); "never" leaves the key on the device unprotected | ESTIMATED, 1 (vendor) [S31] |
 | L3 | 1Password's Secret Key and account password together unlock; 1Password keeps no copy and cannot recover it | ESTIMATED, 1 (vendor) [S32] |
-| L4 | Signal's published answers to court orders contained only account creation time and last connection time | SOURCED, 3 (ACLU and Malwarebytes by snippet) [S33, S34, S35] |
+| L4 | Signal's published answers to court orders contained only account creation time and last connection time | ESTIMATED, 1 read with a link (Signal); Malwarebytes and ACLU agreed by snippet, no URL recorded [S33, S34, S35] |
 | L5 | Signal Desktop kept its database key in a plain file beside the database (2018, 2024); the 2024 fix uses the system keychain; Signal says no app can fully protect a compromised device | SOURCED, 4 for the key and the fix; the quote is 1 [S36, S37, S38, S39] |
-| L6 | Signal secure backups (2025) use a 64-character recovery key made on the device that Signal cannot recover | SOURCED, 3 (two by snippet) [S40, S41, S42] |
+| L6 | Signal secure backups (2025) use a 64-character recovery key made on the device that Signal cannot recover | ESTIMATED, 2 with links (Signal read, Freedom of the Press Foundation by snippet); BleepingComputer agreed by snippet, no URL recorded [S40, S41, S42] |
 | L7 | KeePassXC keeps the vault as one encrypted file the user owns and backs up | ESTIMATED, 0 read: the guide sections were not reached; widely known [S43] |
 | P1 | pdf.js 6.5.438 (2026-11-01), Apache-2.0; sizes as in 2.1; ships optional WebAssembly; its built files no longer contain the `isEvalSupported` option or `new Function` | ESTIMATED, 1 (measured from the npm package; not run under this CSP) [S44] |
 | P2 | CVE-2024-4367: pdf.js up to 4.1.392 ran code from a crafted font through the Function constructor; fixed in 4.2.67; a CSP without eval blocks it | SOURCED, 3 [S45, S46, S47] |
-| P3 | pdf-lib's last release is 1.17.1 (2021-11-06), MIT; no advisory found for it | SOURCED, 2 for the date (npm, GitHub) plus `docs/PLAN.md` vendored list; the "no advisory" part is ESTIMATED [S48, S49] |
+| P3 | pdf-lib's last release is 1.17.1 (2021-11-06), MIT; no advisory found for it | ESTIMATED, 2 (npm, GitHub) for the date; the "no advisory" part is also ESTIMATED [S48, S49] |
 | P4 | A small compressed PDF stream can expand to gigabytes (decompression bomb) | SOURCED, 3 (snippets) [S50, S51, S52] |
 | P5 | Files chosen with the File API are read inside the page; sending them anywhere needs a separate network call | SOURCED, 3 (paraphrase; none says it in one sentence) [S53, S54, S55] |
-| P6 | Browser add-ons with access to a site read and change its page; a hijacked add-on update (Cyberhaven, December 2024) read data from pages | SOURCED, 2 for page access (Google, Mozilla), 5 for the incident (snippets) [S56, S57, S58, S59, S60] |
+| P6 | Browser add-ons with access to a site read and change its page; a hijacked add-on update (Cyberhaven, December 2024) read data from pages | Page access: ESTIMATED, 2 (Google, Mozilla). Incident: SOURCED, 3 with links (TechCrunch, Security Affairs, Island, by snippet) [S56, S57, S58, S59, S60] |
 | P7 | Cryptographic erase: destroying the key makes the data unrecoverable (NIST; SP 800-88 Rev. 2 of September 2025 replaced Rev. 1); Chrome's IndexedDB store can keep old records until compaction | ESTIMATED: NIST is 1 organisation (the defining one); the Chrome part is from forensic sources by snippet and not tested [S61, S62, S63, S64] |
-| P8 | `Worker.terminate()` stops a dedicated Worker at once; there is no standard memory limit for a Worker | SOURCED, 3 for terminate [S65, S66, S67]; the memory part ESTIMATED |
+| P8 | `Worker.terminate()` stops a dedicated Worker at once; there is no standard memory limit for a Worker | ESTIMATED, 1 with a link (MDN); W3Schools and the workerpool README agreed, no URL recorded [S65, S66, S67]; the memory part ESTIMATED |
 | P9 | A page CSP does not stop a script from navigating the page to another address (the `navigate-to` rule was dropped) | ESTIMATED, 0 sources read in this slice |
 
 ## 8. Build slices
@@ -382,44 +382,44 @@ Read or seen 2026-12-08. (snippet) means seen in a search result only.
 - S2 H&R Block: https://resource-center.hrblock.com/support/software/while-filing-software-return/import-last-years-tax-return/
 - S3 TaxAct (snippet): https://www.taxact.com/support/933
 - S4 FreeTaxUSA (snippet): https://www.freetaxusa.com/answer/6257/How-do-I-make-the-most-out-of-importing-my-2024-return/
-- S5 Intuit community post on losses not carried from a PDF (snippet): https://ttlc.intuit.com/community/
+- S5 Intuit community post on losses not carried from a PDF (snippet, no URL recorded)
 - S6 Credit Karma: https://www.creditkarma.com/tax/library/free-filing/can-free-tax-software-import-last-years-return-from-another-provider/ and (snippet) https://www.creditkarma.com/tax/library/tax-filing-basics/what-is-tax-transcript/
 - S7 IRS, transcript types: https://www.irs.gov/individuals/transcript-types-and-ways-to-order-them
 - S8 IRS newsroom: https://www.irs.gov/newsroom/tax-transcripts-know-the-different-types-and-how-to-get-them
 - S9 FreshBooks (snippet): https://www.freshbooks.com/hub/taxes/what-is-a-tax-transcript
 - S10 IRS, about transcripts: https://www.irs.gov/individuals/about-tax-transcripts
 - S11 Intuit ProConnect: https://accountants.intuit.com/taxprocenter/tax-law-and-news/tax-transcripts-get-a-makeover/
-- S12 TaxSlayer (snippet): https://support.taxslayer.com/
+- S12 TaxSlayer support page on transcripts (snippet, no URL recorded)
 - S13 IRS Get Transcript: https://www.irs.gov/individuals/get-transcript
 - S14 IRS Instructions for Form 1116: https://www.irs.gov/instructions/i1116
 - S15 IRS Publication 514: https://www.irs.gov/publications/p514
-- S16 Thomson Reuters UltraTax help (snippet)
+- S16 Thomson Reuters UltraTax help (snippet, no URL recorded)
 - S17 TaxSlayer (snippet): https://support.taxslayer.com/hc/en-us/articles/360015712132
-- S18 MyExpatTaxes (snippet)
+- S18 MyExpatTaxes (snippet, no URL recorded)
 - S19 IRS Instructions for Form 2555: https://www.irs.gov/instructions/i2555
 - S20 26 CFR 1.911-7, Cornell LII: https://www.law.cornell.edu/cfr/text/26/1.911-7
-- S21 MyExpatTaxes (snippet)
+- S21 MyExpatTaxes (snippet, no URL recorded)
 - S22 IRS Publication 54: https://www.irs.gov/publications/p54
 - S23 Form 2555 in this repository: `site/forms/2026/f2555.pdf` (from irs.gov, SHA-256 in `docs/PLAN.md`)
 - S24 IRS Instructions for Form 2210: https://www.irs.gov/instructions/i2210
 - S25 IRS Publication 505: https://www.irs.gov/publications/p505
 - S26 26 U.S.C. 6654, Cornell LII (snippet): https://www.law.cornell.edu/uscode/text/26/6654
-- S27 Thomson Reuters UltraTax help and Credit Karma (snippets)
+- S27 Thomson Reuters UltraTax help (snippet, no URL recorded)
 - S28 Bitwarden encryption: https://bitwarden.com/help/what-encryption-is-used/
 - S29 Bitwarden export: https://bitwarden.com/help/export-your-data/
 - S30 Bitwarden KDF (snippet): https://bitwarden.com/help/kdf-algorithms/ and ghacks.net (snippet)
 - S31 Bitwarden vault timeout: https://bitwarden.com/help/vault-timeout/
 - S32 1Password Secret Key: https://support.1password.com/secret-key-security/
 - S33 Signal, government requests: https://signal.org/bigbrother/
-- S34 Malwarebytes on the 2021 Signal subpoena (snippet)
-- S35 ACLU on the Signal gag order (snippet)
+- S34 Malwarebytes on the 2021 Signal subpoena (snippet, no URL recorded)
+- S35 ACLU on the Signal gag order (snippet, no URL recorded)
 - S36 BleepingComputer: https://www.bleepingcomputer.com/news/security/signal-downplays-encryption-key-flaw-fixes-it-after-x-drama/
 - S37 Security Affairs, 2018 (snippet): https://securityaffairs.com/77340
 - S38 9to5Mac (snippet): https://9to5mac.com/2024/07/12/signal-encryption-key-vulnerability/
 - S39 Signal Desktop pull request 6849 (snippet): https://github.com/signalapp/Signal-Desktop/pull/6849
 - S40 Signal blog: https://signal.org/blog/introducing-secure-backups/
 - S41 Freedom of the Press Foundation (snippet): https://freedom.press/digisec/blog/signals-new-secure-backup-feature/
-- S42 BleepingComputer on secure backups, 2025 (snippet)
+- S42 BleepingComputer on secure backups, 2025 (snippet, no URL recorded)
 - S43 KeePassXC user guide (table of contents only): https://keepassxc.org/docs/KeePassXC_UserGuide
 - S44 npm registry, pdfjs-dist: https://registry.npmjs.org/pdfjs-dist/latest (package 6.5.438 measured)
 - S45 GitHub advisory: https://github.com/advisories/GHSA-wgrm-67xf-hhpq
@@ -443,5 +443,5 @@ Read or seen 2026-12-08. (snippet) means seen in a search result only.
 - S63 MDN deleteDatabase: https://developer.mozilla.org/en-US/docs/Web/API/IDBFactory/deleteDatabase
 - S64 Forensic sources on Chrome IndexedDB (snippets): DFRWS (Jeong, Lee, Park); https://github.com/dg-ghub/ccl_chrome_indexeddb
 - S65 MDN Worker.terminate: https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate
-- S66 W3Schools Web Workers
-- S67 workerpool README
+- S66 W3Schools Web Workers (no URL recorded)
+- S67 workerpool README (no URL recorded)

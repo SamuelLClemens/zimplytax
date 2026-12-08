@@ -42,6 +42,16 @@ Findings:
   alien status of a green card holder, and Form 8833 trigger.
 - Form 1116 is the 2025 edition until the final 2026 PDF exists (G3, out of scope here).
 
+### 2a. Update from ZT-P7 (2026-12-08): more sources found
+Owner decision 2026-12-08: "Find more sources". Result, with links and read dates in
+`docs/tax-rules-2026.md` section 10 and status in `site/data/tax-2026.json` `sourceStatus`:
+- Now 3 or more independent sources (SOURCED): standard deduction and its add-ons, brackets,
+  housing base and default limit, Schedule B, Additional Medicare Tax, Form 8938.
+- Still under 3, labelled ESTIMATED on the result screen and in the data: Israeli city housing
+  limits (only Notice 2026-25 lists them) and the Tax Table (only Publication 1040 (2026) prints
+  the 2026 table; all of its rows agree with the engine rule).
+- Known-answer tests: `scripts/test_sources.js` (runs in CI), `scripts/golden/table-2026.json`.
+
 ## 3. Disclaimer screen
 Route `#/disclaimer`, footer link "Read this first", file `site/js/screens/disclaimer.js`,
 strings `disclaimer.*` in `site/data/i18n/en.json`. The wording is a DRAFT written without legal

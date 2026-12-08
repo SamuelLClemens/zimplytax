@@ -24,7 +24,7 @@ const ROUNDING_SLACK = 1;   // whole-dollar rounding of boxes 5 and 6 can differ
 
 const FLAG_TEXT = {
   FEI_WORKSHEET_2025_TEXT: ['info', 'Tax on line 16 uses the Foreign Earned Income Tax Worksheet as printed in the 2025 Form 1040 instructions; the 2026 instructions are not yet published.'],
-  TAX_TABLE_2026_INFERRED: ['info', 'Tax below 100,000 uses Tax Table rows computed by the midpoint rule; the 2026 Tax Table is not yet published.'],
+  TAX_TABLE_2026_INFERRED: ['estimated', 'ESTIMATED: tax below $100,000 uses Tax Table rows worked out by the midpoint rule. Every row agrees with the 2026 Tax Table in IRS Publication 1040 (2026), but that booklet is the only 2026 source found, so the amount is marked estimated.'],
   CREDIT_LIMIT_WORKSHEET_2025_TEXT: ['info', 'Schedule 8812 line 13 uses Credit Limit Worksheet A from the 2025 instructions.'],
   ACTC_NOT_ALLOWED_WITH_FORM_2555: ['info', 'Form 2555 is filed, so the additional (refundable) child tax credit is not allowed.'],
   FOREIGN_ACCOUNT_NOT_ANSWERED: ['info', 'The foreign account question was not answered; Schedule B Part III was treated as not required on that ground.'],

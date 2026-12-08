@@ -39,6 +39,7 @@ export async function result() {
   }
   const win = r.options.find((o) => o.id === r.winner);
   const flags = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : [])].filter((f) => f.level === "review");
+  const estimated = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : [])].filter((f) => f.level === "estimated");
   const fbar = fbarSummary(answers.accounts);
   const stateQ = graph.questions.find((q) => q.id === "stateNote");
   const first = once("result");
@@ -55,6 +56,9 @@ export async function result() {
     h("ul", { class: "list" }, r.explanation.map((s) => h("li", {}, s))),
     flags.length ? h("div", { class: "alert-box" }, h("h2", {}, "Please look at these"),
       h("ul", { class: "list" }, flags.map((f) => h("li", {}, f.message)))) : null,
+    estimated.length ? h("div", { class: "alert-box estimated" }, h("h2", {}, "Marked ESTIMATED"),
+      h("p", {}, "Fewer than three independent sources agree on these figures."),
+      h("ul", { class: "list" }, estimated.map((f) => h("li", {}, f.message)))) : null,
     fbar.required ? h("div", { class: "alert-box" }, h("h2", {}, "You also need an FBAR"),
       h("p", {}, "Your accounts outside the US held up to " + money(fbar.total) + ". That is more than $10,000, so you must fill in the FBAR online at FinCEN. It is due April 15, 2027, and FinCEN extends it by itself to October 15, 2027.")) : null,
     stateQ && isVisible(stateQ, answers) ? h("div", { class: "alert-box" }, h("p", {}, stateQ.body)) : null,

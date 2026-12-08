@@ -1,4 +1,9 @@
-# Handoff: 2026-12-08 (ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
+# Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
+
+## ZT-PRIOR (design only, latest)
+- `docs/prior-year-design.md`: start next year from last year's forms. The encrypted backup file is the main path; PDFs and photos are read on the device only, in a Worker with caps; values are kept, never files or identity data; each carried value needs Keep, Change or Remove. Build slices ZT-PY1 to ZT-PY7 and the "Owner decisions of 2026-12-08" section are in `docs/PLAN.md` (ZT-STAMP PR 64 and ZT-12M PR 65 shipped).
+- Verified: `check.py` ok; no em dash; Form 2555 lines 6a to 6d read from the repo PDF. Docs only, nothing renders.
+- Not done: no carry rule (T10 to T15) reaches the 10-source bar; it must before ZT-PY4 uses them. Owner questions 1 to 4 and legal points L-PY1 to L-PY5 are on the desk, "ZimplyTax ZT-PRIOR".
 
 ## ZT-P7 (sources for the 7 short groups)
 - Six of the seven short groups now have 3 or more independent official sources; links and read dates are in `docs/tax-rules-2026.md` section 10, status in `site/data/tax-2026.json` `sourceStatus`.
@@ -7,7 +12,7 @@
 - Tests: `scripts/test_sources.js` (CI step, jsc and node), `scripts/golden/table-2026.json` (101 printed amounts). Real-screen proof `scripts/verify_estimated.py`: 42 of 42 at 375 and 1440 px.
 - Not verified: statute pages (IRC 911, 3101, 3102) could not be fetched; the 2026 Form 1040 instructions draft was not read (it reprints the same table). `node` is not installed here, so the new test ran under `jsc` only; CI runs it under node.
 
-## ZT-P6 (latest)
+## ZT-P6
 - The footer shows the running release (from the controlling worker URL), plus a note when a newer one is installing or failed its file check. Backlog R done.
 - `sw.js` install fetches every file, checks its full SHA-256 and the release id against `asset-manifest.json`, then stores all or nothing; a mismatch keeps the previous copy. The PDF library is hash-checked and no longer cached from an unchecked first use. Backlog E5 done.
 - `scripts/build-manifest.py` now writes full hashes and a `vendor` map (`compute(site)` takes a folder). Tests: `scripts/test_sw_install.js` (matching, tampered, old copy updating; in CI) and the tamper step in `scripts/verify_shell.py` (61 of 61, three runs, 375 and 1440 screens read).
@@ -32,6 +37,7 @@
 ## Open decisions (need the owner)
 - Cloudflare Web Analytics: the live page still loads the beacon (the CSP blocks it). Owner step: Cloudflare, project `zimplytax`, Settings, Web Analytics, off.
 - G1 reviewer (Omer Hanegbi or Omri Siri), G2 reviewer, Form 8938 PDF, HSTS period, the two ESTIMATED labels (desk, ZT-P7).
+- ZT-PRIOR questions 1 to 4 (desk). Recommended: keep last year plus carry numbers; backup file and photos first, other programs' PDFs later; "Keep all" for the app's own file; keep in the backup file plus the device if saved.
 
 ## Stale branches (owner approves deletion; checked 2026-12-08, nothing deleted)
 - Merged, no PR: `claude/audit-2026-12-04-bd7ce6`, `claude/heuristic-cori-15132d`, `claude/hopeful-cartwright-a0df50`, `claude/kind-antonelli-7f4e96`; squash-merged: `feat/handoff-zt`, `feat/x1-overtime`.
@@ -40,4 +46,4 @@
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
-> Read CLAUDE.md and docs/HANDOFF.md, then `reports/week-2026-12-08/slices-remaining.md` for the next ZimplyTax row. Out of scope: G1, G2, CSP changes, any rule without 3 sources.
+> Read CLAUDE.md and docs/HANDOFF.md, then `reports/week-2026-12-08/slices-remaining.md` for the next ZimplyTax row (ZT-PY1 when the week plan reaches it: the forms screen offers the encrypted backup with a "keep this file for next year" line). Out of scope: G1, G2, CSP changes, any rule without 3 sources, PDF reading.

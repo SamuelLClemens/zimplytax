@@ -1,4 +1,11 @@
-# Handoff: 2026-12-08 (ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
+# Handoff: 2026-12-08 (ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
+
+## ZT-UNLOCK (design only, latest)
+- Shipped `docs/unlock-design.md` and the `docs/PLAN.md` section "Unlock with a passkey (ZT-U)":
+  passcode stays a mandatory slot, up to 5 WebAuthn PRF passkey slots, no fake Face ID gate.
+- Verified: `scripts/check.py` all ok; no em dash. Facts with fewer than 3 sources are ESTIMATED.
+- Owner decisions 1 to 4 are on the desk (`reports/owner-desk-2026-12-08.md`, "ZimplyTax ZT-UNLOCK").
+- Next: ZT-KEEP (can go first), then ZT-U0 device spike on the owner's devices, then ZT-U1.
 
 ## Shipped
 - ZT-P2, honest error screen for failed loads, calculations and saves (backlog F) | PR 52 | merge commit 126f0c9.

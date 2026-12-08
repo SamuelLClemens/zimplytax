@@ -14,6 +14,7 @@ import { w2 } from "./screens/w2.js";
 import { save } from "./screens/save.js";
 import "./lib/saved.js";
 import { privacy, notFound } from "./screens/privacy.js";
+import { failed } from "./screens/failed.js";
 import { disclaimer } from "./screens/disclaimer.js";
 
 const ROUTES = {
@@ -48,7 +49,8 @@ async function render() {
   try {
     node = await screen(route);
   } catch (err) {
-    node = notFound();
+    // A screen that threw is a failure, not a missing page: say so and offer a retry (answers stay in memory).
+    node = failed(err, undefined, { retry: () => render() });
   }
   if (mine !== token) return; // a newer navigation won
   clear(view).append(node);

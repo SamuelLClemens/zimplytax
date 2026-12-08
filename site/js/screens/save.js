@@ -4,6 +4,7 @@ import { getAnswers, replaceAnswers } from "../lib/answers.js";
 import { markClean } from "../lib/dirty.js";
 import { vault, status } from "../lib/saved.js";
 import { guide } from "../lib/ui.js";
+import { failed } from "./failed.js";
 import { passcodeHint } from "../lib/passhint.js";
 
 const WRONG = "That passcode did not work, or the file was changed. Nothing was changed.";
@@ -14,10 +15,10 @@ const MESSAGES = {
   format: "That is not a ZimplyTax file.",
   newer: "That file is from a newer version of ZimplyTax. Update this page first.",
   none: "Nothing is saved on this device.",
-  unsupported: "This browser cannot save here. You can still download a backup file.",
-  io: "I could not read or write the saved copy. Nothing was changed. Try again.",
+  unsupported: "This browser cannot save here. Your answers on screen are kept. You can still download a backup file.",
+  io: "I could not read or write the saved copy. Nothing was saved and your answers on screen are kept. Try again, or download a backup file instead.",
 };
-const say = (err) => MESSAGES[err && err.code] || "Something went wrong. Nothing was changed.";
+const say = (err) => MESSAGES[err && err.code] || "Something went wrong. Nothing was saved and your answers on screen are kept. Try again, or download a backup file instead.";
 
 function passField(id, label, autocomplete) {
   const input = h("input", { class: "text-in", id, type: "password", autocomplete, spellcheck: "false", autocapitalize: "off" });
@@ -61,9 +62,7 @@ export async function save() {
   let saved;
   try { saved = await vault.hasSaved(); }
   catch (e) {
-    return h("section", { class: "save" }, h("h1", { tabindex: "-1" }, "Save my answers"),
-      h("p", { class: "field-error", role: "alert" }, say(e)),
-      h("div", { class: "actions" }, h("a", { class: "link", href: "#/" }, "Back to the start")));
+    return failed(e, "save", { retry: () => window.dispatchEvent(new HashChangeEvent("hashchange")), back: { href: "#/review", text: "Back to my answers" } });
   }
   const blocks = [];
   let root = null;

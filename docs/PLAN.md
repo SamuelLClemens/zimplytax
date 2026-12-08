@@ -143,7 +143,7 @@ and 1440) or in test output, PR, then `/handoff`.
 
 ## Audit 2026-12-04 backlog (report: `docs/audit-2026-12-04-full.md`; letters are its findings)
 Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (PR 41: the forms screen "left blank" list names only forms that are in the file). Open, no sign-off needed, highest first:
-- F: a screen error shows "not found" (`app.js` catch); `result.js` shows raw engine error text. Show an honest error screen with a way back.
+- F (done in ZT-P2, PR pending): a failed screen now shows an honest error screen (`js/screens/failed.js`, text in `js/lib/failure.js`: what failed, answers kept, what to do next, Try again, no raw error text). "Page not here" stays for unknown addresses. Tests: `scripts/test_failure.js` (CI) and the browser proof `scripts/verify_errors.py` (local).
 - D rest: `check_form_maps.py` (needs pypdf) and the six `verify_*.py` browser proofs do not run in CI.
 - O: add a test that every page of the combined PDF carries the practice stamp (measured by hand: 11 of 11).
 - J: money fields show bare digits (120000); the review screen shows $120,000.

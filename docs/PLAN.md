@@ -169,6 +169,44 @@ Score 6.4 of 10. The findings are an auditor's claims, not yet confirmed. The re
 - P3, next after P2 merges: real 404 for unknown paths, a real or removed `sitemap.xml` and `security.txt`, canonical link, share card. Measured live on 2026-12-08: `sitemap.xml` and `security.txt` answer 200 with the app HTML (`text/html`), so they are false passes; `robots.txt` is real.
 - P5 to P12: see the report's table.
 
+## Unlock with a passkey (ZT-U), owner idea 2026-12-08
+Design: `docs/unlock-design.md` (slice ZT-UNLOCK, design only). Owner's words: "use passcode, face
+idea or what ever is the easiest for the user and the most secure as possible for all the most
+sesetive info". Plan: keep the passcode (12+ characters) as a mandatory key slot and add up to 5
+optional passkey slots that use the WebAuthn PRF extension; no fake Face ID gate. Owner decisions
+on the desk (`reports/owner-desk-2026-12-08.md`, "ZimplyTax ZT-UNLOCK"): accept that the phone's own
+PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time. Build order:
+- ZT-U0, device spike (Sonnet, medium; needs the owner's devices). Done when: a table in
+  `docs/unlock-design.md` says, per place (iPhone Safari tab, iPhone Home Screen app, Android Chrome,
+  Android installed app, Mac Safari and Chrome, Windows Chrome, headless Chrome with the CDP virtual
+  authenticator `hasPrf`), whether `create()` plus `get()` returns a 32-byte PRF answer. Uses a
+  throwaway test page on a test host, no save data.
+- ZT-U1, writer guard (Sonnet, medium; Opus review). Done when: `vault.js` refuses to write over a
+  stored record with a higher `v` and shows a reload message, with tests; ships at least one
+  release before ZT-U2.
+- ZT-U2, envelope v2 with a data key and the passcode slot (Opus, high). Done when: v1 saves and v1
+  backup files still open, the first save writes v2, every slot field is tamper-tested, and the
+  passcode slot keeps PBKDF2 600,000 and the 12-character rule.
+- ZT-U3, passkey slot core (Opus, high). Done when: `js/lib/passkey.js` detects PRF, adds a slot by
+  `create()` then `get()`, unwraps with HKDF, removes a slot, caps at 5, uses the exact host as RP ID,
+  and `scripts/verify_passkey.py` proves add, open, cancel and remove in CI with the virtual
+  authenticator; the net log shows same-origin requests only.
+- ZT-U4, screens (Sonnet, medium). Done when: offer, "Open with Face ID", "Use your passcode
+  instead", passkey list and the honest PIN line show at 375 and 1440 px, light and dark, and the
+  feature is hidden where PRF is missing.
+- ZT-U5, new passcode through a passkey, and auto-lock (Sonnet, medium). Done when: a forgotten
+  passcode can be replaced after a passkey unlock, and the page locks after the owner's chosen time
+  hidden, without losing a pending autosave. Ships only after ZT-U1 has been live for at least 30
+  days; the passcode change locks other tabs and re-reads the stored record right before writing
+  (`docs/unlock-design.md` 7.5).
+- ZT-U6, live check with the owner (Sonnet, medium). Done when: the owner adds and uses Face ID on
+  their own iPhone on the live site, in a Safari tab and in the Home Screen app.
+- ZT-KEEP, keep saves from being deleted (Sonnet, medium; separate from unlock, can go first).
+  Found 2026-12-08: Safari may delete a save in a browser tab after 7 days of Safari use without a
+  visit (ESTIMATED, `docs/unlock-design.md` F10). Done when: the app calls
+  `navigator.storage.persist()` after a save and, in a Safari tab, the save screen suggests adding
+  to the Home Screen or keeping a backup file.
+
 ## Later
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;

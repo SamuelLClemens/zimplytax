@@ -139,8 +139,17 @@ def check_network():
         text = html.read_text(encoding="utf-8")
         if "Content-Security-Policy" in text and "connect-src 'self'" not in text:
             errs.append("site/index.html: a CSP meta tag must keep connect-src 'self'")
-        if re.search(r"""<(script|link)[^>]+(src|href)=["'](?:https?:)?//""", text):
+        # A canonical link names this site's own address; it loads nothing.
+        loads = re.sub(r"""<link[^>]+rel=["']canonical["'][^>]*>""", "", text)
+        if re.search(r"""<(script|link)[^>]+(src|href)=["'](?:https?:)?//""", loads):
             errs.append("site/index.html: script or stylesheet from an outside host")
+    # Audit 2026-12-08, slice P3: unknown paths must be a real 404 (Pages does that only when 404.html exists),
+    # and no file may pretend to be a standard one.
+    for need in ("404.html", "sitemap.xml", "robots.txt"):
+        if not (SITE / need).exists():
+            errs.append(f"site/{need}: missing")
+    if (SITE / ".well-known" / "security.txt").exists() or (SITE / "security.txt").exists():
+        errs.append("security.txt needs a real contact address (owner decision); remove it until then")
     headers = SITE / "_headers"   # Cloudflare Pages response headers (docs/PLAN.md decision T10)
     lines = [l.strip() for l in headers.read_text(encoding="utf-8").splitlines()] if headers.exists() else []
     for want in ("X-Frame-Options: DENY", "Referrer-Policy: no-referrer"):

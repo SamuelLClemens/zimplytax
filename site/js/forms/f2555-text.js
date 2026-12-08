@@ -37,7 +37,9 @@ export function part23Texts(info) {
   const out = {};
   if (!info || typeof info !== "object") return out;
   if (info.citizenship === "citizen") out["7"] = "United States";
-  const trips = usTrips(info.days);
+  // Chosen 12 months: only the US days inside them are trips of that period. Days outside the year have no dates here.
+  const inRange = (iso) => !info.periodStart || (iso >= info.periodStart && iso <= info.periodEnd);
+  const trips = usTrips((Array.isArray(info.days) ? info.days : []).filter(inRange));
   if (info.test === "bfr") {
     trips.slice(0, TRIP_ROWS_14).forEach((t, i) => {
       out["14." + (i + 1) + ".a"] = mdy(t.from);
@@ -45,10 +47,10 @@ export function part23Texts(info) {
     });
   } else if (info.test === "ppt") {
     const year = info.year;
-    out["16.from"] = mdy(year + "-01-01");
-    out["16.through"] = mdy(year + "-12-31");
+    out["16.from"] = mdy(info.periodStart || year + "-01-01");
+    out["16.through"] = mdy(info.periodEnd || year + "-12-31");
     out["17"] = "Israel";
-    if (trips.length === 0) out["18.1.a"] = NONE_SENTENCE;
+    if (trips.length === 0 && !(info.outsideUsDays > 0)) out["18.1.a"] = NONE_SENTENCE;
     trips.slice(0, TRIP_ROWS_18).forEach((t, i) => {
       out["18." + (i + 1) + ".a"] = "United States";
       out["18." + (i + 1) + ".b"] = mdy(t.from);

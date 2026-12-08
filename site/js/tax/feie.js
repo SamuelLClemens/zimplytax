@@ -16,6 +16,7 @@ const FLAG_TEXT = {
   PPT_UNDER_330: ['review', 'Fewer than 330 full days were spent in a foreign country in the 12-month period, so the physical presence test fails.'],
   BFR_NOT_AVAILABLE: ['review', 'The bona fide residence test is open to a US citizen, or to a green card holder who is a citizen or national of a country with an income tax treaty in effect with the US. Use the physical presence test, or ask a tax professional.'],
   PPT_PERIOD_INVALID: ['review', 'The 12-month period must be 365 or 366 days and the days abroad cannot be more than the period.'],
+  PPT_PERIOD_CHOSEN: ['info', 'The 12 months in a row were chosen by the person. Only the days of those 12 months that fall in the tax year set the limit, and only pay for work done abroad inside those 12 months counts.'],
   PARTIAL_YEAR_WORKDAYS: ['info', 'The qualifying period is shorter than the year: count only workdays inside the qualifying period as foreign workdays.'],
   US_WAGES_NOT_EXCLUDABLE: ['info', 'Pay for days worked in the United States is US-source income and stays taxable.'],
   HOUSING_BELOW_BASE: ['info', 'Housing costs after the location limit are not above the base housing amount, so there is no housing exclusion.'],
@@ -56,6 +57,7 @@ function notQualified(reasonCodes, flags, foreignWages, usWages) {
 }
 
 // input: { taxHomeForeign, test: 'bfr'|'ppt'|'none', qualifyingDays,
+//   periodStart (ppt, optional ISO first day of the chosen 12 months; qualifyingDays is then the days of it in the tax year),
 //   bfrEligible (false blocks bfr: green card holder without a treaty country), periodDays, fullDaysAbroad (ppt), wages, totalWorkdays, foreignWorkdays,
 //   claimHousing, housingExpenses, housingLocation,
 //   deductionsRelatedToExcludedIncome }
@@ -75,7 +77,8 @@ export function computeForm2555(input, figures) {
   if (test === 'ppt') {
     const period = whole(input.periodDays, 'periodDays');
     const abroad = whole(input.fullDaysAbroad, 'fullDaysAbroad');
-    if ((period !== 365 && period !== 366) || abroad > period) {
+    const inYear = input.qualifyingDays === undefined || input.qualifyingDays === null ? 0 : whole(input.qualifyingDays, 'qualifyingDays');
+    if ((period !== 365 && period !== 366) || abroad > period || inYear > period) {
       return notQualified(['PPT_PERIOD_INVALID'], flags, foreignWages, wages);
     }
     if (abroad < fig(figures, 'feie.physicalPresenceMinimumDays')) {
@@ -90,6 +93,7 @@ export function computeForm2555(input, figures) {
   const qDays = days(input.qualifyingDays === undefined ? yearDays : input.qualifyingDays, 'qualifyingDays', yearDays);
   if (qDays === 0) return notQualified(['NO_TEST_MET'], flags, foreignWages, wages);
   if (qDays < yearDays) flag(flags, 'PARTIAL_YEAR_WORKDAYS');
+  if (test === 'ppt' && input.periodStart) flag(flags, 'PPT_PERIOD_CHOSEN');
   flag(flags, 'MEALS_LODGING_NOT_COMPUTED');
 
   const L = {};

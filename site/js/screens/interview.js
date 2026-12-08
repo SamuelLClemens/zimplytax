@@ -33,6 +33,13 @@ function choiceOptions(q, current) {
 
 // Builds the input for a question and returns { el, read }: read() gives the value to store or throws via validate.
 function buildInput(q, current) {
+  if (q.type === "date") {
+    const input = h("input", { class: "text-in", id: "answer", name: "answer", type: "date", autocomplete: "off",
+      min: (YEAR - 1) + "-01-02", max: YEAR + "-12-31", value: typeof current === "string" ? current : "", "aria-describedby": "answer-error" });
+    const el = h("label", { class: "field", for: "answer" }, "First day of the 12 months", input);
+    return { el, read: () => input.value, store: (raw) => String(raw).trim() };
+  }
+  if (q.optional && current === undefined && q.default !== undefined) current = q.default;
   if (q.type === "choice" || q.type === "yesno") {
     const el = choiceOptions(q, current);
     return { el, read: () => { const c = el.querySelector("input:checked"); return c ? c.value : undefined; },
@@ -79,11 +86,11 @@ export async function interview(params) {
     e.preventDefault();
     if (q.type !== "info") {
       const raw = field.read();
-      const msg = validate(q, raw, getAnswers());
+      const msg = validate(q, raw, getAnswers(), new Date().toISOString().slice(0, 10));
       if (msg) {
         error.textContent = msg;
         const first = field.el.querySelector("input,button");
-        if (first) { if (first.type === "text") first.setAttribute("aria-invalid", "true"); first.focus(); }
+        if (first) { if (first.type === "text" || first.type === "date") first.setAttribute("aria-invalid", "true"); first.focus(); }
         return;
       }
       setAnswer(q.id, field.store(raw));

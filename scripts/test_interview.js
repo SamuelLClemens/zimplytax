@@ -30,7 +30,7 @@ function check(name, cond, detail) {
     if (seen.has(q.id)) bad += 'duplicate ' + q.id + '; ';
     seen.add(q.id);
     if (!q.title || !q.explain || q.example === undefined) bad += q.id + ' lacks title, explain or example; ';
-    for (const c of q.showIf || []) if (!graph.questions.some((x) => x.id === c.q)) bad += q.id + ' showIf points at unknown ' + c.q + '; ';
+    for (const c of q.showIf || []) if (c.q !== undefined && !graph.questions.some((x) => x.id === c.q)) bad += q.id + ' showIf points at unknown ' + c.q + '; ';
   }
   check('graph: unique ids, explain and example on every question, showIf targets exist', bad === '', bad);
 }

@@ -207,3 +207,14 @@ every mapped field sits on the claimed line). Not filled: name, SSN, address, de
 Schedule B payer list (the person writes them; the screen says so). Form 1116 is the 2025 edition.
 Proof: `python3 -I scripts/verify_forms.py . OUT` reads every field back from the saved PDFs for 14 golden returns and
 18 option fillings (2,242 field comparisons) and checks that no non-zero engine line lacks a field.
+
+## Chosen 12 months in a row (slice ZT-12M): `js/tax/period.js`, `feie.js`, `interview.js`
+Owner decision 2026-12-08 (not reviewed by a lawyer): the person may pick the 12 months for the physical presence test. Rules and sources: `docs/tax-rules-2026.md`, "The 12 months in a row". The default is the calendar year 2026 and gives exactly the old input and result.
+
+- `js/tax/period.js` (pure): `periodEnd`, `periodDayCount` (365 or 366), `daysInYearWithin`, `inPeriod`, `checkPeriod(start, 2026, today)`. A first day must be a real date, the period must include a day of 2026, and with `today` it must already be over.
+- Questions (all new, answers additive; an old save without them loads and gives the same result): `periodChoice` (optional, default `calendar`, shown when the days test is the proof: `showIf` op `pptTest`), then for `custom`: `periodStart` (a date; 2026-01-01 is refused, pick the year instead), `periodOutsideUsDays` (US days in the part of the period outside 2026, a count with no dates), `foreignWorkdaysInPeriod` (replaces `usWorkdays`, op `notCustomPeriod`). `optional: true` means the question never holds the interview open.
+- `toOptimizerInput` with `custom`: `feie.periodDays` = 365 or 366, `feie.periodStart`, `feie.qualifyingDays` = days of the period inside 2026 (sets line 38, line 39 and the housing days), `feie.fullDaysAbroad` = period days minus US days in the period (calendar days inside it) minus travel days lost minus `periodOutsideUsDays`, `feie.foreignWorkdays` = `foreignWorkdaysInPeriod`. A `custom` choice with a missing or bad first day throws; it never falls back silently.
+- `computeForm2555`: for `ppt`, `qualifyingDays` above `periodDays` is `PPT_PERIOD_INVALID`; a given `periodStart` raises the info flag `PPT_PERIOD_CHOSEN`.
+- Form 2555 text: line 16 shows the chosen dates, line 18 lists only the trips inside the period and inside 2026; days outside 2026 have no dates, so the forms screen asks the person to add them.
+- Limits: `travelDaysLost` counts every such day, also one outside the period (the safe side). The bona fide residence path is unchanged.
+- Tests: `scripts/test_period.js` (CI), proof on screen `scripts/verify_period.py` (375 and 1440 px).

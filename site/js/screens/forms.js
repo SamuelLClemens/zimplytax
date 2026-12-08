@@ -17,7 +17,7 @@ const money = (n) => "$" + n.toLocaleString("en-US");
 const BLANK = [
   [null, "Your name, Social Security number and home address at the top of each form (I do not ask for them, so they never sit on this device)."],
   [null, "Your children's names and Social Security numbers on page 1 of Form 1040, if you have any."],
-  ["f2555", "On Form 2555: Part I (address, employer and the other questions), the start date of your home abroad (line 10), lines 11 to 15, the foreign country rows and day counts of line 18, and the business-day and income columns beside each US trip. If you had more US trips than the table has rows, add them on a sheet."],
+  ["f2555", "On Form 2555: Part I (address, employer and the other questions), the start date of your home abroad (line 10), lines 11 to 15, the foreign country rows and day counts of line 18, and the business-day and income columns beside each US trip. If you had more US trips than the table has rows, add them on a sheet. If you chose other 12 months, also the US trips in the part of your 12 months that is not in 2026."],
   ["f1116", "On Form 1116: the foreign country name and the income details at the top."],
   ["f1040sb", "On Schedule B: the list of banks that paid you interest, if it is filled in."],
   [null, "Any line on a form that I did not fill and that applies to you."]

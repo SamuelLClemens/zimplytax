@@ -49,6 +49,9 @@ jobs:
       - name: Interview logic tests
         if: ${{ always() && hashFiles('scripts/test_interview.js') != '' }}
         run: node scripts/test_interview.js
+      - name: Chosen 12 months tests
+        if: ${{ always() && hashFiles('scripts/test_period.js') != '' }}
+        run: node scripts/test_period.js
       - name: Passcode hint tests
         if: ${{ always() && hashFiles('scripts/test_passhint.js') != '' }}
         run: node scripts/test_passhint.js

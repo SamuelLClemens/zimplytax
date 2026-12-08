@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no). A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Words are plain on purpose.",
+  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no, pptTest, notCustomPeriod). A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Words are plain on purpose.",
   "questions": [
     {
       "id": "status", "type": "choice", "title": "How will you file?",
@@ -141,6 +141,22 @@
       "example": "You lived in Haifa the whole year and visited the US for two weeks: the first one."
     },
     {
+      "id": "periodChoice", "type": "choice", "title": "Which 12 months in a row should I count?", "optional": true, "default": "calendar",
+      "showIf": [{ "op": "pptTest" }],
+      "options": [
+        { "value": "calendar", "label": "The year 2026, January 1 to December 31" },
+        { "value": "custom", "label": "Another 12 months in a row, with my own first day" }
+      ],
+      "explain": "The 330 days abroad can be counted in any 12 months in a row. They do not have to be the calendar year. If you moved during the year, other 12 months may fit you better. If you do not pick, I use the year 2026. If you pick other months, only the days of those months that fall in 2026 count for this year's tax-free amount.",
+      "example": "You moved abroad on July 1, 2025: the 12 months from July 1, 2025 to June 30, 2026 are another choice."
+    },
+    {
+      "id": "periodStart", "type": "date", "title": "On which day do your 12 months start?",
+      "showIf": [{ "op": "pptTest" }, { "q": "periodChoice", "op": "is", "value": "custom" }],
+      "explain": "Type the first day. The 12 months end one day before the same date a year later. The 12 months must include some days of 2026 and must already be over. Type the date like 2025-07-01 (year, month, day).",
+      "example": "A first day of 2025-07-01 gives the 12 months that end on 2026-06-30."
+    },
+    {
       "id": "usDays", "type": "calendar", "title": "Tap each day of 2026 that you were in the United States.",
       "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
       "explain": "Tap a day to mark it. Tap again to unmark. To add a whole trip, pick the first and last day and tap \"Add these days\". A day that you spent any part of in the US counts as a US day. Days at sea or in the air between countries do not count as US days.",
@@ -152,6 +168,13 @@
       "max": 60,
       "explain": "A full day abroad is 24 hours from midnight to midnight, and time over the ocean does not count as time in a foreign country. The day you land after a flight from the US can still be lost if you landed after midnight or spent part of that day in the air. Count each such day that you did not already tap. This matters only when you count days outside the US. If you are not sure, count the day you landed.",
       "example": "You flew from the US on June 10 and landed in Israel at 9:00 a.m. on June 11: June 11 is not a full day abroad, so count 1 for this trip (June 10 is already on your calendar)."
+    },
+    {
+      "id": "periodOutsideUsDays", "type": "count", "title": "In the part of your 12 months that is not in 2026, on how many days were you in the United States, even for part of the day?",
+      "showIf": [{ "op": "pptTest" }, { "q": "periodChoice", "op": "is", "value": "custom" }],
+      "max": 365,
+      "explain": "The calendar above shows only the days of 2026. Your 12 months also reach into another year. Count each day there that you spent any part of in the US, and each day in the air or at sea on a trip to or from the US. If you were never in the US in that part, type 0.",
+      "example": "A 2-week visit to the US in October 2025, inside your 12 months: type 14."
     },
     {
       "id": "qualifyingDays", "type": "count", "title": "How many days of 2026 did you live in Israel as your home?",
@@ -169,10 +192,17 @@
     },
     {
       "id": "usWorkdays", "type": "count", "title": "On how many of those days did you work while you were in the United States?",
-      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }],
+      "showIf": [{ "q": "taxHomeForeign", "op": "yes" }, { "op": "notCustomPeriod" }],
       "max": 366,
       "explain": "Pay for work done on US soil is still taxed in the US. Only the part of your pay earned abroad can be set free. If you never worked in the US, type 0.",
       "example": "A 2-week work trip to New York: type 10."
+    },
+    {
+      "id": "foreignWorkdaysInPeriod", "type": "count", "title": "On how many days inside your 12 months, and inside 2026, did you work while you were outside the United States?",
+      "showIf": [{ "op": "pptTest" }, { "q": "periodChoice", "op": "is", "value": "custom" }],
+      "max": 366,
+      "explain": "Only pay for work done abroad, inside your 12 months, can be set free. Pay for work before or after your 12 months, or for work done in the US, stays taxed. Count only the days of 2026 that fall in your 12 months.",
+      "example": "Your 12 months start on July 1, 2025, and you worked 120 days abroad from January to June 2026: type 120."
     },
     {
       "id": "claimHousing", "type": "yesno", "title": "Did you pay rent or other housing costs for your home in Israel in 2026?",

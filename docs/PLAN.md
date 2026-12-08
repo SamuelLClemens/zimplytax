@@ -153,9 +153,10 @@ Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (P
 - M, N: desktop uses a 610 px column; grey radio buttons in dark mode; default file picker on the save screen; button sizes differ.
 - P: `verify_polish.py` uses fixed waits and crashed under heavy load (line 226); wait for the Lock button instead.
 - Q: `CLAUDE.md` still says to paste output "until GitHub Actions runs here"; the `verify_forms.py` docstring names a PDF it does not write.
-- R: the version line shows the newest manifest version while the old page still runs (measured live, PR 41 deploy); show the running version until the update is applied.
+- R (done in ZT-P6, PR pending): the version line shows the running release (read from the controlling worker's `?v=`), with a short note when a newer one is installing or failed its file check.
 - G: constants outside `tax-2026.json` (365, 366, `THOUSANDTHS`); none is a tax amount.
-- E3, E5: unknown paths answer 200 with the app page; `sw.js` does not check file hashes on install.
+- E3: unknown paths answer 200 with the app page (see T3/P3 for the real 404).
+- E5 (done in ZT-P6, PR pending): the manifest holds the full SHA-256 of every file and of the PDF library; `sw.js` fetches every file, checks its hash and the release id, and stores nothing unless all match. A mismatch refuses the install and the previous copy keeps serving. Tests: `scripts/test_sw_install.js` (CI) and the tamper step in `scripts/verify_shell.py`. Not covered: the picture reader (`js/vendor/tesseract-*`) is cached on first use, not hash-checked.
 Open, needs the owner or a source (not built until then):
 - H: Schedule 8812 line 21 ignores the Additional Medicare Tax worksheet. UNVERIFIED until the 2026 instructions are read; needs a golden return.
 - E4: DONE in ZT-P12 (2026-12-08, owner decision): `MIN_PASSCODE = 12`; older shorter saves still open and are offered a verified change. E2: `access-control-allow-origin: *` from Cloudflare Pages.

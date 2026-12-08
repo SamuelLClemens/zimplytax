@@ -30,5 +30,7 @@
   "notfound.back": "Go to the start",
   "update.ready": "A new version is ready.",
   "update.go": "Update now",
-  "version.label": "ZimplyTax version"
+  "version.label": "ZimplyTax version",
+  "version.newer": "newer one is installing",
+  "version.failed": "newer one failed its file check, this one is kept"
 }

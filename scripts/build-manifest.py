@@ -16,20 +16,29 @@ EXCLUDE_SUFFIX = {".map"}
 EXCLUDE_NAME = {".DS_Store"}
 EXCLUDE_DIR = "js/vendor/"   # picture reader: lazy, cached on first use (sw.js), pinned by SHA256SUMS
 
-def files():
+# Kept at install in the long-lived vendor cache, so it is hash-checked too (full SHA-256).
+VENDOR_FILES = ["js/vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js"]
+
+def files(site=SITE):
     for item in INCLUDE:
-        p = SITE / item
+        p = site / item
         if p.is_file():
             yield p
         elif p.is_dir():
             yield from (f for f in sorted(p.rglob("*"))
                         if f.is_file() and f.suffix not in EXCLUDE_SUFFIX and f.name not in EXCLUDE_NAME
-                        and not str(f.relative_to(SITE)).startswith(EXCLUDE_DIR))
+                        and not str(f.relative_to(site)).startswith(EXCLUDE_DIR))
 
-def compute():
-    hashes = {str(f.relative_to(SITE)): hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in files()}
-    version = hashlib.sha256("".join(f"{k}{v}" for k, v in sorted(hashes.items())).encode()).hexdigest()[:10]
-    return {"version": version, "files": hashes}
+def version_of(files_map, vendor_map):
+    """The release id: a hash of every path and full file hash. sw.js recomputes it at install."""
+    text = "".join(f"{k}{v}" for k, v in sorted(files_map.items())) + "|" + "".join(f"{k}{v}" for k, v in sorted(vendor_map.items()))
+    return hashlib.sha256(text.encode()).hexdigest()[:10]
+
+def compute(site=SITE):
+    """Full SHA-256 per file: the service worker stores a file only when its bytes match."""
+    hashes = {str(f.relative_to(site)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files(site)}
+    vendor = {v: hashlib.sha256((site / v).read_bytes()).hexdigest() for v in VENDOR_FILES}
+    return {"version": version_of(hashes, vendor), "files": hashes, "vendor": vendor}
 
 def main():
     m = compute()

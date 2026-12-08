@@ -162,10 +162,12 @@ p { margin: 0 0 var(--sp-3); }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-3);
   font-size: var(--fs-xs);
   color: var(--ink-soft);
 }
+#version { overflow-wrap: anywhere; }
 .foot a { min-height: var(--tap); display: inline-flex; align-items: center; }
 .noscript { padding: var(--sp-4); }
 

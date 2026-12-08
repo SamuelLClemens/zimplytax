@@ -1,6 +1,12 @@
-# Handoff: 2026-12-08 (ZT-P9 uptime and rollback note; ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
+# Handoff: 2026-12-08 (ZT-P6 version line and install hash check; ZT-P9 uptime and rollback note; ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
 
-## ZT-P9 (latest)
+## ZT-P6 (latest)
+- The footer shows the running release (from the controlling worker URL), plus a note when a newer one is installing or failed its file check. Backlog R done.
+- `sw.js` install fetches every file, checks its full SHA-256 and the release id against `asset-manifest.json`, then stores all or nothing; a mismatch keeps the previous copy. The PDF library is hash-checked and no longer cached from an unchecked first use. Backlog E5 done.
+- `scripts/build-manifest.py` now writes full hashes and a `vendor` map (`compute(site)` takes a folder). Tests: `scripts/test_sw_install.js` (matching, tampered, old copy updating; in CI) and the tamper step in `scripts/verify_shell.py` (61 of 61, three runs, 375 and 1440 screens read).
+- Not covered: the picture reader (tesseract) is cached on first use without a hash check. If Cloudflare ever rewrites `index.html` at the edge, installs would refuse (live bytes matched on 2026-12-08).
+
+## ZT-P9
 - Added `.github/workflows/uptime.yml` (hourly and on demand; checks https://zimplytax.com/ start page and `asset-manifest.json`; one `uptime` issue on failure, closed on recovery; permissions: contents read, issues write; actions pinned by SHA), `scripts/uptime_check.py`, `scripts/test_uptime_check.py` (failure path against a local server, run in `guards.yml`) and `docs/rollback-and-backup.md` (linked from CLAUDE.md). No shipped app file changed.
 - Not exercised for real: opening and closing the issue, the Cloudflare rollback click path, the mirror restore. Scheduled runs pause after 60 days without repo activity.
 

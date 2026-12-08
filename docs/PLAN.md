@@ -217,6 +217,60 @@ PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time
   `navigator.storage.persist()` after a save and, in a Safari tab, the save screen suggests adding
   to the Home Screen or keeping a backup file.
 
+## Owner decisions of 2026-12-08 (form 12, ZimplyTax L5, L7, L8, L9)
+Recorded from `reports/owner-desk-2026-12-08.md` ("Form 12 again"). Each legal point below is an owner
+decision, not reviewed by a lawyer; a legal consultation with Omer Hanegbi or Omri Siri follows at the end.
+- **ZT-STAMP (shipped, PR 64).** Remove the practice mark from the pages of the printed
+  forms, so users can download and print clean forms. A disclaimer stays on every screen of the site until
+  a professional has reviewed it (reading: each screen of the app, not a mark on the printed forms). Owner
+  decision, not reviewed by a lawyer.
+- **ZT-12M (shipped, PR 65).** For the 12-month rule, the user picks the 12 months in a row;
+  the default stays the calendar year. A new interview question and an engine change, with golden tests.
+- **ZT-SPOUSE (starts after ZT-12M).** On a joint return, ask each spouse the residence and presence
+  questions separately. After ZT-12M because both change the interview and the engine.
+- **ZT-PRIOR (this design, then its build slices).** Users bring forms filed in earlier years; the app
+  remembers and helps year over year, as secure as possible. Design: `docs/prior-year-design.md`. Build
+  slices: section "Last year's forms (ZT-PY)" below.
+- **Source bar: 10 independent sources per figure.** Owner's words: "use 10 source verifications". This
+  raises the bar for every tax figure and rule in `data/tax-2026.json` and `docs/tax-rules-2026.md` from 3
+  to 10 independent sources; a figure below the bar is not shipped as SOURCED. Open question for the legal
+  consultation at the end, with no view given here: whether sources can stand in for a professional review.
+- **Owner step: turn off the hosting counting setting** (Cloudflare Web Analytics on the Pages project).
+  Already tracked as audit P1 and desk item AU5 above; the walkthrough is given by the week master, one
+  step at a time. After it, a live check that the beacon script is gone.
+
+## Last year's forms (ZT-PY), owner idea 2026-12-08
+Design: `docs/prior-year-design.md` (slice ZT-PRIOR, design only). The app's own encrypted backup file
+is the main path across years; PDFs and photos are read on the device only, values are kept (never the
+file or identity data), and every carried value needs Keep, Change or Remove. Owner choices on the desk
+(`reports/owner-desk-2026-12-08.md`, "ZimplyTax ZT-PRIOR"). Smallest safe slice first:
+- ZT-PY1, "Keep this for next year" (Sonnet, medium). Done when: the forms screen offers the existing
+  encrypted backup download with a plain "keep this file for next year" line and the passcode reminder,
+  no new storage, proven at 375 and 1440 px with a same-origin-only net log.
+- ZT-PY2, content schema 2 (Sonnet, medium; Opus review). After ZT-U1 is live; stacked with ZT-U2 (both
+  touch `vault.js`). Done when: `MIGRATIONS[1]` adds `taxYear` and `prior: []`, `cleanPrior` allowlists
+  every key with tamper tests, schema 1 saves and backup files still open, and the writer guard refuses
+  to overwrite a record with a higher content schema (bound into AES-GCM additional data).
+- ZT-PY3, "Start from last year" from a backup file (Sonnet, medium). Done when: opening a 2026 backup
+  in a fresh save shows the review screen (Keep, Change, Remove per item, "Keep all" only for the app's
+  own file if the owner chooses it), only kept items reach the engine, "Delete 2026" works, nothing from
+  the file is written outside the ciphertext, proven at 375 and 1440 px.
+- ZT-PY4, carry numbers in the engine (Opus, high). Done when: the foreign tax carryover by year and
+  category, the Form 2555 history (lines 6a to 6d), last year's total tax and the amount applied to next
+  year are in `docs/tax-rules-2026.md` at the owner's source bar, the engine reads and writes them, and
+  golden tests cover each.
+- ZT-PY5, photo of last year's pages (Sonnet, medium). Done when: the existing on-device photo reader
+  reads chosen lines of Form 1040, 1116 and 2555 in a Worker with caps and `terminate()`, every value
+  goes through the review screen with its cropped picture, and a fictional test page passes; forms the
+  app does not handle are named as a warning.
+- ZT-PY6, fillable IRS PDF (Sonnet, medium; Opus review). Done when: an unflattened IRS fillable PDF is
+  read with the pinned pdf-lib inside a Worker with size, page and time caps, through a field map per
+  edition, with a malformed-file test set (bomb, broken, encrypted) that never hangs the page.
+- ZT-PY7, text PDFs from other programs and transcripts (Opus, high; only if the owner picks it in
+  choice 2). Done when: a spike proves pdf.js (release 4.2.67 or later, text only, no viewer or
+  scripting sandbox) runs under the unchanged CSP with a same-origin-only net log, then the reader is
+  self-hosted, SHA-256 pinned, loaded only when used, and fictional PDFs from at least 3 programs pass.
+
 ## Later
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;

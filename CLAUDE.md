@@ -49,8 +49,9 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
   in `js/tax/`. A rule without an IRS or treaty source is labelled UNVERIFIED in the doc and is
   not shipped.
 - Every engine change comes with golden tests in `scripts/test_engine.js` (hand-checked fictional
-  returns). A failing golden test blocks the PR. Until GitHub Actions runs here (G6), paste the
-  local test output into the PR.
+  returns). A failing golden test blocks the PR. `.github/workflows/guards.yml` runs `check.py`,
+  the form map check, the golden tests and the browser proofs on every PR; the PR is mergeable
+  only when those checks are green.
 - Engine picks the lowest US tax among: FEIE (2555), FTC (1116), FEIE plus FTC on the rest. It
   shows the user why. It never promises a refund amount before the numbers are in.
 - The 2026 IRS PDFs and their field names change yearly. Field maps are built from the real final

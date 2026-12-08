@@ -292,3 +292,7 @@ p { margin: 0 0 var(--sp-3); }
 .panel .btn { justify-self: start; }
 .panel input[type="file"] { padding: var(--sp-3) var(--sp-4); min-height: 56px; }
 .btn[hidden], .note[hidden] { display: none; }
+
+/* The failure screen: short centred lines without bullets. */
+.failed .list { list-style: none; padding: 0; margin: var(--sp-2) 0; }
+.failed .list li { margin-bottom: var(--sp-1); }

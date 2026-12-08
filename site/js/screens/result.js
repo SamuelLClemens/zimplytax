@@ -3,6 +3,7 @@ import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary, isVisible } from "../lib/interview.js";
 import { guide, confetti, once, announce } from "../lib/ui.js";
+import { failed } from "./failed.js";
 import { optimize } from "../tax/optimize.js";
 
 const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
@@ -34,9 +35,7 @@ export async function result() {
   try {
     r = optimize(toOptimizerInput(answers), figures);
   } catch (err) {
-    return h("section", {}, h("h1", { tabindex: "-1" }, "I could not work it out"),
-      h("p", { class: "lead" }, "One answer looks wrong: " + err.message),
-      h("div", { class: "actions" }, h("a", { class: "btn", href: "#/review" }, "Check my answers")));
+    return failed(err, "calc", { back: { href: "#/review", text: "Check my answers" } });
   }
   const win = r.options.find((o) => o.id === r.winner);
   const flags = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : [])].filter((f) => f.level === "review");

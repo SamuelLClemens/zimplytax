@@ -47,3 +47,6 @@ jobs:
       - name: W-2 reader tests
         if: ${{ always() && hashFiles('scripts/test_w2.js') != '' }}
         run: node scripts/test_w2.js
+      - name: Error screen text tests
+        if: ${{ always() && hashFiles('scripts/test_failure.js') != '' }}
+        run: node scripts/test_failure.js

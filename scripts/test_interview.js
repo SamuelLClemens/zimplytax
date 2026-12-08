@@ -1,7 +1,7 @@
 // Tests for the interview logic (slice T5): showIf, answer to optimizer input, validation, and a
 // full fictional run through the real optimizer. Fictional taxpayer only.
 // Run: `jsc -m scripts/test_interview.js` or `node scripts/test_interview.js` from the repo root.
-import { visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, effectiveTest } from '../site/js/lib/interview.js';
+import { visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, effectiveTest, hasSpousePay } from '../site/js/lib/interview.js';
 import { optimize } from '../site/js/tax/optimize.js';
 import { rangeDays } from '../site/js/lib/calendar.js';
 
@@ -118,9 +118,11 @@ function check(name, cond, detail) {
     check('T15: the spouse question is asked only for a spouse of 65 or older', !ids({ status: 'mfj' }).includes('spouseValidSsn') && ids({ status: 'mfj', spouseAge65: true }).includes('spouseValidSsn') && !ids({ status: 'single', spouseAge65: true }).includes('spouseValidSsn'));
     const mfj = { ...answers, status: 'mfj', spouseAge65: true, taxpayerAge65: false, wages: 60000, medicareWages: 60000, medicareTaxWithheld: 870 };
     check('T15: a spouse with a valid SSN gets the 6,000, one without gets nothing', resOf({ ...mfj, spouseValidSsn: true }).lines['13a'] === 6000 && resOf({ ...mfj, spouseValidSsn: false }).lines['13a'] === 0);
-    check('F8: a joint return with spouse pay is flagged', flagsOf({ ...answers, status: 'mfj', spouseHasPay: true }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED'));
-    check('F8: a joint return without spouse pay, and a single return, are not flagged', !flagsOf({ ...answers, status: 'mfj', spouseHasPay: false }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED') && !flagsOf({ ...answers, status: 'single', spouseHasPay: true }).includes('MFJ_SPOUSE_INCOME_NOT_COMPUTED'));
-    check('F8: the spouse pay question shows only for mfj', ids({ status: 'mfj' }).includes('spouseHasPay') && !ids({ status: 'single' }).includes('spouseHasPay'));
+    // ZT-SPOUSE: the old question "spouse pay or other income" (spouseHasPay) is gone; it is split in two new ids.
+    check('F8: a joint return with spouse income other than W-2 pay is flagged', flagsOf({ ...answers, status: 'mfj', spouseOtherIncome: true }).includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'));
+    check('F8: a joint return without it, and a single return, are not flagged', !flagsOf({ ...answers, status: 'mfj', spouseOtherIncome: false }).includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED') && !flagsOf({ ...answers, status: 'single', spouseOtherIncome: true }).includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'));
+    check('F8: both spouse income questions show only for mfj', ids({ status: 'mfj' }).includes('spouseHasW2') && ids({ status: 'mfj' }).includes('spouseOtherIncome') && !ids({ status: 'single' }).includes('spouseHasW2') && !ids({ status: 'single' }).includes('spouseOtherIncome'));
+    check('ZT-SPOUSE: an old save with spouseHasPay is asked again, its answer is not reused', !graph.questions.some((q) => q.id === 'spouseHasPay') && firstUnanswered(graph, { ...answers, status: 'mfj', spouseHasPay: true, spouseAge65: false, spouseBlind: false }).id === 'spouseHasW2');
     check('F4: both new questions are asked and block until answered', firstUnanswered(graph, { ...answers, medicareWages: undefined }).id === 'medicareWages' && firstUnanswered(graph, { ...answers, qualifiedTipsOrOvertime: undefined }).id === 'qualifiedTipsOrOvertime');
   }
   check('foreign trust question is asked and maps to the input', ids(answers).includes('foreignTrust') && toOptimizerInput(answers).ret.foreignTrust === false && toOptimizerInput({ ...answers, foreignTrust: true }).ret.foreignTrust === true);
@@ -137,6 +139,52 @@ function check(name, cond, detail) {
   check('result: not abroad leaves only the credit', r2.winner === 'B' && r2.options[1].available === false);
   const many = toOptimizerInput({ ...answers, test: 'ppt', usDays: rangeDays(2026, '2026-01-01', '2026-02-15') });
   check('mapping: 46 US days gives 319 days abroad, under 330', many.feie.fullDaysAbroad === 319 && optimize(many, figures).options[1].available === false);
+}
+
+// 5. ZT-SPOUSE: a couple. The spouse answers the same questions (ids with the prefix sp_) and the engine uses both.
+{
+  const single = {
+    status: 'mfj', taxpayerAge65: false, taxpayerBlind: false, spouseAge65: false, spouseBlind: false, spouseOtherIncome: false, canBeClaimedAsDependent: false,
+    qualifyingChildren: 0, otherDependents: 0, wages: 140000, federalWithholding: 0, socialSecurityTaxWithheld: 8680, medicareTaxWithheld: 2030, medicareWages: 140000,
+    qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0, taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', qualifyingDays: 365,
+    usDays: [], travelDaysLost: 0, totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 20000, ftcCarryover: 0, accounts: [], foreignTrust: false, lastState: 'FL'
+  };
+  const spouse = {
+    spouseHasW2: true, sp_wages: 60000, sp_federalWithholding: 0, sp_socialSecurityTaxWithheld: 3720, sp_medicareTaxWithheld: 870, sp_medicareWages: 60000,
+    sp_taxHomeForeign: true, sp_citizenship: 'citizen', sp_test: 'bfr', sp_qualifyingDays: 365, sp_usDays: [], sp_travelDaysLost: 0, sp_totalWorkdays: 250, sp_usWorkdays: 0, sp_israeliTax: 5000
+  };
+  const couple = { ...single, ...spouse };
+  const spIds = (a) => ids(a).filter((x) => x.startsWith('sp_'));
+  check('couple: no spouse block for a single person, a joint return without W-2 pay, or a separate return', spIds({ status: 'single', spouseHasW2: true }).length === 0 && spIds({ status: 'mfj', spouseHasW2: false }).length === 0 && spIds({ status: 'mfs', spouseHasW2: true }).length === 0 && !ids({ status: 'mfj', spouseHasW2: false }).includes('spouseIntro'));
+  check('couple: with a spouse W-2 the spouse is asked the W-2 boxes, tax home and Israeli tax', ['sp_wages', 'sp_federalWithholding', 'sp_socialSecurityTaxWithheld', 'sp_medicareTaxWithheld', 'sp_medicareWages', 'sp_taxHomeForeign', 'sp_israeliTax'].every((id) => ids({ status: 'mfj', spouseHasW2: true }).includes(id)) && ids({ status: 'mfj', spouseHasW2: true }).includes('spouseIntro'));
+  check('couple: the spouse calendar, days and workdays show only when the spouse is abroad', !spIds({ status: 'mfj', spouseHasW2: true }).includes('sp_usDays') && ['sp_usDays', 'sp_travelDaysLost', 'sp_totalWorkdays', 'sp_usWorkdays', 'sp_citizenship'].every((id) => spIds({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true }).includes(id)));
+  check('couple: your answers do not open the spouse block, and the spouse answers do not open yours', !spIds({ status: 'mfj', spouseHasW2: true, taxHomeForeign: true, citizenship: 'citizen', test: 'ppt' }).includes('sp_usDays') && !ids({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true, sp_test: 'ppt' }).includes('usDays'));
+  check('couple: the spouse test follows the spouse citizenship, not yours', spIds({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true, sp_citizenship: 'greencard-other', citizenship: 'citizen' }).includes('sp_testPpt') && !spIds({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true, sp_citizenship: 'greencard-other' }).includes('sp_test'));
+  check('couple: a spouse who is neither a citizen nor a green card holder is never given the exclusion', effectiveTest({ sp_taxHomeForeign: true, sp_citizenship: 'other', sp_test: 'bfr' }, 'sp_') === 'none');
+  check('couple: housing follows whoever is abroad, and asks whose form only when both are', ids({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true }).includes('claimHousing') && !ids({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true, claimHousing: true }).includes('housingClaimant') && ids({ status: 'mfj', spouseHasW2: true, sp_taxHomeForeign: true, taxHomeForeign: true, claimHousing: true }).includes('housingClaimant') && !ids({ status: 'mfj', spouseHasW2: false, sp_taxHomeForeign: true }).includes('claimHousing'));
+  check('couple: every visible question is answered and the spouse block sits before the housing questions', firstUnanswered(graph, couple) === null && ids(couple).indexOf('sp_wages') < ids({ ...couple, claimHousing: true }).indexOf('housingExpenses'), String(firstUnanswered(graph, couple) && firstUnanswered(graph, couple).id));
+  check('couple: a missing spouse answer keeps the interview open at that question', firstUnanswered(graph, { ...couple, sp_wages: undefined }).id === 'sp_wages' && firstUnanswered(graph, { ...couple, sp_totalWorkdays: undefined }).id === 'sp_totalWorkdays');
+  const inp = toOptimizerInput(couple);
+  check('couple: pay and W-2 boxes of both are added, your own pay is kept apart', inp.ret.wages === 200000 && inp.youWages === 140000 && inp.spouse.wages === 60000 && inp.ret.socialSecurityTaxWithheld === 12400 && inp.ret.medicareTaxWithheld === 2900 && inp.ret.medicareWages === 200000 && inp.ret.largestMedicareWages === 140000);
+  check('couple: each person has an own Form 2555 input and own Israeli tax', inp.feie.test === 'bfr' && inp.spouse.feie.test === 'bfr' && inp.israeliTax === 20000 && inp.spouse.israeliTax === 5000 && inp.ret.spouseForm2555Info && inp.ret.form2555Info);
+  check('couple: a single return is mapped as before (no spouse part)', toOptimizerInput({ ...single, ...spouse, status: 'single' }).spouse === undefined && toOptimizerInput({ ...single, ...spouse, status: 'single' }).ret.wages === 140000 && toOptimizerInput({ ...couple, spouseHasW2: false }).spouse === undefined && hasSpousePay(couple) && !hasSpousePay({ ...couple, status: 'mfs' }));
+  const spPpt = toOptimizerInput({ ...couple, sp_test: 'ppt', sp_usDays: rangeDays(2026, '2026-03-01', '2026-03-31'), sp_travelDaysLost: 4 });
+  check('couple: the spouse days abroad use the spouse calendar, yours stay at 365', spPpt.spouse.feie.fullDaysAbroad === 365 - 31 - 4 && spPpt.feie.fullDaysAbroad === 365);
+  const spCustom = toOptimizerInput({ ...couple, sp_test: 'ppt', sp_periodChoice: 'custom', sp_periodStart: '2025-07-01', sp_periodOutsideUsDays: 10, sp_foreignWorkdaysInPeriod: 120 });
+  check('couple: the spouse can pick other 12 months while you keep the year', spCustom.spouse.feie.periodStart === '2025-07-01' && spCustom.feie.periodStart === undefined && spCustom.spouse.feie.foreignWorkdays === 120 && spCustom.ret.spouseForm2555Info.periodStart === '2025-07-01' && spCustom.ret.form2555Info.periodStart === undefined);
+  const sPeriod = graph.questions.find((q) => q.id === 'sp_periodOutsideUsDays');
+  check('couple: the spouse period question is checked against the spouse period', validate(sPeriod, '200', { ...couple, sp_test: 'ppt', sp_periodChoice: 'custom', sp_periodStart: '2025-07-01' }) !== null && validate(sPeriod, '10', { ...couple, sp_test: 'ppt', sp_periodChoice: 'custom', sp_periodStart: '2025-07-01' }) === null);
+  const spW = graph.questions.find((q) => q.id === 'sp_usWorkdays');
+  check('couple: the spouse US workdays are checked against the spouse total, not yours', validate(spW, '200', { ...couple, totalWorkdays: 250, sp_totalWorkdays: 100 }) !== null && validate(spW, '200', { ...couple, totalWorkdays: 100, sp_totalWorkdays: 250 }) === null);
+  const hProbe = (extra) => toOptimizerInput({ ...couple, claimHousing: true, housingExpenses: 30000, housingLocation: 'telAviv', ...extra });
+  check('couple: housing goes on your form, or the spouse form when named, or the spouse form when only the spouse is abroad', hProbe({ housingClaimant: 'you' }).feie.claimHousing === true && hProbe({ housingClaimant: 'you' }).spouse.feie.claimHousing === false && hProbe({ housingClaimant: 'spouse' }).feie.claimHousing === false && hProbe({ housingClaimant: 'spouse' }).spouse.feie.claimHousing === true && hProbe({ taxHomeForeign: false }).spouse.feie.claimHousing === true && hProbe({ taxHomeForeign: false }).feie.claimHousing === false);
+  const r = optimize(inp, figures);
+  check('couple: the optimizer returns the four ways and picks one', r.options.length === 4 && ['B', 'Y', 'S', 'YS'].includes(r.winner) && r.options.every((o) => o.available));
+  const un = optimize(toOptimizerInput({ ...couple, sp_citizenship: 'other' }), figures);
+  check('couple: a spouse of unclear status gets a review flag and no exclusion', un.options.find((o) => o.id === 'B').result.flags.some((f) => f.code === 'SPOUSE_RESIDENCY_UNCLEAR') && un.options.find((o) => o.id === 'S').available === false && un.options.find((o) => o.id === 'Y').available === true);
+  const sh = optimize(hProbe({ housingClaimant: 'you' }), figures).options.find((o) => o.id === 'B').result.flags.some((f) => f.code === 'HOUSING_SHARED_NOT_SPLIT');
+  check('couple: housing shared by two people abroad is flagged for a professional', sh);
+  check('couple: spouse other income is still flagged', optimize(toOptimizerInput({ ...couple, spouseOtherIncome: true }), figures).options[0].result.flags.some((f) => f.code === 'MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'));
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

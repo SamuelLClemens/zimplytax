@@ -211,7 +211,7 @@ PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time
   (`docs/unlock-design.md` 7.5).
 - ZT-U6, live check with the owner (Sonnet, medium). Done when: the owner adds and uses Face ID on
   their own iPhone on the live site, in a Safari tab and in the Home Screen app.
-- ZT-KEEP, keep saves from being deleted (Sonnet, medium; separate from unlock, can go first).
+- ZT-KEEP (shipped 2026-12-09), keep saves from being deleted (Sonnet, medium; separate from unlock, can go first). Built: `js/lib/keep.js`, the "Keep this file for next year" panel on the save screen, `scripts/test_keep.js`, checks in `scripts/verify_store.py`.
   Found 2026-12-08: Safari may delete a save in a browser tab after 7 days of Safari use without a
   visit (ESTIMATED, `docs/unlock-design.md` F10). Done when: the app calls
   `navigator.storage.persist()` after a save and, in a Safari tab, the save screen suggests adding

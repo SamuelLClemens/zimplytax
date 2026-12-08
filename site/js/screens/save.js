@@ -6,6 +6,7 @@ import { vault, status } from "../lib/saved.js";
 import { guide } from "../lib/ui.js";
 import { failed } from "./failed.js";
 import { passcodeHint } from "../lib/passhint.js";
+import { browserKind, requestPersist, keepAdvice } from "../lib/keep.js";
 
 const WRONG = "That passcode did not work, or the file was changed. Nothing was changed.";
 const MESSAGES = {
@@ -58,6 +59,8 @@ function download(name, text) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+const standalone = () => { try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch (e) { return false; } };
 
 export async function save() {
   let saved;
@@ -114,11 +117,20 @@ export async function save() {
     [a, b], "Save my answers", async (p, q) => {
       await vault.save(p.value, q.value, getAnswers());
       status.lastSaved = new Date();
+      requestPersist(navigator.storage);   // asks the browser to keep the copy; the answer is not shown as a promise
       p.value = ""; q.value = "";
       return "Saved. I will keep it up to date while this page is open.";
     }));
 
   if (!mayReplace) blocks.push(h("p", { class: "note" }, "Answers are already saved here. Open them above, or delete everything below to start over."));
+  const advice = keepAdvice(browserKind(navigator, standalone()));
+  blocks.push(h("div", { class: "panel", id: "keep-panel" },
+    h("h2", {}, advice.title), h("p", {}, advice.intro),
+    advice.extra ? h("p", { class: "note", id: "keep-safari" }, advice.extra) : null,
+    h("button", { type: "button", class: "btn small", id: "keep-go", onclick: () => {
+      const f = document.getElementById("export-pass");
+      if (f) { f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); }
+    } }, "Download my backup file")));
   const e1 = passField("export-pass", "Choose a passcode for the file (12 or more characters)", "new-password");
   const e2 = passField("export-pass2", "Type it again", "new-password");
   blocks.push(panel("Download a backup file",

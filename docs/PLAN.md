@@ -169,6 +169,11 @@ Score 6.4 of 10. The findings are an auditor's claims, not yet confirmed. The re
 - P3, next after P2 merges: real 404 for unknown paths, a real or removed `sitemap.xml` and `security.txt`, canonical link, share card. Measured live on 2026-12-08: `sitemap.xml` and `security.txt` answer 200 with the app HTML (`text/html`), so they are false passes; `robots.txt` is real.
 - P5 to P12: see the report's table.
 
+## Plain words for the estimate page (ZT-WORDS, 2026-12-08)
+Texts only. Nothing is live and no screen changed. The file is `/Users/zim/Claude Code/reports/week-2026-12-08/legal-interview/zt-estimate-page-plain.md` (outside the repo). It holds the estimate and disclaimer texts as they read today, a plain-words version, three draft versions of a line about responsibility, and a list of claims the app cannot back up today.
+- Waits for the owner's approval. The responsibility line is a legal item: owner decision, not reviewed by a lawyer. No recommendation is given.
+- After approval, a later slice puts the approved texts into `site/data/i18n/en.json` and `site/js/screens/result.js`, with a new manifest.
+
 ## Unlock with a passkey (ZT-U), owner idea 2026-12-08
 Design: `docs/unlock-design.md` (slice ZT-UNLOCK, design only). Owner's words: "use passcode, face
 idea or what ever is the easiest for the user and the most secure as possible for all the most

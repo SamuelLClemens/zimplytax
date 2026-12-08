@@ -174,7 +174,18 @@ finally:
 text = NETLOG.read_text(errors="replace")
 if not text.rstrip().endswith("}"):
     text = text.rstrip().rstrip(",") + "]}"
-log = json.loads(text)
+# Chrome may be stopped mid-write: the last event is then cut off (CI run, 2026-12-08, 35 MB log). Drop whole
+# trailing events, one per line, until the rest parses.
+log = None
+for _ in range(200):
+    try:
+        log = json.loads(text)
+        break
+    except json.JSONDecodeError:
+        cut = text.rstrip().rstrip(",").rfind("},\n")
+        if cut < 0:
+            raise
+        text = text[:cut + 1] + "]}"
 ORIGIN = BASE.rstrip("/")
 app_urls, chrome_own = set(), set()
 for ev in log.get("events", []):

@@ -109,12 +109,13 @@ export async function buildPdfs(ctx) {
   for (const item of items) {
     const map = ctx.maps[item.id];
     const doc = await PDFDocument.load(await ctx.loadBytes(map.file));
-    written[item.id] = fillOne(doc, map, item, ctx.input);
-    perForm[item.id] = await doc.save();
-    const copy = await PDFDocument.load(perForm[item.id]);
+    const key = item.key || item.id;   // a second Form 2555 (the spouse's) has its own key
+    written[key] = fillOne(doc, map, item, ctx.input);
+    perForm[key] = await doc.save();
+    const copy = await PDFDocument.load(perForm[key]);
     copy.getForm().flatten();
     for (const page of await combined.copyPages(copy, copy.getPageIndices())) combined.addPage(page);
-    forms.push({ id: item.id, title: map.title, edition: map.edition });
+    forms.push({ id: key, title: map.title + (item.who === "spouse" ? " (your spouse)" : ""), edition: map.edition });
   }
   return { combined: await combined.save(), perForm, written, forms };
 }

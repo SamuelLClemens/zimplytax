@@ -221,6 +221,49 @@
     "israeliTax": 0,
     "ftcCarryover": 0
    }
+  },
+  {
+   "id": "c1-couple-both-abroad",
+   "input": {
+    "ret": {
+     "filingStatus": "mfj",
+     "wages": 200000,
+     "federalWithholding": 0,
+     "form2555Info": {
+      "test": "bfr",
+      "citizenship": "citizen",
+      "days": [],
+      "year": 2026
+     },
+     "spouseForm2555Info": {
+      "test": "bfr",
+      "citizenship": "citizen",
+      "days": [],
+      "year": 2026
+     }
+    },
+    "youWages": 140000,
+    "feie": {
+     "taxHomeForeign": true,
+     "test": "bfr",
+     "qualifyingDays": 365,
+     "totalWorkdays": 260,
+     "foreignWorkdays": 260
+    },
+    "israeliTax": 20000,
+    "ftcCarryover": 0,
+    "spouse": {
+     "feie": {
+      "taxHomeForeign": true,
+      "test": "bfr",
+      "qualifyingDays": 365,
+      "totalWorkdays": 260,
+      "foreignWorkdays": 260
+     },
+     "wages": 60000,
+     "israeliTax": 5000
+    }
+   }
   }
  ]
 }

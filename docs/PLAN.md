@@ -220,11 +220,11 @@ PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time
 ## Owner decisions of 2026-12-08 (form 12, ZimplyTax L5, L7, L8, L9)
 Recorded from `reports/owner-desk-2026-12-08.md` ("Form 12 again"). Each legal point below is an owner
 decision, not reviewed by a lawyer; a legal consultation with Omer Hanegbi or Omri Siri follows at the end.
-- **ZT-STAMP (in flight in its own session).** Remove the practice mark from the pages of the printed
+- **ZT-STAMP (shipped, PR 64).** Remove the practice mark from the pages of the printed
   forms, so users can download and print clean forms. A disclaimer stays on every screen of the site until
   a professional has reviewed it (reading: each screen of the app, not a mark on the printed forms). Owner
   decision, not reviewed by a lawyer.
-- **ZT-12M (in flight in its own session).** For the 12-month rule, the user picks the 12 months in a row;
+- **ZT-12M (shipped, PR 65).** For the 12-month rule, the user picks the 12 months in a row;
   the default stays the calendar year. A new interview question and an engine change, with golden tests.
 - **ZT-SPOUSE (starts after ZT-12M).** On a joint return, ask each spouse the residence and presence
   questions separately. After ZT-12M because both change the interview and the engine.

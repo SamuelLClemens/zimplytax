@@ -161,6 +161,13 @@ Open, needs the owner or a source (not built until then):
 - G1: whether the PDF practice stamp (8 pt, grey, top left) is prominent enough. G2: F5, F7, F8 per-spouse questions, the rest of F4, U1 to U9.
 - F15: exchange-rate help for shekel amounts (needs a sourced rate).
 
+## Audit 2026-12-08 (report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimplytax.md`, outside the repo)
+Score 6.4 of 10. The findings are an auditor's claims, not yet confirmed. The report's "Plan to 10" has 12 slices, P1 to P12.
+- Running 2026-12-08: P2 (honest error screen, backlog F) and P4 (browser proofs and `check_form_maps.py` in CI), each in its own session.
+- P1 (Web Analytics off) is an owner step (desk item AU5).
+- P3, next after P2 merges: real 404 for unknown paths, a real or removed `sitemap.xml` and `security.txt`, canonical link, share card. Measured live on 2026-12-08: `sitemap.xml` and `security.txt` answer 200 with the app HTML (`text/html`), so they are false passes; `robots.txt` is real.
+- P5 to P12: see the report's table.
+
 ## Later
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;

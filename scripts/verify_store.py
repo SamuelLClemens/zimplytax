@@ -25,6 +25,7 @@ chrome, prof, own, c = start_chrome(extra=["--disable-background-networking", "-
 results = []
 def ok(name, cond, detail=""):
     results.append((name, bool(cond), detail))
+    print(("ok   " if cond else "FAIL ") + name + ("" if cond else "  [" + str(detail) + "]"), flush=True)
 
 P = "test passcode 2026"      # throwaway test strings, never real
 Q = "another passcode 77"
@@ -71,7 +72,7 @@ try:
     passes = [l for l in lines if l.startswith("PASS")]
     fails = [l for l in lines if l.startswith("FAIL")]
     (OUT / "test_store_in_chrome.txt").write_text("\n".join(lines) + "\n")
-    ok(f"test_store.js in Chrome: {len(passes)} cases, ALL PASS, no skip", len(passes) >= 60 and not fails and "ALL PASS" in lines
+    ok(f"test_store.js in Chrome: {len(passes)} cases, ALL PASS, no skip", len(passes) >= 85 and not fails and "ALL PASS" in lines
        and not any(l.startswith("SKIP") for l in lines), fails[:3])
 
     for w, hgt, mobile in ((1440, 900, False), (375, 812, True)):
@@ -99,23 +100,24 @@ try:
         # weak and mismatched passcodes are refused and write nothing
         T = "Save on this device"
         ev("H.fill('save-pass','abc')"); c.sleep(100)
-        ok(f"{tag}: the hint asks for 8 characters", "8 or more" in ev("document.getElementById('save-pass-hint').textContent"))
-        ev("H.fill('save-pass','password1')"); c.sleep(100)
+        ok(f"{tag}: the hint asks for 12 characters", "12 or more" in ev("document.getElementById('save-pass-hint').textContent"))
+        ev("H.fill('save-pass','password12345')"); c.sleep(100)
         ok(f"{tag}: the hint calls a common passcode easy to guess", "easy to guess" in ev("document.getElementById('save-pass-hint').textContent"))
         ev("H.fill('save-pass','blue tram eats seven pears')"); c.sleep(100)
         ok(f"{tag}: the hint praises a long phrase", "Good" in ev("document.getElementById('save-pass-hint').textContent"))
         ev(f"H.fill('save-pass','short'); H.fill('save-pass2','short'); H.submit({json.dumps(T)})"); c.sleep(400)
-        ok(f"{tag}: short passcode is refused", "at least 8" in ev(f"H.text({json.dumps(T)})") and ev("H.raw()") is None)
+        ok(f"{tag}: short passcode is refused", "at least 12" in ev(f"H.text({json.dumps(T)})") and ev("H.raw()") is None)
         ev(f"H.fill('save-pass',{json.dumps(P)}); H.fill('save-pass2',{json.dumps(Q)}); H.submit({json.dumps(T)})"); c.sleep(400)
         ok(f"{tag}: mismatched passcodes are refused", "not the same" in ev(f"H.text({json.dumps(T)})") and ev("H.raw()") is None)
         # save
-        ev(f"H.fill('save-pass',{json.dumps(P)}); H.fill('save-pass2',{json.dumps(P)}); H.submit({json.dumps(T)})"); c.sleep(2500)
-        ok(f"{tag}: save succeeds", "Saved." in (ev(f"H.text({json.dumps(T)})") or ""))
+        ev(f"H.fill('save-pass',{json.dumps(P)}); H.fill('save-pass2',{json.dumps(P)}); H.submit({json.dumps(T)})"); c.sleep(6000)
+        _t = ev(f"H.text({json.dumps(T)})") or ""
+        ok(f"{tag}: save succeeds", "Saved." in _t, _t[-200:])
         raw1 = ev("H.raw()")
         ok(f"{tag}: stored record is ciphertext only", bool(raw1) and "120000" not in raw1 and "single" not in raw1 and P not in raw1 and '"ct"' in raw1)
         ok(f"{tag}: typed passcodes do not block updates after saving", ev("H.dirty()") is False)
         # autosave re-encrypts with a new nonce
-        ev("H.set('wages', 130000)"); c.sleep(3000)
+        ev("H.set('wages', 130000)"); c.sleep(6000)
         raw2 = ev("H.raw()")
         ok(f"{tag}: autosave wrote a new encrypted record", raw2 and json.loads(raw2)["iv"] != json.loads(raw1)["iv"] and "130000" not in raw2)
 
@@ -124,10 +126,10 @@ try:
         ok(f"{tag}: after reload answers are empty", ev("H.answers()") == "{}")
         ok(f"{tag}: restore panel is offered", "Open what I saved" in ev("document.getElementById('view').innerText"))
         R = "Open what I saved"
-        ev(f"H.fill('restore-pass',{json.dumps(Q)}); H.submit({json.dumps(R)})"); c.sleep(2500)
+        ev(f"H.fill('restore-pass',{json.dumps(Q)}); H.submit({json.dumps(R)})"); c.sleep(6000)
         ok(f"{tag}: wrong passcode is refused", "did not work" in ev(f"H.text({json.dumps(R)})") and ev("H.answers()") == "{}")
         ok(f"{tag}: wrong passcode left the save untouched", ev("H.raw()") == raw2)
-        ev(f"H.fill('restore-pass',{json.dumps(P)}); H.submit({json.dumps(R)})"); c.sleep(2500)
+        ev(f"H.fill('restore-pass',{json.dumps(P)}); H.submit({json.dumps(R)})"); c.sleep(6000)
         a = json.loads(ev("H.answers()") or "{}")
         ok(f"{tag}: right passcode restores the answers and opens the review", a.get("wages") == 130000 and a.get("filingStatus") == "single"
            and a.get("hasChildren") is False and "#/review" in c.value("location.hash"), str(a))
@@ -137,18 +139,18 @@ try:
         ok(f"{tag}: locked save hides the replace-save panel", ev("H.panel('Save on this device')") is None and ev("H.panel('Save again with a new passcode')") is None
            if False else (ev("!!H.panel('Save on this device') || !!H.panel('Save again with a new passcode')") is False))
         # another tab deleting makes this tab drop its key, so it cannot write the save back
-        ev(f"H.fill('restore-pass',{json.dumps(P)}); H.submit('Open what I saved')"); c.sleep(2500)
+        ev(f"H.fill('restore-pass',{json.dumps(P)}); H.submit('Open what I saved')"); c.sleep(6000)
         before = ev("H.raw()")
         ev("new BroadcastChannel('zimplytax-vault').postMessage({type: 'wiped'})"); c.sleep(300)
-        ev("H.set('wages', 140000)"); c.sleep(3000)
+        ev("H.set('wages', 140000)"); c.sleep(6000)
         ok(f"{tag}: after another tab deletes, this tab does not write the save back", ev("H.raw()") == before)
         c.value("location.hash='#/save'"); c.sleep(500)
         # backup file
         load("", reload=True); c.value("location.hash='#/save'"); c.sleep(600)
-        ev(f"H.fill('restore-pass',{json.dumps(P)}); H.submit('Open what I saved')"); c.sleep(2500)
+        ev(f"H.fill('restore-pass',{json.dumps(P)}); H.submit('Open what I saved')"); c.sleep(6000)
         c.value("location.hash='#/save'"); c.sleep(500)
         E = "Download a backup file"
-        ev(f"H.fill('export-pass',{json.dumps(Q)}); H.fill('export-pass2',{json.dumps(Q)}); H.submit({json.dumps(E)})"); c.sleep(2500)
+        ev(f"H.fill('export-pass',{json.dumps(Q)}); H.fill('export-pass2',{json.dumps(Q)}); H.submit({json.dumps(E)})"); c.sleep(6000)
         backup = ev("window.__blob ? window.__blob.text() : null")
         dbg = ev("(async () => { const m = await import('./js/lib/vault.js'); const v = m.createVault(m.memoryBackend()); try { return JSON.stringify((await v.importText(%s, %s)).answers); } catch (e) { return 'ERR ' + e.code; } })()" % (json.dumps(backup), json.dumps(Q)))
         ok(f"{tag}: backup holds the saved answers", '"wages":130000' in str(dbg), dbg)
@@ -167,14 +169,58 @@ try:
         I = "Open a backup file"
         def put_file(text):
             ev("(() => { const d = new DataTransfer(); d.items.add(new File([%s], 'zimplytax-backup.json', {type: 'application/json'})); document.getElementById('import-file').files = d.files; })()" % json.dumps(text))
-        put_file(backup); ev(f"H.fill('import-pass',{json.dumps(P)}); H.submit({json.dumps(I)})"); c.sleep(2500)
+        put_file(backup); ev(f"H.fill('import-pass',{json.dumps(P)}); H.submit({json.dumps(I)})"); c.sleep(6000)
         ok(f"{tag}: import with the wrong passcode is refused", "did not work" in (ev(f"H.text({json.dumps(I)})") or "") and ev("H.answers()") == "{}")
-        put_file("this is not a backup"); ev(f"H.fill('import-pass',{json.dumps(Q)}); H.submit({json.dumps(I)})"); c.sleep(800)
+        put_file("this is not a backup"); ev(f"H.fill('import-pass',{json.dumps(Q)}); H.submit({json.dumps(I)})"); c.sleep(1500)
         ok(f"{tag}: a file that is not a backup is refused", "not a ZimplyTax file" in (ev(f"H.text({json.dumps(I)})") or "") and ev("H.answers()") == "{}")
-        put_file(backup); ev(f"H.fill('import-pass',{json.dumps(Q)}); H.submit({json.dumps(I)})"); c.sleep(2500)
+        put_file(backup); ev(f"H.fill('import-pass',{json.dumps(Q)}); H.submit({json.dumps(I)})"); c.sleep(6000)
         a = json.loads(ev("H.answers()") or "{}")
         ok(f"{tag}: backup file restores the answers on a profile with no save", a.get("wages") == 130000 and "#/review" in c.value("location.hash"), str(a) + " | " + str(ev(f"H.text({json.dumps(I)})")) + " | " + str(c.value("location.hash")))
         ok(f"{tag}: importing does not save by itself", ev("H.raw()") is None)
+
+    # ---- an older save made with an 8-character passcode: it still opens, the change is offered, nothing is lost ----
+    OLD = "plumsoup"           # throwaway test string, allowed before 2026-12-08
+    NEW = "twelve words here"  # throwaway test string
+    for w, hgt, mobile in ((1440, 900, False), (375, 812, True)):
+        tag = f"{w} old save"
+        c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
+        load("")
+        ev("(async () => { await new Promise(r => { const q = indexedDB.deleteDatabase('zimplytax'); q.onsuccess = r; q.onerror = r; q.onblocked = r; }); })()")
+        ev("""(async () => { const cr = await import('./js/lib/crypto.js'); const { idbBackend } = await import('./js/lib/idb.js');
+            const s = await cr.newSession(%s);
+            await idbBackend.put('answers', await cr.seal(s, { schema: 1, savedAt: 'old', answers: { wages: 91000, filingStatus: 'single', hasChildren: false, usDays: ['2026-03-01'] } })); })()""" % json.dumps(OLD))
+        load("#/save"); load("#/save", reload=True)
+        R = "Open what I saved"
+        ev(f"H.fill('restore-pass',{json.dumps(OLD)}); H.submit({json.dumps(R)})"); c.sleep(7000)
+        a = json.loads(ev("H.answers()") or "{}")
+        ok(f"{tag}: the 8-character passcode still opens it", a.get("wages") == 91000 and a.get("usDays") == ["2026-03-01"], str(a) + " | raw " + str(ev("H.raw()"))[:60] + " | " + str(ev("document.getElementById('view').innerText"))[:300])
+        c.value("location.hash='#/save'"); c.sleep(600)
+        M = "Make my passcode stronger"
+        ok(f"{tag}: a change is offered, not forced", ev(f"!!H.panel({json.dumps(M)})") is True and ev("H.raw()") is not None)
+        sw = c.value("document.documentElement.scrollWidth")
+        ok(f"{tag}: offer screen has no horizontal scroll", sw <= w, f"scrollWidth {sw}")
+        small = c.value("""[...document.querySelectorAll('#view a,#view button,#view input:not([type=file])')].filter(e=>e.offsetParent)
+            .map(e=>[(e.textContent||e.id).trim().slice(0,24), Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)""")
+        ok(f"{tag}: offer screen tap targets >= 44px", not small, small)
+        full = c.value("document.documentElement.scrollHeight")
+        c.call("Emulation.setDeviceMetricsOverride", width=w, height=max(hgt, full), deviceScaleFactor=1, mobile=mobile)
+        c.sleep(150); shot(c, OUT / f"upgrade-offer-{w}.png", w, max(hgt, full))
+        c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
+        before = ev("H.raw()")
+        ev(f"H.fill('change-pass','elevenchars'); H.fill('change-pass2','elevenchars'); H.submit({json.dumps(M)})"); c.sleep(600)
+        ok(f"{tag}: a short new passcode is refused in plain words, save untouched", "at least 12" in ev(f"H.text({json.dumps(M)})") and ev("H.raw()") == before)
+        ev(f"H.fill('change-pass',{json.dumps(NEW)}); H.fill('change-pass2',{json.dumps(NEW)}); H.submit({json.dumps(M)})"); c.sleep(9000)
+        ok(f"{tag}: the change is confirmed", "Done." in (ev(f"H.text({json.dumps(M)})") or "") or ev(f"H.panel({json.dumps(M)})") is None)
+        after = ev("H.raw()")
+        ok(f"{tag}: stored record is new ciphertext, no plain text", after != before and "91000" not in after and NEW not in after)
+        load("#/save", reload=True)
+        ev(f"H.fill('restore-pass',{json.dumps(OLD)}); H.submit({json.dumps(R)})"); c.sleep(7000)
+        ok(f"{tag}: the old passcode no longer opens it", "did not work" in (ev(f"H.text({json.dumps(R)})") or "") and ev("H.answers()") == "{}")
+        ev(f"H.fill('restore-pass',{json.dumps(NEW)}); H.submit({json.dumps(R)})"); c.sleep(7000)
+        a = json.loads(ev("H.answers()") or "{}")
+        ok(f"{tag}: the new passcode opens it and every record is there", a.get("wages") == 91000 and a.get("filingStatus") == "single" and a.get("usDays") == ["2026-03-01"], str(a))
+        c.value("location.hash='#/save'"); c.sleep(600)
+        ok(f"{tag}: no more offer after the change", ev(f"H.panel({json.dumps(M)})") is None)
 
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
               or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]

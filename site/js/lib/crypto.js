@@ -91,6 +91,18 @@ export function parseEnvelope(env) {
   return { salt, iv, ct, iterations: env.iter };
 }
 
+// Opens an envelope with a key already in memory (no passcode needed). Used to re-encrypt a save under a new passcode.
+export async function openWithSession(env, session) {
+  const p = parseEnvelope(env);
+  let plain;
+  try {
+    plain = await subtle().subtle.decrypt({ name: "AES-GCM", iv: p.iv, additionalData: aad(p.iterations) }, session.key, p.ct);
+  } catch (e) {
+    throw new VaultError("bad", "Wrong passcode, or the file was changed.");
+  }
+  try { return JSON.parse(dec.decode(plain)); } catch (e) { throw new VaultError("bad", "Wrong passcode, or the file was changed."); }
+}
+
 // Opens an envelope. Throws VaultError "bad" for a wrong passcode or a changed file.
 export async function open(env, passcode) {
   const p = parseEnvelope(env);

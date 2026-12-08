@@ -31,7 +31,7 @@ class CDP:
     def __init__(self, ws_url):
         host_port, path = ws_url[len("ws://"):].split("/", 1)
         host, port = host_port.rsplit(":", 1)
-        self.sock = socket.create_connection((host, int(port)), timeout=90)
+        self.sock = socket.create_connection((host, int(port)), timeout=300)
         key = base64.b64encode(os.urandom(16)).decode()
         req = (
             f"GET /{path} HTTP/1.1\r\nHost: {host_port}\r\nUpgrade: websocket\r\n"

@@ -1,10 +1,12 @@
 // The saved-answers vault (slice T8). Logic only: the place where bytes are kept is a "backend"
 // ({ get, put, del, wipe }) so tests can use memory and the app uses IndexedDB (js/lib/idb.js).
 // Saving is opt-in. Nothing here is called until the person chooses a passcode.
-import { VaultError, newSession, seal, open, parseEnvelope, MAX_CIPHERTEXT_BYTES } from "./crypto.js";
+import { VaultError, newSession, seal, open, openWithSession, parseEnvelope, MAX_CIPHERTEXT_BYTES } from "./crypto.js";
 
 export const SCHEMA = 1;                 // version of the plain content inside the envelope
-export const MIN_PASSCODE = 8;
+// Owner decision 2026-12-08: new and changed passcodes need at least 12 characters. A save made earlier with a
+// shorter passcode still opens (unlock never checks length); the person is then offered a change, never forced.
+export const MIN_PASSCODE = 12;
 const SLOT = "answers";
 const BAD_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -67,6 +69,7 @@ export function migrate(content) {
 
 export function createVault(backend, now = () => new Date().toISOString(), onWipe = () => {}) {
   let session = null;
+  let shortPasscode = false;       // the open save is protected by a passcode below the current minimum
   let chain = Promise.resolve();   // writes run one after another, so the last call is always the stored copy
 
   function write(sess, answers) {
@@ -89,8 +92,10 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
     // First save: derive a key from the new passcode and store.
     async save(passcode, confirm, answers) {
       checkPasscode(passcode, confirm);
-      session = await newSession(passcode);
-      await write(session, answers);
+      const next = await newSession(passcode);
+      await write(next, answers);
+      session = next;
+      shortPasscode = false;
     },
     // Save again with the key already in memory (after save or unlock). No-op when locked.
     async resave(answers) {
@@ -105,7 +110,38 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
       const { value, session: s } = await open(env, passcode);
       const content = migrate(value);
       session = s;
+      shortPasscode = typeof passcode !== "string" || passcode.length < MIN_PASSCODE;
       return content;
+    },
+    // True after an unlock with a passcode shorter than the minimum: the screen then offers a change.
+    needsStrongerPasscode: () => session !== null && shortPasscode,
+    // Re-encrypts the saved copy under a new passcode. The old copy stays stored until the new one has been
+    // written, read back and opened with the new passcode; if any step fails the old copy is put back.
+    // Needs the vault unlocked: the stored records are read with the key in memory, so none can be lost.
+    changePasscode(newPasscode, confirm) {
+      const run = chain.then(async () => {
+        if (!session) throw new VaultError("locked", "Open your saved answers first.");
+        checkPasscode(newPasscode, confirm);
+        const oldEnv = await backend.get(SLOT);
+        if (oldEnv === undefined) throw new VaultError("none", "Nothing is saved on this device.");
+        const content = migrate(await openWithSession(oldEnv, session));
+        const next = await newSession(newPasscode);
+        const env = await seal(next, { schema: SCHEMA, savedAt: now(), answers: content.answers });
+        const same = (v) => JSON.stringify(cleanAnswers(v.answers)) === JSON.stringify(content.answers);
+        if (!same((await open(env, newPasscode)).value)) throw new VaultError("io", "Saving failed.");
+        try {
+          await backend.put(SLOT, env);
+          const back = await backend.get(SLOT);
+          if (!same((await open(back, newPasscode)).value)) throw new VaultError("io", "Saving failed.");
+        } catch (e) {
+          try { await backend.put(SLOT, oldEnv); } catch (e2) { /* the original error is the one to report */ }
+          throw e instanceof VaultError ? e : new VaultError("io", "Saving failed.");
+        }
+        session = next;
+        shortPasscode = false;
+      });
+      chain = run.catch(() => {});
+      return run;
     },
     // A backup file: a fresh envelope under the given passcode, as text.
     async exportText(passcode, confirm, answers) {
@@ -124,12 +160,12 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
       return migrate(value);   // no session: opening a backup must never start saving by itself
     },
     async deleteAll() {
-      session = null;
+      session = null; shortPasscode = false;
       await chain;              // let a write in flight finish first, so it cannot land after the delete
       await backend.wipe();
       onWipe();                 // tells other tabs to drop their key (see saved.js)
     },
-    lock() { session = null; },
+    lock() { session = null; shortPasscode = false; },
   };
 }
 

@@ -158,7 +158,7 @@ Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (P
 - E3, E5: unknown paths answer 200 with the app page; `sw.js` does not check file hashes on install.
 Open, needs the owner or a source (not built until then):
 - H: Schedule 8812 line 21 ignores the Additional Medicare Tax worksheet. UNVERIFIED until the 2026 instructions are read; needs a golden return.
-- E4: passcode rule (`MIN_PASSCODE = 8`, eight digits pass). E2: `access-control-allow-origin: *` from Cloudflare Pages.
+- E4: DONE in ZT-P12 (2026-12-08, owner decision): `MIN_PASSCODE = 12`; older shorter saves still open and are offered a verified change. E2: `access-control-allow-origin: *` from Cloudflare Pages.
 - G1: whether the PDF practice stamp (8 pt, grey, top left) is prominent enough. G2: F5, F7, F8 per-spouse questions, the rest of F4, U1 to U9.
 - F15: exchange-rate help for shekel amounts (needs a sourced rate).
 

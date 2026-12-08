@@ -219,4 +219,4 @@ PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.
-- ZT-STAMP: DONE (2026-12-08, owner decision): grey stamp removed from the form pages; banner stays on every screen. PR PRNUM.
+- ZT-STAMP: DONE (2026-12-08, owner decision): grey stamp removed from the form pages; banner stays on every screen. PR 64.

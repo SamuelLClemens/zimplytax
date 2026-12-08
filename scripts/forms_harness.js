@@ -22,6 +22,35 @@ function expectedFor(map, key, v) {
 // An empty field is NOT zero: Number("") is 0, which would hide an unwritten field.
 const num = (s) => (s === undefined || s === "" ? NaN : Number(s));
 
+// Returns the 1-based numbers of the pages whose decoded content streams hold the old practice stamp
+// (as plain text or as the hex string pdf-lib writes for a standard font). Owner decision 2026-12-08.
+const hex = (t) => [...t].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+async function stampedPages(bytes) {
+  const lib = await import("./js/vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js");
+  const doc = await lib.PDFDocument.load(bytes);
+  const hits = [];
+  doc.getPages().forEach((page, i) => {
+    const c = page.node.Contents();
+    const streams = c instanceof lib.PDFArray ? c.asArray().map((r) => doc.context.lookup(r)) : [c];
+    let text = "";
+    for (const st of streams) {
+      if (!st) continue;
+      const raw = st.contents ? lib.decodePDFRawStream(st).decode() : st.getContents();
+      text += Array.from(raw, (b) => String.fromCharCode(b)).join("");
+    }
+    if (/practice copy|not for filing/i.test(text) || text.toLowerCase().includes(hex("practice copy"))) hits.push(i + 1);
+  });
+  return hits;
+}
+// Positive control: the detector must see a stamp drawn the old way, or "no stamp found" proves nothing.
+{
+  const lib = await import("./js/vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js");
+  const d = await lib.PDFDocument.create();
+  const pg = d.addPage();
+  pg.drawText("ZimplyTax practice copy, not for filing yet", { x: 36, y: 700, size: 8, font: await d.embedFont(lib.StandardFonts.Helvetica) });
+  if ((await stampedPages(await d.save())).length !== 1) out.problems.push("stamp detector control failed: it cannot see a drawn stamp");
+}
+
 async function check(id, option, input) {
   const items = selectForms(option, input, figures);
   const res = await buildPdfs({ option, input, figures, fbarRequired: input.hasForeignAccount === true, countries: ["Israel", "Cyprus"], loadBytes, maps });
@@ -128,6 +157,9 @@ async function check(id, option, input) {
     }
   }
   const pages = (await PDFDocument.load(res.combined)).getPageCount();
+  // Owner decision 2026-12-08: no practice stamp on any page of the filled forms.
+  const stampOps = await stampedPages(res.combined);
+  if (stampOps.length) out.problems.push(id + ": stamp text on pages " + stampOps.join(","));
   out.cases.push({ id, forms: res.forms.map((f) => f.id).join(" "), compared, pages, bytes: res.combined.length });
 }
 

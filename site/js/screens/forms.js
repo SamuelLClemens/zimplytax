@@ -8,7 +8,6 @@ import { optimize } from "../tax/optimize.js";
 import { guide, setMood, confetti } from "../lib/ui.js";
 import { buildPdfs } from "../forms/fill.js";
 
-const STAMP = "ZimplyTax practice copy, not for filing yet";
 const AUSTIN = ["Department of the Treasury", "Internal Revenue Service", "Austin, TX 73301-0215", "USA"];
 const CHARLOTTE = ["Internal Revenue Service", "P.O. Box 1303", "Charlotte, NC 28201-1303", "USA"];
 const money = (n) => "$" + n.toLocaleString("en-US");
@@ -88,7 +87,7 @@ export async function forms() {
   (async () => {
     try {
       const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures,
-        maps: await (await fetch("data/form-maps.json")).json(), stamp: STAMP });
+        maps: await (await fetch("data/form-maps.json")).json() });
       const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
       setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); confetti();
       blank.replaceChildren(...blankItems(res.forms.map((f) => f.id)).map((b) => h("li", {}, b)));
@@ -105,7 +104,7 @@ export async function forms() {
   return h("section", { class: "result" },
     mascot,
     h("h1", { tabindex: "-1" }, "Your forms"),
-    h("p", { class: "practice-note" }, "Practice copy. Every page says so. Do not mail it yet."),
+    h("p", { class: "practice-note" }, "Practice version. The pages carry no mark, so check every line yourself before you sign and mail."),
     status, out,
     h("h2", {}, "What I left blank for you"),
     blank,

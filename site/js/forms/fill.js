@@ -116,13 +116,6 @@ export async function buildPdfs(ctx) {
     for (const page of await combined.copyPages(copy, copy.getPageIndices())) combined.addPage(page);
     forms.push({ id: item.id, title: map.title, edition: map.edition });
   }
-  if (ctx.stamp) {
-    const { StandardFonts, rgb } = await import(PDFLIB);
-    const font = await combined.embedFont(StandardFonts.Helvetica);
-    for (const page of combined.getPages()) {
-      page.drawText(ctx.stamp, { x: 36, y: page.getHeight() - 14, size: 8, font, color: rgb(0.35, 0.35, 0.35) });
-    }
-  }
   return { combined: await combined.save(), perForm, written, forms };
 }
 

@@ -61,7 +61,7 @@ try:
         for scheme in ("light", "dark"):
             size(w, h, mobile)
             c.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": scheme}])
-            for route, tag in (("", "welcome"), ("#/start", "start"), ("#/privacy", "privacy"), ("#/nope", "notfound")):
+            for route, tag in (("", "welcome"), ("#/start", "start"), ("#/privacy", "privacy"), ("#/disclaimer", "disclaimer"), ("#/nope", "notfound")):
                 go(route)
                 full_h = c.value("document.documentElement.scrollHeight")
                 c.call("Emulation.setDeviceMetricsOverride", width=w, height=max(h, full_h), deviceScaleFactor=1, mobile=mobile)
@@ -70,6 +70,10 @@ try:
                     shot(c, OUT / f"{tag}-{w}-{scheme}.png", w, max(h, full_h))
                 sw_ = c.value("document.documentElement.scrollWidth")
                 ok(f"{tag} {w} {scheme}: no horizontal scroll", sw_ <= w, f"scrollWidth {sw_}")
+                # Owner decision 2026-12-08: the practice banner is the disclaimer, shown on every screen.
+                bn = c.value("""(()=>{const e=document.querySelector('.practice'); if(!e) return null; const r=e.getBoundingClientRect(); const s=getComputedStyle(e);
+                  return [e.innerText.trim(), r.height, r.left, r.right, s.display, s.visibility]})()""")
+                ok(f"{tag} {w} {scheme}: disclaimer banner visible", bool(bn) and "Practice version" in bn[0] and bn[1] > 10 and bn[2] >= 0 and bn[3] <= w and bn[4] != "none" and bn[5] == "visible", bn)
                 focus = c.value("document.activeElement && document.activeElement.tagName")
                 ok(f"{tag} {w} {scheme}: focus on h1", focus == "H1", focus)
                 small = c.value("""[...document.querySelectorAll('a,button')].filter(e=>e.offsetParent && !e.classList.contains('skip'))

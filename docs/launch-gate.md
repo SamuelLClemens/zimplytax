@@ -1,7 +1,7 @@
 # T10 launch gate: sourcing audit and sign-off checklist (2026-12-04)
 
-Status: the practice banner STAYS. It comes off only when the owner records G1 and G2 in
-`docs/PLAN.md`. Nothing here is legal or tax advice. Legal, disclaimer, liability, refund-promise
+Status: the practice banner STAYS on every screen. It comes off only when the owner records G1 and G2 in
+`docs/PLAN.md`. The grey practice stamp on the pages of the filled form files is removed (decision of 2026-12-08, section 7). Nothing here is legal or tax advice. Legal, disclaimer, liability, refund-promise
 and trademark questions go to Omer Hanegbi or Omri Siri.
 
 ## 1. Test results (this session, branch `feat/10-launch-gate`)
@@ -75,3 +75,11 @@ trademark statement. G1 owns the final wording.
 1. Record both sign-offs with date and name in `docs/PLAN.md` (Gates section).
 2. Open a branch, remove the `practice` div in `site/index.html`, the practice notes and stamp in
    `forms.js` and `result.js`, run `scripts/build-manifest.py`, guards and verify scripts, PR.
+
+## 7. Owner decision of 2026-12-08: clean form pages (owner decision, not reviewed by a lawyer)
+Owner's words: "remove the mark and let users download and print forms. have a disclaimer on the site and each page until the professional reviews the site ... you can leave a disclaimer dont make the pages unprintable with marks".
+- The grey practice stamp is no longer drawn on any page of the filled form file (`site/js/forms/fill.js`).
+- The practice banner ("Practice version, not for filing yet") stays on every screen of the app until a professional has reviewed the site. It lives in `site/index.html`, outside the router, so every route shows it.
+- On the forms screen the line "Practice copy. Every page says so. Do not mail it yet." became "Practice version. The pages carry no mark, so check every line yourself before you sign and mail." The wording of `#/disclaimer` is unchanged.
+- Tests: `scripts/forms_harness.js` (run by `verify_forms.py` in CI) fails if any page of any generated form file holds the stamp text, with a positive control; `scripts/verify_shell.py` checks the banner is visible on every screen at 375 and 1440 px, light and dark.
+- This records the decision only. It gives no view on whether it is sufficient; legal questions go to Omer Hanegbi or Omri Siri.

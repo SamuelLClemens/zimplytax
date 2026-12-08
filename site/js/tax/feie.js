@@ -19,6 +19,7 @@ const FLAG_TEXT = {
   PPT_PERIOD_CHOSEN: ['info', 'The 12 months in a row were chosen by the person. Only the days of those 12 months that fall in the tax year set the limit, and only pay for work done abroad inside those 12 months counts.'],
   PARTIAL_YEAR_WORKDAYS: ['info', 'The qualifying period is shorter than the year: count only workdays inside the qualifying period as foreign workdays.'],
   US_WAGES_NOT_EXCLUDABLE: ['info', 'Pay for days worked in the United States is US-source income and stays taxable.'],
+  HOUSING_CITY_LIMIT_ESTIMATED: ['estimated', 'ESTIMATED: the housing cost limit for your Israeli city comes from one IRS document (Notice 2026-25) and no second source was found, so it is marked estimated. Check it against the notice.'],
   HOUSING_BELOW_BASE: ['info', 'Housing costs after the location limit are not above the base housing amount, so there is no housing exclusion.'],
   MEALS_LODGING_NOT_COMPUTED: ['info', 'Meals and lodging excluded under section 119 (line 25) are not computed; enter 0 unless a professional says otherwise.']
 };
@@ -115,6 +116,7 @@ export function computeForm2555(input, figures) {
       L['29b'] = Math.floor(daily * qDays + 0.5);
     }
     L['30'] = Math.min(L['28'], L['29b']);
+    if (loc !== 'other' && L['28'] > L['29b']) flag(flags, 'HOUSING_CITY_LIMIT_ESTIMATED');
     L['31'] = qDays;
     L['32'] = qDays === yearDays ? fig(figures, 'feie.baseHousingAmount') : Math.floor(fig(figures, 'feie.baseHousingDaily') * qDays + 0.5);
     L['33'] = L['30'] - L['32'];

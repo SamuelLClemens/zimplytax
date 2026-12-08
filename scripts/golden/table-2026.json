@@ -1,0 +1,422 @@
+{
+  "id": "table-2026",
+  "title": "Tax function checked against the PRINTED 2026 Tax Table and 2026 Tax Computation Worksheet (IRS Publication 1040 (2026), cover date Aug 28, 2026). Expected values are copied from the booklet, not computed by the engine.",
+  "source": "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf",
+  "readOn": "2026-12-08",
+  "derivation": [
+    "tableCases: 'income' is a taxable income inside the printed row 'row' (at least, less than); 'expected' is the printed amount per filing status (single, married filing jointly, married filing separately, head of household). The booklet's own worked example is row 25,300 to 25,350, married filing jointly, $2,543.",
+    "Each case was read from the booklet text. In a full-booklet check on 2026-12-08 every one of the 2,062 rows x 4 statuses (8,248 amounts) of the engine's midpoint rule was found among the printed amounts of the Tax Table pages; the cases here are the ones whose row position could be read back exactly.",
+    "tcwCases: expected = income x rate - printed subtraction amount for that row of the printed 2026 Tax Computation Worksheet, rounded half up to whole dollars. Printed subtraction amounts, single: 22% 5,288.00, 24% 7,402.00, 32% 23,544.00, 35% 31,230.75, 37% 44,042.75. Married filing jointly or qualifying surviving spouse: 12% 496.00, 22% 10,576.00, 24% 14,804.00, 32% 47,088.00, 35% 62,461.50, 37% 77,835.50. Married filing separately: as single except 37% 38,917.75. Head of household: 22% 7,099.00, 24% 9,213.00, 32% 25,353.00, 35% 33,039.00, 37% 45,851.00."
+  ],
+  "tableCases": [
+    {
+      "income": 6,
+      "row": [
+        5,
+        15
+      ],
+      "expected": {
+        "single": 1,
+        "mfj": 1,
+        "mfs": 1,
+        "hoh": 1
+      }
+    },
+    {
+      "income": 16,
+      "row": [
+        15,
+        25
+      ],
+      "expected": {
+        "single": 2,
+        "mfj": 2,
+        "mfs": 2,
+        "hoh": 2
+      }
+    },
+    {
+      "income": 26,
+      "row": [
+        25,
+        50
+      ],
+      "expected": {
+        "single": 4,
+        "mfj": 4,
+        "mfs": 4,
+        "hoh": 4
+      }
+    },
+    {
+      "income": 51,
+      "row": [
+        50,
+        75
+      ],
+      "expected": {
+        "single": 6,
+        "mfj": 6,
+        "mfs": 6,
+        "hoh": 6
+      }
+    },
+    {
+      "income": 101,
+      "row": [
+        100,
+        125
+      ],
+      "expected": {
+        "single": 11,
+        "mfj": 11,
+        "mfs": 11,
+        "hoh": 11
+      }
+    },
+    {
+      "income": 501,
+      "row": [
+        500,
+        525
+      ],
+      "expected": {
+        "single": 51,
+        "mfj": 51,
+        "mfs": 51,
+        "hoh": 51
+      }
+    },
+    {
+      "income": 976,
+      "row": [
+        975,
+        1000
+      ],
+      "expected": {
+        "single": 99,
+        "mfj": 99,
+        "mfs": 99,
+        "hoh": 99
+      }
+    },
+    {
+      "income": 3001,
+      "row": [
+        3000,
+        3050
+      ],
+      "expected": {
+        "single": 303,
+        "mfj": 303,
+        "mfs": 303,
+        "hoh": 303
+      }
+    },
+    {
+      "income": 3051,
+      "row": [
+        3050,
+        3100
+      ],
+      "expected": {
+        "single": 308,
+        "mfj": 308,
+        "mfs": 308,
+        "hoh": 308
+      }
+    },
+    {
+      "income": 4001,
+      "row": [
+        4000,
+        4050
+      ],
+      "expected": {
+        "single": 403,
+        "mfj": 403,
+        "mfs": 403,
+        "hoh": 403
+      }
+    },
+    {
+      "income": 5001,
+      "row": [
+        5000,
+        5050
+      ],
+      "expected": {
+        "single": 503,
+        "mfj": 503,
+        "mfs": 503,
+        "hoh": 503
+      }
+    },
+    {
+      "income": 6001,
+      "row": [
+        6000,
+        6050
+      ],
+      "expected": {
+        "single": 603,
+        "mfj": 603,
+        "mfs": 603,
+        "hoh": 603
+      }
+    },
+    {
+      "income": 7001,
+      "row": [
+        7000,
+        7050
+      ],
+      "expected": {
+        "single": 703,
+        "mfj": 703,
+        "mfs": 703,
+        "hoh": 703
+      }
+    },
+    {
+      "income": 8001,
+      "row": [
+        8000,
+        8050
+      ],
+      "expected": {
+        "single": 803,
+        "mfj": 803,
+        "mfs": 803,
+        "hoh": 803
+      }
+    },
+    {
+      "income": 8901,
+      "row": [
+        8900,
+        8950
+      ],
+      "expected": {
+        "single": 893,
+        "mfj": 893,
+        "mfs": 893,
+        "hoh": 893
+      }
+    },
+    {
+      "income": 8951,
+      "row": [
+        8950,
+        9000
+      ],
+      "expected": {
+        "single": 898,
+        "mfj": 898,
+        "mfs": 898,
+        "hoh": 898
+      }
+    },
+    {
+      "income": 25201,
+      "row": [
+        25200,
+        25250
+      ],
+      "expected": {
+        "single": 2779,
+        "mfj": 2531,
+        "mfs": 2779,
+        "hoh": 2673
+      }
+    },
+    {
+      "income": 25251,
+      "row": [
+        25250,
+        25300
+      ],
+      "expected": {
+        "single": 2785,
+        "mfj": 2537,
+        "mfs": 2785,
+        "hoh": 2679
+      }
+    },
+    {
+      "income": 25301,
+      "row": [
+        25300,
+        25350
+      ],
+      "expected": {
+        "single": 2791,
+        "mfj": 2543,
+        "mfs": 2791,
+        "hoh": 2685
+      }
+    },
+    {
+      "income": 25351,
+      "row": [
+        25350,
+        25400
+      ],
+      "expected": {
+        "single": 2797,
+        "mfj": 2549,
+        "mfs": 2797,
+        "hoh": 2691
+      }
+    }
+  ],
+  "tcwCases": [
+    {
+      "status": "single",
+      "income": 103000,
+      "rate": 22,
+      "expected": 17372,
+      "hand": "103000 x 22% - 5288.00 = 17372.00"
+    },
+    {
+      "status": "single",
+      "income": 150000,
+      "rate": 24,
+      "expected": 28598,
+      "hand": "150000 x 24% - 7402.00 = 28598.00"
+    },
+    {
+      "status": "single",
+      "income": 230000,
+      "rate": 32,
+      "expected": 50056,
+      "hand": "230000 x 32% - 23544.00 = 50056.00"
+    },
+    {
+      "status": "single",
+      "income": 400000,
+      "rate": 35,
+      "expected": 108769,
+      "hand": "400000 x 35% - 31230.75 = 108769.25"
+    },
+    {
+      "status": "single",
+      "income": 700000,
+      "rate": 37,
+      "expected": 214957,
+      "hand": "700000 x 37% - 44042.75 = 214957.25"
+    },
+    {
+      "status": "mfj",
+      "income": 100400,
+      "rate": 12,
+      "expected": 11552,
+      "hand": "100400 x 12% - 496.00 = 11552.00"
+    },
+    {
+      "status": "mfj",
+      "income": 150000,
+      "rate": 22,
+      "expected": 22424,
+      "hand": "150000 x 22% - 10576.00 = 22424.00"
+    },
+    {
+      "status": "mfj",
+      "income": 300000,
+      "rate": 24,
+      "expected": 57196,
+      "hand": "300000 x 24% - 14804.00 = 57196.00"
+    },
+    {
+      "status": "mfj",
+      "income": 450000,
+      "rate": 32,
+      "expected": 96912,
+      "hand": "450000 x 32% - 47088.00 = 96912.00"
+    },
+    {
+      "status": "mfj",
+      "income": 600000,
+      "rate": 35,
+      "expected": 147539,
+      "hand": "600000 x 35% - 62461.50 = 147538.50"
+    },
+    {
+      "status": "mfj",
+      "income": 900000,
+      "rate": 37,
+      "expected": 255165,
+      "hand": "900000 x 37% - 77835.50 = 255164.50"
+    },
+    {
+      "status": "mfs",
+      "income": 103000,
+      "rate": 22,
+      "expected": 17372,
+      "hand": "103000 x 22% - 5288.00 = 17372.00"
+    },
+    {
+      "status": "mfs",
+      "income": 150000,
+      "rate": 24,
+      "expected": 28598,
+      "hand": "150000 x 24% - 7402.00 = 28598.00"
+    },
+    {
+      "status": "mfs",
+      "income": 230000,
+      "rate": 32,
+      "expected": 50056,
+      "hand": "230000 x 32% - 23544.00 = 50056.00"
+    },
+    {
+      "status": "mfs",
+      "income": 380000,
+      "rate": 35,
+      "expected": 101769,
+      "hand": "380000 x 35% - 31230.75 = 101769.25"
+    },
+    {
+      "status": "mfs",
+      "income": 500000,
+      "rate": 37,
+      "expected": 146082,
+      "hand": "500000 x 37% - 38917.75 = 146082.25"
+    },
+    {
+      "status": "hoh",
+      "income": 103000,
+      "rate": 22,
+      "expected": 15561,
+      "hand": "103000 x 22% - 7099.00 = 15561.00"
+    },
+    {
+      "status": "hoh",
+      "income": 150000,
+      "rate": 24,
+      "expected": 26787,
+      "hand": "150000 x 24% - 9213.00 = 26787.00"
+    },
+    {
+      "status": "hoh",
+      "income": 230000,
+      "rate": 32,
+      "expected": 48247,
+      "hand": "230000 x 32% - 25353.00 = 48247.00"
+    },
+    {
+      "status": "hoh",
+      "income": 400000,
+      "rate": 35,
+      "expected": 106961,
+      "hand": "400000 x 35% - 33039.00 = 106961.00"
+    },
+    {
+      "status": "hoh",
+      "income": 700000,
+      "rate": 37,
+      "expected": 213149,
+      "hand": "700000 x 37% - 45851.00 = 213149.00"
+    }
+  ]
+}

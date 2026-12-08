@@ -118,7 +118,8 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 | Code | Level | When |
 |---|---|---|
 | FEI_WORKSHEET_2025_TEXT | info | The FEI Tax Worksheet was completed |
-| TAX_TABLE_2026_INFERRED | info | A Tax Table amount was used |
+| TAX_TABLE_2026_INFERRED | estimated | A Tax Table amount was used; shown on the result as ESTIMATED (one 2026 source, ZT-P7) |
+| HOUSING_CITY_LIMIT_ESTIMATED | estimated | An Israeli city housing limit decided line 29b; shown as ESTIMATED (one source, ZT-P7) |
 | CREDIT_LIMIT_WORKSHEET_2025_TEXT | info | Credit Limit Worksheet A was used |
 | ACTC_NOT_ALLOWED_WITH_FORM_2555 | info | An exclusion is claimed and part of the credit is lost because no ACTC is allowed |
 | FOREIGN_ACCOUNT_NOT_ANSWERED | info | `hasForeignAccount` was not given |

@@ -64,6 +64,9 @@ jobs:
       - name: Error screen text tests
         if: ${{ always() && hashFiles('scripts/test_failure.js') != '' }}
         run: node scripts/test_failure.js
+      - name: Install hash check tests
+        if: ${{ always() && hashFiles('scripts/test_sw_install.js') != '' }}
+        run: node scripts/test_sw_install.js
 
   proofs:
     runs-on: ubuntu-latest

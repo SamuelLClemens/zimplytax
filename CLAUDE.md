@@ -40,7 +40,7 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
   `docs/PLAN.md`).
 - `data/tax-2026.json`: every figure with a `source` URL. `data/interview.json`: question graph.
 - `css/tokens.css` (colour, type, spacing, radius, light and dark) and `css/app.css`.
-- `sw.js` reads `asset-manifest.json`; its `version` names the cache.
+- `sw.js` reads `asset-manifest.json`; its `version` names the cache. Install stores a file only when its SHA-256 matches the manifest (all or nothing).
 - Repo root: `scripts/check.py` (guards), `scripts/build-manifest.py`, `scripts/test_engine.js`.
 
 ## Hard rules

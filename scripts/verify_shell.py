@@ -88,10 +88,15 @@ try:
     server = serve()
 
     # Update, clean: bump the manifest version, trigger the return-to-app check.
+    # A release is a real content change plus a rebuilt manifest (install checks every file hash).
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_manifest", Path(__file__).resolve().parent / "build-manifest.py")
+    bm = importlib.util.module_from_spec(spec); spec.loader.exec_module(bm)
     def bump(tag):
-        m = json.loads((SRV / "asset-manifest.json").read_text())
-        m["version"] = m["version"][:6] + tag
-        (SRV / "asset-manifest.json").write_text(json.dumps(m))
+        with open(SRV / "css" / "app.css", "a") as f:
+            f.write(f"\n/* release {tag} */\n")
+        m = bm.compute(SRV)
+        (SRV / "asset-manifest.json").write_text(json.dumps(m, indent=1) + "\n")
         return m["version"]
 
     go("")
@@ -105,7 +110,13 @@ try:
                 break
         except Exception:
             pass
-    c.sleep(800)
+    for _ in range(30):   # the page reloaded; wait for the new release's version line
+        c.sleep(250)
+        try:
+            if v2 in (c.value("document.getElementById('version').textContent") or ""):
+                break
+        except Exception:
+            pass
     ok("clean update reloads to the new version",
        c.value("window.__marker") is None and v2 in (c.value("document.getElementById('version').textContent") or ""),
        c.value("document.getElementById('version').textContent"))
@@ -125,10 +136,34 @@ try:
        shown and c.value("window.__marker") == 2 and c.value("document.getElementById('probe').value") == "typed")
     shot(c, OUT / "update-bar-375.png", 375, 812)
     c.value("document.getElementById('update-go').click()")
-    c.sleep(1500)
+    for _ in range(30):
+        c.sleep(250)
+        try:
+            if v3 in (c.value("document.getElementById('version').textContent") or ""):
+                break
+        except Exception:
+            pass
     ok("Update now reloads to the newest version",
        v3 in (c.value("document.getElementById('version').textContent") or ""),
        c.value("document.getElementById('version').textContent"))
+
+    # Tampered release: a file differs from the manifest. Install must refuse; the running copy stays.
+    run_ver = c.value("document.getElementById('version').textContent")
+    (SRV / "js" / "app.js").write_text((SRV / "js" / "app.js").read_text() + "\n// tampered\n")
+    m = bm.compute(SRV)                       # manifest built from the tampered file ...
+    m["files"]["js/app.js"] = "0" * 64        # ... then made to disagree with the bytes served
+    m["version"] = bm.version_of(m["files"], m["vendor"])
+    (SRV / "asset-manifest.json").write_text(json.dumps(m, indent=1) + "\n")
+    c.value("window.__marker = 7")
+    c.value("document.dispatchEvent(new Event('visibilitychange'))")
+    c.sleep(2500)
+    names = c.value("caches.keys()", wait=True)
+    ok("tampered release: no cache for it, page not reloaded, old copy kept",
+       f"zimplytax-{m['version']}" not in names and c.value("window.__marker") == 7, names)
+    line = c.value("document.getElementById('version').textContent") or ""
+    ok("tampered release: version line still names the running copy and says the newer one failed",
+       run_ver.split(" (")[0] in line and "failed its file check" in line, line)
+    shot(c, OUT / "version-failed-375.png", 375, 812)
 
     # Update with answers in memory: saving is opt-in, so a reload would start the interview over.
     c.value("window.__marker=3;window.__n=-1;import('./js/lib/answers.js').then(m=>{m.setAnswer('status','single');window.__n=Object.keys(m.getAnswers()).length})")

@@ -60,9 +60,15 @@ async function render() {
   if (heading) heading.focus({ preventScroll: true });
 }
 
-function showVersion(version) {
+// Shows the release this page is running. A newer one on the server, or one that failed its file
+// check, is added as a short note: the running copy stays untouched either way.
+function showVersion(version, info = {}) {
   const line = document.getElementById("version");
-  line.textContent = `${t("version.label")} ${version}`;
+  let text = `${t("version.label")} ${version}`;
+  if (info.latest && info.latest !== version) {
+    text += info.failed ? ` (${t("version.failed")})` : ` (${t("version.newer")})`;
+  }
+  line.textContent = text;
 }
 
 // Answers live only in memory (saving is opt-in), so a reload would start the interview over.

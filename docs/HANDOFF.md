@@ -1,20 +1,22 @@
-# Handoff: 2026-12-08 (ZT-P9 uptime and rollback note; ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
+# Handoff: 2026-12-08 (ZT-P6 version line and install hash check; ZT-P9 uptime and rollback note; ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
 
-## ZT-P9 (latest)
+## ZT-P6 (latest)
+- The footer shows the running release (from the controlling worker URL), plus a note when a newer one is installing or failed its file check. Backlog R done.
+- `sw.js` install fetches every file, checks its full SHA-256 and the release id against `asset-manifest.json`, then stores all or nothing; a mismatch keeps the previous copy. The PDF library is hash-checked and no longer cached from an unchecked first use. Backlog E5 done.
+- `scripts/build-manifest.py` now writes full hashes and a `vendor` map (`compute(site)` takes a folder). Tests: `scripts/test_sw_install.js` (matching, tampered, old copy updating; in CI) and the tamper step in `scripts/verify_shell.py` (61 of 61, three runs, 375 and 1440 screens read).
+- Not covered: the picture reader (tesseract) is cached on first use without a hash check. If Cloudflare ever rewrites `index.html` at the edge, installs would refuse (live bytes matched on 2026-12-08).
+
+## ZT-P9
 - Added `.github/workflows/uptime.yml` (hourly and on demand; checks https://zimplytax.com/ start page and `asset-manifest.json`; one `uptime` issue on failure, closed on recovery; permissions: contents read, issues write; actions pinned by SHA), `scripts/uptime_check.py`, `scripts/test_uptime_check.py` (failure path against a local server, run in `guards.yml`) and `docs/rollback-and-backup.md` (linked from CLAUDE.md). No shipped app file changed.
 - Not exercised for real: opening and closing the issue, the Cloudflare rollback click path, the mirror restore. Scheduled runs pause after 60 days without repo activity.
 
 ## ZT-UNLOCK (design only)
-- Shipped `docs/unlock-design.md` and the `docs/PLAN.md` section "Unlock with a passkey (ZT-U)":
-  passcode stays a mandatory slot, up to 5 WebAuthn PRF passkey slots, no fake Face ID gate.
-- Verified: `scripts/check.py` all ok; no em dash. Facts with fewer than 3 sources are ESTIMATED.
-- Owner decisions 1 to 4 are on the desk (`reports/owner-desk-2026-12-08.md`, "ZimplyTax ZT-UNLOCK").
-- Next: ZT-KEEP (can go first), then ZT-U0 device spike on the owner's devices, then ZT-U1.
+- `docs/unlock-design.md` and the PLAN section "Unlock with a passkey (ZT-U)". Owner decisions 1 to 4 are on the desk. Next: ZT-KEEP, then ZT-U0, ZT-U1.
 
 ## Shipped
 - ZT-P2, honest error screen for failed loads, calculations and saves (backlog F) | PR 52 | merge commit 126f0c9.
 - ZT-P4, browser proofs and the form map check run in CI (`.github/workflows/guards.yml`, job `proofs`) | PR 53 | merge commit ba415a8.
-- ZT-P10, documentation only: the stale CLAUDE.md line about GitHub Actions is fixed, this handoff is rewritten, and the stale branches and worktrees are listed below for the owner. No source, test, workflow or tax figure changed. Checked against the repository on `main` at ba415a8.
+- ZT-P10, documentation only (stale CLAUDE.md CI line fixed, stale branches listed below).
 
 ## Verification of the shipped slices
 - `guards.yml` job `guards` runs `scripts/check.py`, `scripts/check_form_maps.py`, `scripts/test_form_maps_check.py` and the `scripts/test_*.js` files listed in the workflow (engine, Form 2555, optimizer, encrypted save, forms, Form 8938, interview, passcode hint, Form 2555 text, W-2 reader, error text).

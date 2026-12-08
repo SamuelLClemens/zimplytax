@@ -104,6 +104,9 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
     const on = code === 'SPOUSE_RESIDENCY_UNCLEAR' ? input.spouse.residencyUnclear : input.spouse.housingSharedBothAbroad;
     if (on && !final.flags.some((f) => f.code === code)) final.flags.push({ code, level: 'review', message: COUPLE_FLAG_TEXT[code] });
   }
+  if (form1116 && !final.flags.some((f) => f.code === 'JOINT_FORM_1116_ESTIMATED')) {
+    final.flags.push({ code: 'JOINT_FORM_1116_ESTIMATED', level: 'estimated', message: 'ESTIMATED: for a married couple I work out one foreign tax credit on one Form 1116 that adds both of your foreign pay and taxes. I found fewer than three IRS documents that say so in plain words, so this is marked estimated. Check it against the Form 1116 instructions.' });
+  }
   final.needsReview = final.flags.some((f) => f.level === 'review');
   const net = final.lines['33'] - final.lines['24c'];
   return { id, label: COUPLE_LABEL[id], available: true, net, refund: final.lines['35a'], owed: final.lines['37'],

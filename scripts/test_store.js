@@ -49,6 +49,9 @@ const answers = {
   check('migrate: current schema kept', migrate({ schema: SCHEMA, savedAt: 'x', answers: { wages: 1 } }).answers.wages === 1);
   check('passcode: short is weak', codeSync(() => checkPasscode('short')) === 'weak');
   check('passcode: mismatch caught', codeSync(() => checkPasscode(PASS, OTHER)) === 'mismatch');
+  check('passcode: 11 characters is weak', codeSync(() => checkPasscode('elevenchars')) === 'weak');
+  check('passcode: 8 digits is weak', codeSync(() => checkPasscode('12345678')) === 'weak');
+  check('passcode: exactly 12 passes', codeSync(() => checkPasscode('twelve chars')) === 'no error');
   check('passcode: good passes', codeSync(() => checkPasscode(PASS, PASS)) === 'no error');
 }
 
@@ -177,6 +180,50 @@ if (!(globalThis.crypto && globalThis.crypto.subtle)) {
     check('delete: other tabs are told once', wiped === 1);
     check('delete: a write in flight cannot land after it', !(await wv.hasSaved()) && !wv.isUnlocked());
     check('delete: a locked vault cannot write', (await wv.resave({ wages: 9 })) === false && !(await wv.hasSaved()));
+  }
+
+  // Owner decision 2026-12-08: 12 characters for new and changed passcodes; an older short save still opens.
+  {
+    const SHORT = 'plumsoup';   // 8 characters: allowed before 2026-12-08
+    const NEWPASS = 'twelve chars!';
+    const many = { ...answers, usDays: ['2026-03-01', '2026-03-02', '2026-03-03'], extra: { a: 1, b: [true, 'x'] } };
+    const b = memoryBackend();
+    // An old save, made the way the earlier version made it (save() now refuses a short passcode).
+    await b.put('answers', await seal(await newSession(SHORT), { schema: SCHEMA, savedAt: 'old', answers: many }));
+    const ov = createVault(b);
+    check('old short save: opens with its short passcode', JSON.stringify((await ov.unlock(SHORT)).answers) === JSON.stringify(many));
+    check('old short save: a change is offered', ov.needsStrongerPasscode() === true);
+    check('old short save: a wrong passcode still fails', (await code(createVault(b).unlock(OTHER))) === 'bad');
+    const untouched = b._dump();
+    check('change: too short refused, save untouched', (await code(ov.changePasscode('elevenchars', 'elevenchars'))) === 'weak' && b._dump() === untouched);
+    check('change: mismatch refused, save untouched', (await code(ov.changePasscode(NEWPASS, SHORT))) === 'mismatch' && b._dump() === untouched);
+    check('change: a locked vault cannot change', (await code(createVault(b).changePasscode(NEWPASS, NEWPASS))) === 'locked' && b._dump() === untouched);
+    await ov.changePasscode(NEWPASS, NEWPASS);
+    check('change: offer is gone afterwards', ov.needsStrongerPasscode() === false && ov.isUnlocked());
+    const after = await createVault(b).unlock(NEWPASS);
+    check('change: every record kept', JSON.stringify(after.answers) === JSON.stringify(many));
+    check('change: the old passcode no longer opens it', (await code(createVault(b).unlock(SHORT))) === 'bad');
+    check('change: stored bytes hide the new passcode', !b._dump().includes(NEWPASS));
+    check('change: key derivation unchanged', JSON.parse(b._dump())[0][1].iter === KDF_ITERATIONS);
+    await ov.resave({ ...many, wages: 1 });
+    check('change: autosave uses the new key', (await createVault(b).unlock(NEWPASS)).answers.wages === 1);
+    const x12 = createVault(b); await x12.unlock(NEWPASS);
+    check('a 12-character unlock offers no change', !x12.needsStrongerPasscode());
+    // A failed write puts the old copy back, intact.
+    const b2 = memoryBackend();
+    await b2.put('answers', await seal(await newSession(SHORT), { schema: SCHEMA, savedAt: 'old', answers: many }));
+    const before2 = b2._dump();
+    let puts = 0;
+    const flaky = { get: (k) => b2.get(k), del: (k) => b2.del(k), wipe: () => b2.wipe(),
+      put: async (k, v) => { puts++; if (puts === 1) { await b2.put(k, { ...v, ct: v.ct.slice(0, -8) + 'AAAAAAAA' }); return; } return b2.put(k, v); } };
+    const fv = createVault(flaky);
+    await fv.unlock(SHORT);
+    check('failed change: reported, not silent', (await code(fv.changePasscode(NEWPASS, NEWPASS))) !== 'no error');
+    check('failed change: old save restored byte for byte', b2._dump() === before2);
+    check('failed change: old passcode still opens it', JSON.stringify((await createVault(b2).unlock(SHORT)).answers) === JSON.stringify(many));
+    check('failed change: still unlocked with the old key, offer remains', fv.isUnlocked() && fv.needsStrongerPasscode());
+    // A new save with a short passcode is refused outright.
+    check('new save: 8 characters refused', (await code(createVault(memoryBackend()).save(SHORT, SHORT, answers))) === 'weak');
   }
 
   // Delete everything.

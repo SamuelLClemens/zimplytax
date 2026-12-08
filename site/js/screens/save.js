@@ -9,7 +9,8 @@ import { passcodeHint } from "../lib/passhint.js";
 
 const WRONG = "That passcode did not work, or the file was changed. Nothing was changed.";
 const MESSAGES = {
-  weak: "Use at least 8 characters.",
+  weak: "That passcode is too short. Use at least 12 characters. A few words with spaces is easy to remember.",
+  locked: "Open your saved answers first, then try again.",
   mismatch: "The two passcodes are not the same.",
   bad: WRONG,
   format: "That is not a ZimplyTax file.",
@@ -90,9 +91,23 @@ export async function save() {
       }));
   }
 
+  // An older save made with a shorter passcode: offer a change, never force it. The old copy stays until the new one is verified.
+  if (saved && vault.isUnlocked() && vault.needsStrongerPasscode()) {
+    const n1 = passField("change-pass", "New passcode (12 or more characters)", "new-password");
+    const n2 = passField("change-pass2", "Type it again", "new-password");
+    blocks.push(panel("Make my passcode stronger",
+      "Your saved answers use a shorter passcode than we ask for now. It still works, and you can keep it. If you want, choose a new one of 12 or more characters. Your saved answers stay as they are until the new lock is checked.",
+      [n1, n2], "Change my passcode", async (p, q) => {
+        await vault.changePasscode(p.value, q.value);
+        p.value = ""; q.value = "";
+        status.lastSaved = new Date();
+        return "Done. Your answers are now locked with the new passcode. Use it the next time you open them.";
+      }));
+  }
+
   // A locked save is never replaced from here: open it first, or delete it on purpose below.
   const mayReplace = !saved || vault.isUnlocked();
-  const a = passField("save-pass", "Choose a passcode (8 or more characters)", "new-password");
+  const a = passField("save-pass", "Choose a passcode (12 or more characters)", "new-password");
   const b = passField("save-pass2", "Type it again", "new-password");
   if (mayReplace) blocks.push(panel(saved ? "Save again with a new passcode" : "Save on this device",
     "Your answers are locked with this passcode and kept only in this browser. I cannot read them, and I cannot reset the passcode. If you forget it, delete the save and start again.",
@@ -104,7 +119,7 @@ export async function save() {
     }));
 
   if (!mayReplace) blocks.push(h("p", { class: "note" }, "Answers are already saved here. Open them above, or delete everything below to start over."));
-  const e1 = passField("export-pass", "Choose a passcode for the file (8 or more characters)", "new-password");
+  const e1 = passField("export-pass", "Choose a passcode for the file (12 or more characters)", "new-password");
   const e2 = passField("export-pass2", "Type it again", "new-password");
   blocks.push(panel("Download a backup file",
     "A locked file you keep yourself, for example to move your answers to another device or address. Only the passcode opens it.",

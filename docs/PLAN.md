@@ -69,6 +69,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 | T9 | Pilot before any lawyer or tax professional (owner, 2026-12-04) | No reviewer exists yet. Every rule needs several cited primary sources; anything with fewer stays UNVERIFIED and is not shipped. The practice banner stays; G1 (Omer Hanegbi or Omri Siri) comes after the pilot |
 | O1 | G2 for now: the owner reviews the golden returns; a visible "estimate, not tax advice" notice stays on the app (owner, 2026-12-04) | No professional is engaged yet. LAUNCH GATE: a paid tax professional (enrolled agent or CPA) checks the app before any public launch |
 | O2 | G1 for now: the owner signs legal items; each ships with a visible disclaimer (owner, 2026-12-04) | Owner decision; Claude still gives no legal advice |
+| O4 | No practice stamp on the form pages; the practice banner stays on every screen until a professional reviews the site (owner decision, 2026-12-08, not reviewed by a lawyer) | Owner decision; users can print clean forms. See `docs/launch-gate.md` section 7 |
 | O3 | Late filing of the 2025 return: later (owner, 2026-12-04) | Finish 2026 first; 2025 needs its own forms, figures and engine data. Backlog entry below |
 | T10 | `site/_headers` sends `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` (audit 2026-12-04, finding E) | Measured live on 2026-12-04: no frame protection, and the header said `strict-origin-when-cross-origin` while the page's meta tag says `no-referrer`. A meta tag cannot forbid framing, so it needs a response header. The CSP itself is unchanged; `scripts/check.py` (network guard) keeps both lines |
 | T8 | Private repo for now | Matches ZimPost; making it public later lets anyone check the privacy promise (owner choice) |
@@ -146,7 +147,7 @@ and 1440) or in test output, PR, then `/handoff`.
 Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (PR 41: the forms screen "left blank" list names only forms that are in the file). Open, no sign-off needed, highest first:
 - F (done in ZT-P2, PR pending): a failed screen now shows an honest error screen (`js/screens/failed.js`, text in `js/lib/failure.js`: what failed, answers kept, what to do next, Try again, no raw error text). "Page not here" stays for unknown addresses. Tests: `scripts/test_failure.js` (CI) and the browser proof `scripts/verify_errors.py` (local).
 - D rest: `check_form_maps.py` (needs pypdf) and the six `verify_*.py` browser proofs do not run in CI.
-- O: add a test that every page of the combined PDF carries the practice stamp (measured by hand: 11 of 11).
+- O: superseded by ZT-STAMP (2026-12-08): the stamp is removed and a test asserts it is absent from every page.
 - J: money fields show bare digits (120000); the review screen shows $120,000.
 - K: at 375 px the calendar is 4,711 px long and the review 4,141 px (28 rows, no groups).
 - L: "What does this mean?" is a plain link, not the "explain it to me" bubble of the brief.
@@ -218,3 +219,4 @@ PIN opens the save, synced passkeys, passcode 15 when this ships, auto-lock time
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.
+- ZT-STAMP: DONE (2026-12-08, owner decision): grey stamp removed from the form pages; banner stays on every screen. PR 64.

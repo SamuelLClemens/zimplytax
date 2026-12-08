@@ -1,0 +1,56 @@
+name: uptime
+# Hourly check of the live site. Opens one issue when it is down, closes it when it recovers.
+# Rollback and backup steps: docs/rollback-and-backup.md
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE_TITLE: "Uptime check failed: zimplytax.com is not answering correctly"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check the live site
+        id: check
+        continue-on-error: true
+        run: python3 -I scripts/uptime_check.py --report "$RUNNER_TEMP/report.txt"
+      - name: Find an open uptime issue
+        id: find
+        run: |
+          n=$(gh issue list --state open --label uptime --json number --jq '.[0].number // empty')
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+      - name: Open or update the issue on failure
+        if: ${{ steps.check.outcome == 'failure' }}
+        run: |
+          body=$(printf 'The hourly check of the live site failed.\n\n%s\n\nRun: %s/%s/actions/runs/%s\n\nWhat to do: docs/rollback-and-backup.md. This issue closes by itself when the check passes again.\n' \
+            "$(cat "$RUNNER_TEMP/report.txt")" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          if [ -n "${{ steps.find.outputs.number }}" ]; then
+            gh issue comment "${{ steps.find.outputs.number }}" --body "$body"
+          else
+            gh label create uptime --description "Live site down" --color B60205 2>/dev/null || true
+            gh issue create --title "$ISSUE_TITLE" --label uptime --body "$body"
+          fi
+      - name: Close the issue on recovery
+        if: ${{ steps.check.outcome == 'success' && steps.find.outputs.number != '' }}
+        run: |
+          gh issue close "${{ steps.find.outputs.number }}" --comment "The check passes again ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Closing."
+      - name: Fail the run when the site is down
+        if: ${{ steps.check.outcome == 'failure' }}
+        run: exit 1

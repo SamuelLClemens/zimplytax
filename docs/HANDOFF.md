@@ -1,6 +1,10 @@
-# Handoff: 2026-12-08 (ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
+# Handoff: 2026-12-08 (ZT-P9 uptime and rollback note; ZT-UNLOCK design; ZT-P10 docs hygiene; ZT-P2 and ZT-P4 merged earlier today)
 
-## ZT-UNLOCK (design only, latest)
+## ZT-P9 (latest)
+- Added `.github/workflows/uptime.yml` (hourly and on demand; checks https://zimplytax.com/ start page and `asset-manifest.json`; one `uptime` issue on failure, closed on recovery; permissions: contents read, issues write; actions pinned by SHA), `scripts/uptime_check.py`, `scripts/test_uptime_check.py` (failure path against a local server, run in `guards.yml`) and `docs/rollback-and-backup.md` (linked from CLAUDE.md). No shipped app file changed.
+- Not exercised for real: opening and closing the issue, the Cloudflare rollback click path, the mirror restore. Scheduled runs pause after 60 days without repo activity.
+
+## ZT-UNLOCK (design only)
 - Shipped `docs/unlock-design.md` and the `docs/PLAN.md` section "Unlock with a passkey (ZT-U)":
   passcode stays a mandatory slot, up to 5 WebAuthn PRF passkey slots, no fake Face ID gate.
 - Verified: `scripts/check.py` all ok; no em dash. Facts with fewer than 3 sources are ESTIMATED.

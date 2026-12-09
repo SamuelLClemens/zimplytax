@@ -1,9 +1,8 @@
 # Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
 
 ## ZT-A5 (sources register, docs only)
-- `docs/tax-rules-2026.md` section 10.1 lists every figure the engine uses (37 sourced lines): 18 meet the owner bar of 10 independent publishers, 19 are ESTIMATED against it (weakest: Israeli city limits 1, Tax Table rule 0). Counts are per publisher, IRS pages count once; a page counts only if opened and the figure seen.
-- No source disagreed with a value in the code. One source pointer is wrong (`feie.defaultHousingDaily` cites a notice that does not print 109.23). `sourceStatus` in the JSON is now stale for the groups that meet the bar. Both are on the owner desk "ZimplyTax ZT-A5"; fixing them touches `site/` (ZT-A1).
-- Not verified: non-IRS pages were read through a summary fetch tool, so those counts need the planned Opus review before they are quoted. Nothing under `site/` or `scripts/` changed.
+- `docs/tax-rules-2026.md` section 10.1: 37 sourced figures, 18 meet the bar of 10 publishers, 19 ESTIMATED (weakest: Israeli city limits 1, Tax Table rule 0). No value disagreed with the code.
+- Open (owner desk "ZimplyTax ZT-A5"): `feie.defaultHousingDaily` cites a notice that does not print 109.23; `sourceStatus` is stale. Both need a `site/` slice. Non-IRS counts were read through a summary tool: Opus review pending.
 
 ## ZT-PY1 (latest)
 - The forms screen now ends with a "Keep this file for next year" panel: plain line, passcode reminder, button to the existing backup download on the save screen (`#/save`). No new storage. ZT-KEEP (PR 69) had already added the same panel on the save screen.

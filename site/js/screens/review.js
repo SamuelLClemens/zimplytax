@@ -35,7 +35,7 @@ export async function review() {
       h("div", {},
         h("h1", { tabindex: "-1" }, done ? "You answered everything!" : "Let's check your answers"),
         h("p", { class: "lead" }, "Tap a row to fix that answer."))),
-    done ? h("p", { class: "cheer-note" }, "Great job. Look it over, then see your result.") : null,
+    done ? h("p", { class: "cheer-note" }, "Great job. Look it over.") : null,
     groups.map(({ g, qs }) => h("section", { class: "answer-group" },
       h("h2", {}, t("review.group." + g)),
       h("ul", { class: "answers" }, qs.map((q) => row(q, answers))))),
@@ -43,6 +43,6 @@ export async function review() {
       open ? h("a", { class: "btn wide", href: "#/interview/" + open.id + "?edit=1" }, "Answer the open questions")
         : h("a", { class: "btn wide", href: "#/result" }, "Show my result"),
       h("div", { class: "link-row" },
-        h("a", { class: "link", href: "#/save" }, "Save my answers on this device"),
+        h("a", { class: "link", href: "#/save" }, "Save on this device"),
         h("a", { class: "link", href: "#/" }, "Back to the start"))));
 }

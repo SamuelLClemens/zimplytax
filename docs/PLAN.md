@@ -283,7 +283,7 @@ Items found in the sessions of this project and in the desk that this file lacke
 - Browser proofs in CI are flaky: on ZT-PY1 (PR 70) two proof steps failed on the first run and passed on a rerun; the cause was not found (slice ZT-A9).
 - `verify_store.py` and `verify_polish.py` serve without `_headers`, so the CSP header is not applied to those runs (was only in the handoff; slice ZT-A9).
 - `verify_polish.py` uses fixed waits (backlog P); `verify_polish.py` is not in CI (slice ZT-A9).
-- The uptime workflow has never opened or closed an issue for real, and the rollback and mirror restore steps were written from the dashboard layout and not run (slice ZT-A13).
+- The uptime workflow opened and closed a real issue on 2026-12-09 (issue 72, drill record in `docs/rollback-and-backup.md`). The Cloudflare rollback and the mirror restore were written from the dashboard layout and are still not run: they wait for the owner yes (slice ZT-A13 part 2).
 - P3b: `zimplytax.zimpost.com` does not resolve (NXDOMAIN on 2026-12-08, `000` on 2026-12-09). The "we moved" notice and redirect wait for an owner DNS step (slice ZT-A4).
 - Owner step: add `www.zimplytax.com` as a custom domain of the Pages project (desk).
 - `security.txt` is absent (404 is correct) and ships only after `security@` forwarding is proven (slice ZT-A11).

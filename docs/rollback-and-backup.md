@@ -17,6 +17,34 @@ expose a user's saved answers. Never ask a user for their data to fix an outage.
 - GitHub pauses scheduled workflows in a repository with no activity for 60 days. Any push or a
   manual run wakes it again. A paused check is silent, so look at the Actions tab once a month.
 
+### Drill record (ZT-A13, 2026-12-09, times in UTC)
+The open and close path was run for real on a throwaway branch. The branch pointed the check at
+the reserved host `uptime-drill.invalid` (it never resolves), and the workflow was started by hand
+with `gh workflow run uptime --ref <branch>`. The branch was deleted afterwards; `main` and the
+live site were not touched.
+- 02:24:01 run 1 started, failed in 32 s (three tries, five seconds apart). Issue 72 opened at
+  02:24:31, label `uptime`, with the report and the run link.
+- 02:25:12 run 2 started (the change was not yet undone), failed. It added a comment to issue 72
+  instead of opening a second issue. This proves the "one issue, many comments" rule.
+- 02:26:33 run 3 started with the real address, passed in 15 s. Issue 72 closed at 02:26:44 by
+  the workflow, with the run link in its closing comment.
+- Measured: down detected to issue open, about 30 s. Recovery run start to issue closed, about
+  11 s. Duration of the whole drill, about 2 min 40 s. In production the hourly schedule adds up
+  to 60 minutes before a failure is seen.
+- Not exercised: the hourly schedule trigger itself (it ran green at 01:18 on 2026-12-09), and a
+  failure caused by a real outage.
+- Gotchas found: a manual run on a branch needs the workflow file on that branch and on the
+  default branch. The check reads its address from the script default (`DEFAULT_BASE`); a test
+  must pass another address in the workflow command, as above.
+
+### Not yet drilled (needs the owner's yes, ZT-A13 part 2)
+- Live rollback in the Cloudflare `zimplytax` project (section 2, fast path): the measured time,
+  and that the live manifest `version` returns to the old value, are still unknown. The "about
+  two minutes" above is an estimate from the dashboard layout.
+- Mirror restore (section 3): the times for `git clone --mirror`, the pack, and `git push --mirror`
+  to a new empty private repository are unknown. The steps were not run.
+Both are written onto the owner desk with the exact steps.
+
 ## 2. Rollback: the site is broken after a release
 Use this when the last release broke the live site. Pick the fast path first.
 

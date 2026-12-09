@@ -233,6 +233,7 @@ try:
             c.value("indexedDB.deleteDatabase('zimplytax')")
             go("#/save", 500)
             ok(f"{tag}: no Lock button before anything is saved", c.value("!!document.getElementById('lock-btn')") is False)
+            c.wait_for("!!document.getElementById('save-pass') && !!document.getElementById('save-pass2')", 60)   # panels are drawn after an async look at the saved copy
             c.value(f"""(()=>{{ const s=(id,v)=>{{const i=document.getElementById(id); i.value=v; i.dispatchEvent(new Event('input',{{bubbles:true}}))}};
                 s('save-pass',{json.dumps(PASS)}); s('save-pass2',{json.dumps(PASS)});
                 [...document.querySelectorAll('form.panel')].find(p=>p.querySelector('h2').textContent==='Save on this device').requestSubmit(); }})()""")

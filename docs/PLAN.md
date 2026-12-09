@@ -277,3 +277,19 @@ Israeli annual report (Form 1301) with Hebrew; state returns starting with the s
 1040-NR for Israelis who are not US persons; zimplytax.com.
 - ZT-STAMP: DONE (2026-12-08, owner decision): grey stamp removed from the form pages; banner stays on every screen. PR 64.
 - ZT-SPOUSE shipped 2026-12-08: a joint return asks the spouse the same questions (ids `sp_*`), works out an own Form 2555 for each spouse and one joint Form 1116 (owner decision L9 "Ask each person"). See `docs/tax-rules-2026.md` "Married couples". Backlog F5, F7, F8 (per-spouse questions) are done by this. Open: the joint Form 1116 is ESTIMATED; separate housing computation; spouse who is neither citizen nor green card holder; the W-2 picture button for the spouse; spouse other income; per-spouse tips and overtime.
+
+## Audit 2026-12-09 harvest (slice ZT-AUD-A; plan in `docs/AUDIT-2026-12-09.md`)
+Items found in the sessions of this project and in the desk that this file lacked. Each leaves only when it ships or the owner drops it.
+- Browser proofs in CI are flaky: on ZT-PY1 (PR 70) two proof steps failed on the first run and passed on a rerun; the cause was not found (slice ZT-A9).
+- `verify_store.py` and `verify_polish.py` serve without `_headers`, so the CSP header is not applied to those runs (was only in the handoff; slice ZT-A9).
+- `verify_polish.py` uses fixed waits (backlog P); `verify_polish.py` is not in CI (slice ZT-A9).
+- The uptime workflow has never opened or closed an issue for real, and the rollback and mirror restore steps were written from the dashboard layout and not run (slice ZT-A13).
+- P3b: `zimplytax.zimpost.com` does not resolve (NXDOMAIN on 2026-12-08, `000` on 2026-12-09). The "we moved" notice and redirect wait for an owner DNS step (slice ZT-A4).
+- Owner step: add `www.zimplytax.com` as a custom domain of the Pages project (desk).
+- `security.txt` is absent (404 is correct) and ships only after `security@` forwarding is proven (slice ZT-A11).
+- Source bar of 10 per figure (owner, 2026-12-08) is not met by any group; the best have 3 to 5 (slice ZT-A5, docs only first).
+- ZT-WORDS: approved plain-words texts must be put into `en.json` and `result.js` after the owner approves (slice ZT-A3).
+- Engine follow-ups from ZT-SPOUSE and ZT-12M: separate housing computation per spouse, spouse who is neither citizen nor green card holder, spouse picture button, spouse other income, per-spouse tips and overtime, trips outside 2026 for the presence test, constants G, backlog H (slice ZT-A15).
+- Form 8938 PDF and the final 2026 Form 1116 (G3) are open (slice ZT-A16, waits for the IRS).
+- Stale branches and 6 worktrees remain, deletion needs the owner (slice ZT-A10).
+- E2 `access-control-allow-origin: *` from Cloudflare Pages is still open (slice ZT-A11).

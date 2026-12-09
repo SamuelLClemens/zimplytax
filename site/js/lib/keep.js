@@ -30,3 +30,7 @@ export const KEEP_SAFARI = "In a Safari tab, Safari may delete this saved copy i
 export function keepAdvice(kind) {
   return { title: KEEP_TITLE, intro: KEEP_INTRO, extra: kind === "safari-tab" ? KEEP_SAFARI : "" };
 }
+
+// The forms screen offers the same backup file (slice ZT-PY1). No new storage: the button only opens the save screen.
+export const KEEP_FORMS_INTRO = "When you are done, keep a backup file of your answers for next year. It is locked with your passcode, it stays on your own device, and nothing is sent anywhere. You choose what to keep next year. Remember your passcode: I cannot reset it, and without it the file cannot be opened.";
+export const KEEP_FORMS_BUTTON = "Download my backup file";

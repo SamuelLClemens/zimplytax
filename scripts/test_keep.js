@@ -1,6 +1,6 @@
 // Tests for keeping saved answers (slice ZT-KEEP): browser kind, the persistent-storage request, the advice text.
 // Run: `node scripts/test_keep.js` or `jsc -m scripts/test_keep.js` from the repo root. Fictional inputs only.
-import { browserKind, requestPersist, keepAdvice, KEEP_TITLE, KEEP_SAFARI } from '../site/js/lib/keep.js';
+import { browserKind, requestPersist, keepAdvice, KEEP_TITLE, KEEP_SAFARI, KEEP_FORMS_INTRO, KEEP_FORMS_BUTTON } from '../site/js/lib/keep.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const out = (s) => (isJsc ? print(s) : console.log(s));
@@ -26,6 +26,7 @@ check('Android Chrome', browserKind({ userAgent: ANDROID }, false) === 'other');
 check('Firefox', browserKind({ userAgent: FIREFOX }, false) === 'other');
 check('missing navigator does not throw', browserKind(undefined, false) === 'other');
 
+check('forms screen text names the passcode, the device and next year', /passcode/.test(KEEP_FORMS_INTRO) && /device/.test(KEEP_FORMS_INTRO) && /next year/.test(KEEP_FORMS_INTRO) && KEEP_FORMS_BUTTON.length > 0);
 (async () => {
   check('no storage API: unsupported', (await requestPersist(undefined)) === 'unsupported');
   check('no persist function: unsupported', (await requestPersist({})) === 'unsupported');

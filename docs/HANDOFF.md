@@ -1,6 +1,10 @@
 # Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
 
-## ZT-PRIOR (design only, latest)
+## ZT-PY1 (latest)
+- The forms screen now ends with a "Keep this file for next year" panel: plain line, passcode reminder, button to the existing backup download on the save screen (`#/save`). No new storage. ZT-KEEP (PR 69) had already added the same panel on the save screen.
+- Proof: `scripts/verify_interview.py site OUT` ALL PASS at 1440 and 375 px (panel, 44 px tap target, no horizontal scroll, 58 requests all same-origin); `jsc -m scripts/test_keep.js` passes. Run it with `site` as the first argument, not the repo root. Next: ZT-PY2 (after ZT-U1).
+
+## ZT-PRIOR (design only)
 - `docs/prior-year-design.md`: start next year from last year's forms. The encrypted backup file is the main path; PDFs and photos are read on the device only, in a Worker with caps; values are kept, never files or identity data; each carried value needs Keep, Change or Remove. Build slices ZT-PY1 to ZT-PY7 and the "Owner decisions of 2026-12-08" section are in `docs/PLAN.md` (ZT-STAMP PR 64 and ZT-12M PR 65 shipped).
 - Verified: `check.py` ok; no em dash; Form 2555 lines 6a to 6d read from the repo PDF. Docs only, nothing renders.
 - Not done: no carry rule (T10 to T15) reaches the 10-source bar; it must before ZT-PY4 uses them. Owner questions 1 to 4 and legal points L-PY1 to L-PY5 are on the desk, "ZimplyTax ZT-PRIOR".

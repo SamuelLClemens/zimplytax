@@ -5,11 +5,12 @@ Usage: python3 -I scripts/verify_shell.py <site_dir> <out_dir>"""
 import json, shutil, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http, read_netlog
 
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 SRV = OUT / "srv"
+HDR = SITE / "_headers"   # the real Cloudflare Pages headers (CSP included) are applied to every proof
 shutil.rmtree(SRV, ignore_errors=True)
 shutil.copytree(SITE, SRV)
 NETLOG = OUT / "netlog.json"
@@ -21,8 +22,7 @@ def ok(name, cond, detail=""):
     results.append((name, bool(cond), detail))
 
 def serve():
-    p = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1",
-                          "--directory", str(SRV)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().parent / "headers_server.py"), str(port), str(SRV), str(HDR)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     wait_http(BASE)
     return p
 
@@ -210,24 +210,10 @@ finally:
     server.terminate()
 
 # Every URL Chrome touched (page, service worker, anything), from the net log.
-text = NETLOG.read_text(errors="replace")
-if not text.rstrip().endswith("}"):
-    text = text.rstrip().rstrip(",") + "]}"
-# Chrome may be stopped mid-write: the last event is then cut off (CI run, 2026-12-08, 35 MB log). Drop whole
-# trailing events, one per line, until the rest parses.
-log = None
-for _ in range(200):
-    try:
-        log = json.loads(text)
-        break
-    except json.JSONDecodeError:
-        cut = text.rstrip().rstrip(",").rfind("},\n")
-        if cut < 0:
-            raise
-        text = text[:cut + 1] + "]}"
+events = read_netlog(NETLOG)
 ORIGIN = BASE.rstrip("/")
 app_urls, chrome_own = set(), set()
-for ev in log.get("events", []):
+for ev in events:
     p = ev.get("params") or {}
     u = p.get("url")
     if not (isinstance(u, str) and u.startswith(("http://", "https://", "ws://", "wss://"))):

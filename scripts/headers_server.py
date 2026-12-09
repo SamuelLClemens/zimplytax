@@ -1,11 +1,12 @@
 """Static server that applies the rules of a Cloudflare Pages `_headers` file, for local proofs.
-Usage: python3 -I scripts/headers_server.py PORT DIR
+Usage: python3 -I scripts/headers_server.py PORT DIR [HEADERS_FILE]   (default: DIR/_headers)
 Supports the subset `site/_headers` uses: one `/*` block, `Name: value` lines, and `! Name` (detach, so the
 header is not sent). The `_headers` file itself is not served, as on Pages."""
 import http.server, sys
 from pathlib import Path
 
 port, root = int(sys.argv[1]), Path(sys.argv[2]).resolve()
+HEADERS = Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else root / "_headers"
 
 def rules(path):
     send, detach = [], set()
@@ -21,7 +22,9 @@ def rules(path):
                 send.append((name.strip(), value.strip()))
     return send, detach
 
-SEND, DETACH = rules(root / "_headers")
+if not HEADERS.exists():
+    sys.exit("headers file not found: %s (a proof without the real headers is not allowed)" % HEADERS)
+SEND, DETACH = rules(HEADERS)
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):

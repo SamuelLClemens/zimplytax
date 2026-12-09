@@ -112,6 +112,48 @@ class CDP:
         self.value(f"new Promise(r => setTimeout(r, {int(ms)}))", wait=True)
 
 
+def _wait_for(self, expression, timeout=60, step=0.1):
+    """Poll a page expression (a promise is awaited) until it is truthy. A navigation in the middle of a poll is not
+    an error, it just means the page is not ready yet. Returns True, or False when the time ran out."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            if self.value(expression, wait=True) is True:
+                return True
+        except (RuntimeError, ConnectionError) as e:
+            if "navigated" not in str(e) and "Cannot find context" not in str(e) and "context was destroyed" not in str(e):
+                raise
+        time.sleep(step)
+    return False
+
+
+def _go(self, url=None, reload=False, ready="true", timeout=120):
+    """Navigate (or reload) and wait on state, not on a fixed sleep: the old document is marked first, so the wait
+    cannot be satisfied by it; then the new one must be complete and satisfy `ready` (a page expression)."""
+    try:
+        self.value("window.__zt_old = 1")
+    except (RuntimeError, ConnectionError):
+        pass
+    same_document = False
+    if not reload:
+        try:
+            same_document = self.value("location.href.split('#')[0]") == url.split("#")[0]
+        except (RuntimeError, ConnectionError):
+            pass
+    if reload:
+        self.call("Page.reload")
+    else:
+        self.call("Page.navigate", url=url)
+    # a change of the hash only keeps the same document, so there is no new one to wait for
+    gone = "true" if same_document else "typeof window.__zt_old === 'undefined'"
+    if not self.wait_for(f"document.readyState === 'complete' && {gone} && ({ready})", timeout):
+        raise TimeoutError(f"page not ready after {timeout}s: {url or 'reload'}")
+
+
+CDP.wait_for = _wait_for
+CDP.go = _go
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -147,14 +189,40 @@ def start_chrome(profile=None, extra=None):
     return chrome, profile, own_profile, CDP(target["webSocketDebuggerUrl"])
 
 
-def stop_chrome(chrome, profile, own_profile):
+def stop_chrome(chrome, profile, own_profile, grace=120):
+    """Ask Chrome to quit and give it time to flush: with --log-net-log it writes a file of tens of MB on the way
+    out, and a kill after a few seconds leaves that file cut in the middle of an event (audit ZT-A9)."""
     chrome.terminate()
     try:
-        chrome.wait(timeout=8)
+        chrome.wait(timeout=grace)
     except Exception:
         chrome.kill()
+        chrome.wait()
+        print("WARNING: Chrome did not quit within %ss and was killed; its net log may be cut" % grace, flush=True)
     if own_profile:
         shutil.rmtree(profile, ignore_errors=True)
+
+
+def read_netlog(path):
+    """Events of a Chrome net log written after stop_chrome. A complete file parses as it is. Only if Chrome had to be
+    killed is the last event cut: whole trailing events are dropped and a warning is printed, never silently."""
+    text = Path(path).read_text(errors="replace")
+    if not text.rstrip().endswith("}"):
+        text = text.rstrip().rstrip(",") + "]}"
+    dropped = 0
+    for _ in range(500):
+        try:
+            events = json.loads(text).get("events", [])
+            if dropped:
+                print("WARNING: net log was cut; dropped %d trailing events" % dropped, flush=True)
+            return events
+        except json.JSONDecodeError:
+            cut = text.rstrip().rstrip(",").rfind("},\n")
+            if cut < 0:
+                raise
+            text = text[:cut + 1] + "]}"
+            dropped += 1
+    raise ValueError("net log could not be repaired")
 
 
 def shot(cdp, path, width, height):

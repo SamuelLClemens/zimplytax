@@ -7,7 +7,7 @@ Usage: python3 -I scripts/verify_w2.py <site_dir> <out_dir>   (needs the tool sa
 import json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http, read_netlog
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
@@ -108,12 +108,9 @@ finally:
     server.terminate()
 
 # Every URL Chrome touched, workers included, from the net log (page events miss worker requests).
-text = NETLOG.read_text(errors="replace")
-if not text.rstrip().endswith("}"):
-    text = text.rstrip().rstrip(",") + "]}"
 ORIGIN = BASE.rstrip("/")
 app_urls, chrome_own = set(), set()
-for ev in json.loads(text).get("events", []):
+for ev in read_netlog(NETLOG):
     p = ev.get("params") or {}
     u = p.get("url")
     if not (isinstance(u, str) and u.startswith(("http://", "https://", "ws://", "wss://"))):

@@ -14,7 +14,7 @@ ROOT, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 port = free_port()
 BASE = f"http://127.0.0.1:{port}/site/"
-server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(ROOT)],
+server = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().parent / "headers_server.py"), str(port), str(ROOT), str(ROOT / "site" / "_headers")],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 wait_http(BASE)
 chrome, prof, own, c = start_chrome(extra=["--disable-background-networking", "--disable-component-update", "--no-pings"])
@@ -101,7 +101,7 @@ def key(k, code, vk):
 def tab_walk(tag, limit=24):
     stops, last, bad_ring, bad_order = 0, -1, [], False
     for _ in range(limit):
-        key("Tab", "Tab", 9); c.sleep(30)
+        key("Tab", "Tab", 9)
         i = c.value(TABBABLES)
         if not isinstance(i, int) or i < 0 or i <= last:
             break
@@ -111,8 +111,13 @@ def tab_walk(tag, limit=24):
     ok(f"{tag}: Tab follows the page order, {stops} stops", stops >= 1 and not c.value(POSITIVE) and last >= 0)
     ok(f"{tag}: every Tab stop shows a focus ring", not bad_ring, bad_ring)
 
+FRAME = "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+def frame():
+    """Two animation frames: whatever the page was going to draw for the last action has been drawn."""
+    c.value(FRAME, wait=True)
+
 def hold_still():
-    c.sleep(200)
+    frame()
 
 try:
     c.call("Runtime.enable"); c.call("Log.enable"); c.call("Page.enable"); c.call("Network.enable")
@@ -122,12 +127,17 @@ try:
         c.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": scheme},
                {"name": "prefers-reduced-motion", "value": "reduce" if reduce else "no-preference"}])
 
+    VIEW_READY = "!!document.querySelector('#view h1')"
     def load(path):
-        c.call("Page.navigate", url=BASE + path); c.sleep(1100)
-        c.call("Page.reload"); c.sleep(1100)
+        c.go(BASE + path, ready=VIEW_READY)
+        c.go(reload=True, ready=VIEW_READY)
 
-    def go(h, wait=500):
-        c.value(f"location.hash={json.dumps(h)}"); c.sleep(wait)
+    def go(h, wait=None):
+        # waits on state (the hash is the page's, a heading is drawn, two frames passed), not on a fixed time
+        c.value(f"location.hash={json.dumps(h)}")
+        if not c.wait_for(f"location.hash === {json.dumps(h)} && {VIEW_READY}", 90):
+            raise TimeoutError("screen not drawn: " + h)
+        frame()
 
     SCREENS = [("welcome", "#/"), ("q-choice", "#/interview/status"), ("q-money", "#/interview/wages"), ("q-accounts", "#/interview/accounts"),
                ("q-calendar", "#/interview/usDays"), ("review", "#/review"), ("result", "#/result"), ("w2", "#/w2?new=1"),
@@ -168,7 +178,7 @@ try:
                     ok(f"{t}: the heading has focus", c.value("document.activeElement && document.activeElement.tagName") == "H1", c.value("document.activeElement.tagName"))
                 full = c.value("document.documentElement.scrollHeight")
                 c.call("Emulation.setDeviceMetricsOverride", width=w, height=min(max(hgt, full), 4000), deviceScaleFactor=1, mobile=mobile)
-                c.sleep(120); shot(c, OUT / f"{name}-{w}-{scheme}.png", w, min(max(hgt, full), 4000))
+                frame(); shot(c, OUT / f"{name}-{w}-{scheme}.png", w, min(max(hgt, full), 4000))
                 c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
                 if name in ("welcome", "q-choice", "q-money", "review", "save", "privacy"):
                     go(hash_, 400)   # fresh render so focus starts on the heading
@@ -176,38 +186,44 @@ try:
             # moods
             go("#/", 300); ok(f"{tag}: welcome guide is happy", c.value("document.querySelector('#view img.guide').dataset.mood") == "happy")
             go("#/interview/status", 300)
-            c.value("document.querySelector('.link-btn').click()"); c.sleep(100)
+            c.value("document.querySelector('.link-btn').click()"); frame()
             ok(f"{tag}: guide thinks while the explain bubble is open", c.value("document.querySelector('.progress-row img.guide').dataset.mood") == "think")
-            c.value("document.querySelector('.link-btn').click()"); c.sleep(100)
+            c.value("document.querySelector('.link-btn').click()"); frame()
             ok(f"{tag}: guide is happy again when it closes", c.value("document.querySelector('.progress-row img.guide').dataset.mood") == "happy")
             go("#/zzz", 300); ok(f"{tag}: not-found guide thinks", c.value("document.querySelector('#view img.guide').dataset.mood") == "think")
             # an empty required answer: the error is announced and the field gets focus and aria-invalid
             go("#/interview/wages", 400)
-            c.value("(()=>{const i=document.getElementById('answer'); i.value=''; document.querySelector('form.question').requestSubmit()})()"); c.sleep(200)
+            c.value("(()=>{const i=document.getElementById('answer'); i.value=''; document.querySelector('form.question').requestSubmit()})()"); c.wait_for("!!document.getElementById('answer-error') && !!document.getElementById('answer-error').textContent", 10); frame()
             ok(f"{tag}: an error is in a live region, the field has focus and aria-invalid",
                c.value("document.getElementById('answer-error').getAttribute('role')") == "alert" and bool(c.value("document.getElementById('answer-error').textContent"))
                and c.value("document.activeElement.id") == "answer" and c.value("document.activeElement.getAttribute('aria-invalid')") == "true")
             ok(f"{tag}: radio group is named by the question", c.value("(()=>{location.hash='#/interview/status'; return 1})()") == 1)
-            c.sleep(300)
+            c.wait_for("location.hash === '#/interview/status' && !!document.querySelector('fieldset.choices')", 10)
             ok(f"{tag}: radio group fieldset has an accessible name", c.value("document.querySelector('fieldset.choices').getAttribute('aria-labelledby')") == "q-title")
 
             # finishing the questions: last question submitted -> review celebrates
             last = c.value("""(async () => { const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
                 const g = await A.loadGraph(); const v = I.visibleQuestions(g, A.getAnswers()); return v[v.length - 1].id; })()""", wait=True)
             go("#/interview/" + str(last), 500)
-            c.value("document.querySelector('form.question').requestSubmit()"); c.sleep(450)
-            ok(f"{tag}: finishing the questions celebrates on the review screen", c.value("location.hash") == "#/review"
-               and c.value("document.querySelectorAll('.confetti i').length") == 18 and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer"
-               and "answered everything" in c.value("document.querySelector('h1').textContent"), c.value("location.hash"))
+            c.wait_for("document.querySelectorAll('.confetti').length === 0", 20)   # a burst from an earlier screen lives 3.2 s
+            # The burst lives 3.2 s and a slow runner can stall the page longer than that, so polling can miss it:
+            # an observer inside the page records the moment it is added.
+            c.value("window.__conf = null; new MutationObserver((m, o) => { const b = document.querySelector('.confetti'); if (b && b.querySelectorAll('i').length === 18) { window.__conf = { hash: location.hash }; o.disconnect(); } }).observe(document.body, { childList: true, subtree: true })")
+            c.value("document.querySelector('form.question').requestSubmit()")
+            c.wait_for("!!window.__conf", 60)
+            celebrated = c.wait_for("location.hash === '#/review' && document.querySelector('#view img.guide').dataset.mood === 'cheer' && document.querySelector('h1').textContent.includes('answered everything') && (document.getElementById('announce').textContent || '').includes('answered')", 30) \
+                and c.value("!!window.__conf")
+            ok(f"{tag}: finishing the questions celebrates on the review screen", celebrated,
+               c.value("[location.hash, document.querySelectorAll('.confetti i').length, document.querySelectorAll('.confetti').length, document.querySelector('#view img.guide').dataset.mood, document.querySelector('h1').textContent]"))
             ok(f"{tag}: the announcement region says so", "answered" in (c.value("document.getElementById('announce').textContent") or ""))
             shot(c, OUT / f"finished-{w}-{scheme}.png", w, hgt)
 
             # reduced motion: no confetti, no loops
-            media(scheme, reduce=True); c.sleep(100)
+            media(scheme, reduce=True); frame()
             go("#/", 300)
             ok(f"{tag}: reduced motion stops the guide bobbing", c.value("getComputedStyle(document.querySelector('#view img.guide')).animationName") == "none")
             go("#/interview/" + str(last), 400)
-            c.value("document.querySelector('form.question').requestSubmit()"); c.sleep(300)
+            c.value("document.querySelector('form.question').requestSubmit()"); c.wait_for("location.hash === '#/review'", 15); frame()
             vis = c.value("(()=>{const b=document.querySelector('.confetti'); return b ? getComputedStyle(b).display : 'none'})()")
             ok(f"{tag}: reduced motion hides the confetti", vis == "none", vis)
             ok(f"{tag}: reduced motion shortens transitions", float(c.value("parseFloat(getComputedStyle(document.querySelector('a.btn, .btn') || document.body).transitionDuration) || 0")) <= 0.001)
@@ -217,21 +233,23 @@ try:
             c.value("indexedDB.deleteDatabase('zimplytax')")
             go("#/save", 500)
             ok(f"{tag}: no Lock button before anything is saved", c.value("!!document.getElementById('lock-btn')") is False)
+            c.wait_for("!!document.getElementById('save-pass') && !!document.getElementById('save-pass2')", 60)   # panels are drawn after an async look at the saved copy
             c.value(f"""(()=>{{ const s=(id,v)=>{{const i=document.getElementById(id); i.value=v; i.dispatchEvent(new Event('input',{{bubbles:true}}))}};
                 s('save-pass',{json.dumps(PASS)}); s('save-pass2',{json.dumps(PASS)});
                 [...document.querySelectorAll('form.panel')].find(p=>p.querySelector('h2').textContent==='Save on this device').requestSubmit(); }})()""")
-            c.sleep(2500)
-            go("#/privacy", 300); go("#/save", 500)
+            c.wait_for("(async()=>(await import('./js/lib/saved.js')).vault.isUnlocked())()", 60)
+            go("#/privacy"); go("#/save")
+            c.wait_for("!!document.getElementById('lock-btn')", 30)
             ok(f"{tag}: Lock button shows while unlocked", c.value("!!document.getElementById('lock-btn')") is True)
             ok(f"{tag}: Lock button is a 44 px tap", c.value("document.getElementById('lock-btn').getBoundingClientRect().height") >= 44)
             before = c.value("""new Promise((res)=>{const r=indexedDB.open('zimplytax'); r.onsuccess=()=>{const g=r.result.transaction('vault').objectStore('vault').get('answers'); g.onsuccess=()=>{r.result.close(); res(JSON.stringify(g.result))}}})""", wait=True)
-            c.value("document.getElementById('lock-btn').click()"); c.sleep(700)
+            c.value("document.getElementById('lock-btn').click()"); c.wait_for("!document.getElementById('lock-btn') && document.activeElement.tagName === 'H1' && (document.querySelector('[data-live]').textContent || '').includes('Locked')", 30); frame()
             ok(f"{tag}: Lock locks the vault", c.value("(async()=>(await import('./js/lib/saved.js')).vault.isUnlocked())()", wait=True) is False)
             ok(f"{tag}: Lock button is gone and the open-my-answers panel is back", c.value("!document.getElementById('lock-btn')") is True
                and "Open what I saved" in c.value("document.getElementById('view').innerText"))
             ok(f"{tag}: Lock moves focus to the heading and says it is locked", c.value("document.activeElement.tagName") == "H1"
                and "Locked" in c.value("document.querySelector('[data-live]').textContent"))
-            c.value("(async()=>(await import('./js/lib/answers.js')).setAnswer('wages', 99999))()", wait=True); c.sleep(1500)
+            c.value("(async()=>(await import('./js/lib/answers.js')).setAnswer('wages', 99999))()", wait=True); c.sleep(1000)   # absence check: locked means no write is scheduled; one quiet period longer than the 400 ms autosave delay
             after = c.value("""new Promise((res)=>{const r=indexedDB.open('zimplytax'); r.onsuccess=()=>{const g=r.result.transaction('vault').objectStore('vault').get('answers'); g.onsuccess=()=>{r.result.close(); res(JSON.stringify(g.result))}}})""", wait=True)
             ok(f"{tag}: after Lock a change is not written to the saved copy", before == after and "99999" not in str(after))
             shot(c, OUT / f"save-locked-{w}-{scheme}.png", w, hgt)
@@ -242,12 +260,12 @@ try:
         c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
         load("#/")
         c.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 44, "right": 44})
-        c.sleep(300)
+        frame()
         ok(f"{w}: practice banner clears the top inset", c.value("parseFloat(getComputedStyle(document.querySelector('.practice')).paddingTop)") >= 55)
         ok(f"{w}: footer clears the bottom inset", c.value("parseFloat(getComputedStyle(document.querySelector('.foot')).paddingBottom)") >= 50)
         ok(f"{w}: content clears the side insets", c.value("document.querySelector('main').getBoundingClientRect().left") >= 44
            and c.value("document.documentElement.clientWidth - document.querySelector('main').getBoundingClientRect().right") >= 44)
-        c.value("document.getElementById('update').hidden = false"); c.sleep(150)
+        c.value("document.getElementById('update').hidden = false"); frame()
         r = c.value("(()=>{const b=document.getElementById('update').getBoundingClientRect(); return [b.left, innerWidth - b.right, innerHeight - b.bottom]})()")
         ok(f"{w}: the update bar clears the insets", r[0] >= 44 and r[1] >= 44 and r[2] >= 34, r)
         shot(c, OUT / f"safe-area-{w}.png", w, hgt)

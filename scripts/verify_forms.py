@@ -10,6 +10,7 @@ from cdp import start_chrome, stop_chrome, free_port, wait_http
 ROOT, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 SRV = OUT / "srv"
+HDR = ROOT / "site" / "_headers"   # the real Cloudflare Pages headers (CSP included) are applied to every proof
 shutil.rmtree(SRV, ignore_errors=True)
 shutil.copytree(ROOT / "site", SRV)
 (SRV / "golden").mkdir()
@@ -22,7 +23,7 @@ shutil.copy(ROOT / "scripts" / "forms_harness.js", SRV / "forms_harness.js")
 (SRV / "harness.html").write_text('<!doctype html><meta charset="utf-8"><script type="module" src="forms_harness.js"></script>')
 port = free_port()
 BASE = f"http://127.0.0.1:{port}/"
-server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(SRV)],
+server = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().parent / "headers_server.py"), str(port), str(SRV), str(HDR)],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 wait_http(BASE)
 chrome, prof, own, c = start_chrome(extra=["--disable-background-networking", "--disable-component-update", "--no-pings"])

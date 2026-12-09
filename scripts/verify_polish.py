@@ -111,6 +111,113 @@ def tab_walk(tag, limit=24):
     ok(f"{tag}: Tab follows the page order, {stops} stops", stops >= 1 and not c.value(POSITIVE) and last >= 0)
     ok(f"{tag}: every Tab stop shows a focus ring", not bad_ring, bad_ring)
 
+# Every control a finger can hit, nothing exempt (calendar days, radio rows and file pickers included): 44 px both ways for
+# buttons, inputs and rows; links need 44 px of height (a text link is as wide as its words).
+TAPS = """(() => { const out = [];
+  const seen = new Set();
+  for (const e of document.querySelectorAll('#view a[href],#view button,#view input:not([type=hidden]):not([type=radio]),#view select,#view textarea,#view label.choice,#view summary,#view [role=button]')) {
+    if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || seen.has(e)) continue; seen.add(e);
+    if (e.closest('.sr-only') || e.classList.contains('file-in')) continue;   // file-in: a 1 px input the visible buttons open; not a target
+    const t = e;
+    const r = t.getBoundingClientRect(); const needW = t.tagName !== 'A';
+    if (r.height < 43.5 || (needW && r.width < 43.5)) out.push([(t.getAttribute('aria-label') || t.textContent || t.id || t.className).trim().slice(0, 24), Math.round(r.width), Math.round(r.height)]);
+  }
+  return out; })()"""
+
+def audit(t, w, sweep=False):
+    """Per screen: no sideways scroll, taps, text contrast, names. Shared by the fixed screens and the question sweep."""
+    sw = c.value("document.documentElement.scrollWidth")
+    ok(f"{t}: no sideways scroll", sw <= w, sw)
+    small = c.value(TAPS)
+    ok(f"{t}: taps 44 px or more", not small, small)
+    bad = c.value(CONTRAST)
+    ok(f"{t}: text contrast", not bad, bad[:4] if isinstance(bad, list) else bad)
+    st = c.value(STRUCTURE)
+    ok(f"{t}: names, ids, headings", st == [], st)
+
+def key(k, code, vk, text=None):
+    for t in ("keyDown", "keyUp"):
+        extra = {"text": text} if (text and t == "keyDown") else {}
+        c.call("Input.dispatchKeyEvent", type=t, key=k, code=code, windowsVirtualKeyCode=vk, **extra)
+
+def tab_to(pred_js, limit=90):
+    """Press Tab until the focused element satisfies the page expression; fails (False) on a trap or a missing stop."""
+    for _ in range(limit):
+        key("Tab", "Tab", 9)
+        if c.value(f"(() => {{ const a = document.activeElement; return !!a && a !== document.body && ({pred_js}); }})()"):
+            return True
+    return False
+
+KEYS_T = {"status": "single", "taxpayerAge65": False, "taxpayerBlind": False, "canBeClaimedAsDependent": False, "qualifyingChildren": 0,
+    "otherDependents": 0, "wages": 120000, "federalWithholding": 5000, "socialSecurityTaxWithheld": 7440, "medicareTaxWithheld": 1740,
+    "medicareWages": 120000, "qualifiedTipsOrOvertime": False, "citizenship": "citizen", "taxableInterest": 0, "estimatedTaxPayments": 0,
+    "taxHomeForeign": True, "test": "bfr", "qualifyingDays": 365, "totalWorkdays": 250, "usWorkdays": 0, "claimHousing": False,
+    "israeliTax": 0, "ftcCarryover": 0, "lastState": "other", "foreignTrust": False, "travelDaysLost": 0}
+
+def keyboard_run(tag):
+    """The whole interview with the keyboard only: Tab, arrows, Space, Enter and typed text. No mouse, no script clicks."""
+    steps, problems = 0, []
+    for _ in range(90):
+        h = c.value("location.hash")
+        if h == "#/review":
+            break
+        qid = h.split("/interview/")[1].split("?")[0] if "/interview/" in h else None
+        if qid is None:
+            problems.append("left the interview: " + str(h)); break
+        c.wait_for("!!document.querySelector('form.question') && document.activeElement && document.activeElement.tagName === 'H1'", 15)
+        kind = c.value("document.querySelector('fieldset.choices') ? 'choice' : document.querySelector('.calendar') ? 'calendar' : document.querySelector('.acct-list') ? 'accounts' : document.getElementById('answer') ? 'text' : 'info'")
+        if kind == "choice":
+            vals = c.value("[...document.querySelectorAll('fieldset.choices input')].map(i => i.value)")
+            want = KEYS_T.get(qid)
+            want = ("yes" if want else "no") if isinstance(want, bool) else want
+            if want not in vals:
+                problems.append(f"{qid}: no answer planned"); break
+            if not tab_to("a.type === 'radio'"):
+                problems.append(f"{qid}: radios not reachable by Tab"); break
+            if vals.index(want) == 0:
+                key(" ", "Space", 32, " ")          # Tab only focuses a radio group; Space picks the focused one
+            for _i in range(vals.index(want)):
+                key("ArrowDown", "ArrowDown", 40)   # an arrow moves and picks
+            if c.value("document.querySelector('fieldset.choices input:checked') && document.querySelector('fieldset.choices input:checked').value") != want:
+                problems.append(f"{qid}: arrow keys did not choose {want}"); break
+        elif kind == "text":
+            if qid not in KEYS_T:
+                problems.append(f"{qid}: no answer planned"); break
+            if not tab_to("a.id === 'answer'"):
+                problems.append(f"{qid}: field not reachable by Tab"); break
+            c.call("Input.insertText", text=str(KEYS_T[qid]))
+        elif kind == "calendar":
+            if not tab_to("a.textContent === 'Later'"):
+                problems.append("calendar: Later not reachable"); break
+            for _i in range(2):
+                key("Enter", "Enter", 13, "\r")
+            for day in ("March 2", "March 3"):
+                if not tab_to(f"a.getAttribute('aria-label') === '{day}'"):
+                    problems.append(f"calendar: {day} not reachable"); break
+                key(" ", "Space", 32, " ")
+            if c.value("document.querySelectorAll('.cal-day[aria-pressed=true]').length") != 2:
+                problems.append("calendar: Space did not pick two days"); break
+        elif kind == "accounts":
+            if not tab_to("a.textContent === 'Add another account'"):
+                problems.append("accounts: add button not reachable"); break
+            key("Enter", "Enter", 13, "\r")
+            c.call("Input.insertText", text="Example Bank")
+            if not tab_to("a.id === 'acct0m'"):
+                problems.append("accounts: balance not reachable"); break
+            c.call("Input.insertText", text="18000")
+        if not tab_to("a.type === 'submit'"):
+            problems.append(f"{qid}: Next not reachable by Tab"); break
+        before = c.value("location.hash")
+        key("Enter", "Enter", 13, "\r")
+        if not c.wait_for(f"location.hash !== {json.dumps(before)}", 15):
+            msg = c.value("(document.getElementById('answer-error') || {}).textContent")
+            problems.append(f"{qid}: Enter on Next did not move on ({msg})"); break
+        steps += 1
+    ok(f"{tag}: the whole interview runs by keyboard alone, {steps} screens, ends on the review screen",
+       not problems and c.value("location.hash") == "#/review", problems or c.value("location.hash"))
+    got = c.value("""(async () => { const A = await import('./js/lib/answers.js'); const a = A.getAnswers(); return JSON.stringify([a.status, a.wages, a.citizenship, a.test, a.usDays, a.accounts && a.accounts.length, a.lastState]); })()""", wait=True)
+    ok(f"{tag}: the keyboard answers landed in the stored answers", got == json.dumps(["single", 120000, "citizen", "bfr", ["2026-03-02", "2026-03-03"], 1, "other"], separators=(",", ":")), got)
+
 FRAME = "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
 def frame():
     """Two animation frames: whatever the page was going to draw for the last action has been drawn."""
@@ -165,15 +272,7 @@ try:
             for name, hash_ in SCREENS:
                 go(hash_, 700 if name in ("result", "w2") else 500)
                 t = f"{tag} {name}"
-                sw = c.value("document.documentElement.scrollWidth")
-                ok(f"{t}: no sideways scroll", sw <= w, sw)
-                small = c.value("""[...document.querySelectorAll('#view a,#view button,#view input:not([type=radio]):not([type=file]),#view label.choice')].filter(e=>e.offsetParent && !e.classList.contains('cal-day'))
-                    .map(e=>[(e.textContent||e.id).trim().slice(0,24), Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)""")
-                ok(f"{t}: taps 44 px or more", not small, small)
-                bad = c.value(CONTRAST)
-                ok(f"{t}: text contrast", not bad, bad[:4] if isinstance(bad, list) else bad)
-                st = c.value(STRUCTURE)
-                ok(f"{t}: names, ids, headings", st == [], st)
+                audit(t, w)
                 if name != "w2":
                     ok(f"{t}: the heading has focus", c.value("document.activeElement && document.activeElement.tagName") == "H1", c.value("document.activeElement.tagName"))
                 full = c.value("document.documentElement.scrollHeight")
@@ -183,6 +282,12 @@ try:
                 if name in ("welcome", "q-choice", "q-money", "review", "save", "privacy"):
                     go(hash_, 400)   # fresh render so focus starts on the heading
                     tab_walk(t)
+            # every interview question screen, with the invented person seeded so that all of them are visible
+            qids = c.value("""(async () => { const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
+                const g = await A.loadGraph(); return I.visibleQuestions(g, A.getAnswers()).map((q) => q.id); })()""", wait=True)
+            for qid in qids:
+                go("#/interview/" + qid, 300)
+                audit(f"{tag} question {qid}", w)
             # moods
             go("#/", 300); ok(f"{tag}: welcome guide is happy", c.value("document.querySelector('#view img.guide').dataset.mood") == "happy")
             go("#/interview/status", 300)
@@ -254,6 +359,14 @@ try:
             ok(f"{tag}: after Lock a change is not written to the saved copy", before == after and "99999" not in str(after))
             shot(c, OUT / f"save-locked-{w}-{scheme}.png", w, hgt)
             c.value("indexedDB.deleteDatabase('zimplytax')")
+
+        # keyboard-only run of the whole interview, light only, from an empty start
+        media("light")
+        c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
+        load("#/")
+        c.value("indexedDB.deleteDatabase('zimplytax')")
+        load("#/interview/status")
+        keyboard_run(f"{w}")
 
         # safe-area insets, light only (layout does not depend on the scheme)
         media("light")

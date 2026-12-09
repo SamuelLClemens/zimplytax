@@ -287,7 +287,7 @@ Items found in the sessions of this project and in the desk that this file lacke
 - P3b: `zimplytax.zimpost.com` does not resolve (NXDOMAIN on 2026-12-08, `000` on 2026-12-09). The "we moved" notice and redirect wait for an owner DNS step (slice ZT-A4).
 - Owner step: add `www.zimplytax.com` as a custom domain of the Pages project (desk).
 - `security.txt` is absent (404 is correct) and ships only after `security@` forwarding is proven (slice ZT-A11).
-- Source bar of 10 per figure (owner, 2026-12-08) is not met by any group; the best have 3 to 5 (slice ZT-A5, docs only first).
+- Source bar of 10 per figure (owner, 2026-12-08): slice ZT-A5 (2026-12-09) counted publishers per figure in `docs/tax-rules-2026.md` section 10.1: 18 of 37 meet it, 19 are ESTIMATED. Open: Opus review of the counts, refresh `sourceStatus` and one source pointer in the JSON (needs a `site/` slice), second sources for the Israeli city limits and the Tax Table rule.
 - ZT-WORDS: approved plain-words texts must be put into `en.json` and `result.js` after the owner approves (slice ZT-A3).
 - Engine follow-ups from ZT-SPOUSE and ZT-12M: separate housing computation per spouse, spouse who is neither citizen nor green card holder, spouse picture button, spouse other income, per-spouse tips and overtime, trips outside 2026 for the presence test, constants G, backlog H (slice ZT-A15).
 - Form 8938 PDF and the final 2026 Form 1116 (G3) are open (slice ZT-A16, waits for the IRS).

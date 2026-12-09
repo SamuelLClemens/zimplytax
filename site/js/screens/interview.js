@@ -6,19 +6,20 @@ import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnan
 import { buildCalendar } from "../lib/calendar.js";
 import { buildAccounts } from "../lib/accounts.js";
 import { guide, setMood, raise } from "../lib/ui.js";
+import { t } from "../lib/i18n.js";
 
 const YEAR = 2026;
 
 function explainBlock(q, mascot) {
   const panel = h("div", { class: "bubble explain", id: "explain-panel", hidden: true },
     h("p", {}, q.explain), q.example ? h("p", { class: "example" }, "For example: " + q.example) : null);
-  const btn = h("button", { type: "button", class: "link-btn", "aria-expanded": "false", "aria-controls": "explain-panel",
+  const btn = h("button", { type: "button", class: "link-btn explain-btn", "aria-expanded": "false", "aria-controls": "explain-panel",
     onclick: () => {
       const open = panel.hidden;
       panel.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
       setMood(mascot, open ? "think" : "happy");
-    } }, "What does this mean?");
+    } }, h("span", { class: "explain-mark", "aria-hidden": "true" }, "?"), t("interview.explain"));
   return h("div", { class: "explain-wrap" }, btn, panel);
 }
 
@@ -49,7 +50,12 @@ function buildInput(q, current) {
     const input = h("input", { class: "text-in", id: "answer", name: "answer", type: "text",
       inputmode: q.type === "money" ? "decimal" : "numeric", autocomplete: "off",
       value: current === undefined ? "" : String(current), "aria-describedby": "answer-error" });
-    const el = h("label", { class: "field", for: "answer" }, q.type === "money" ? "Amount in US dollars" : "Number", input);
+    const box = q.type === "money" ? h("span", { class: "money-box" }, h("span", { class: "money-sign", "aria-hidden": "true" }, "$"), input) : input;
+    if (q.type === "money") input.addEventListener("blur", () => {
+      const n = parseAmount(input.value);
+      if (n !== null) input.value = n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    });
+    const el = h("label", { class: "field", for: "answer" }, q.type === "money" ? t("interview.money") : "Number", box);
     return { el, read: () => input.value, store: (raw) => (q.type === "money" ? parseAmount(raw) : Number(String(raw).trim())) };
   }
   if (q.type === "calendar") {

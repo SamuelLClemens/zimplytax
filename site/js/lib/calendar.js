@@ -62,9 +62,25 @@ export function buildCalendar(year, selected, onChange) {
       buttons.set(key, btn);
       cells.push(btn);
     }
-    return h("section", { class: "cal-month" }, h("h2", {}, name),
+    return h("section", { class: "cal-month", hidden: true, "aria-label": name + " " + year },
       h("div", { class: "cal-grid" }, WEEK.map((w) => h("span", { class: "cal-wd", "aria-hidden": "true" }, w)), cells));
   });
+
+  // One month on screen at a time: the page stays short. Opens on the first month that has days in it.
+  const firstPicked = [...selected].sort()[0];
+  let shown = firstPicked && firstPicked.startsWith(year + "-") ? Number(firstPicked.slice(5, 7)) - 1 : 0;
+  const monthName = h("h2", { class: "cal-title", role: "status", "aria-live": "polite" });
+  const prev = h("button", { type: "button", class: "btn small ghost", onclick: () => show(shown - 1) }, "Earlier");
+  const next = h("button", { type: "button", class: "btn small ghost", onclick: () => show(shown + 1) }, "Later");
+  function show(m) {
+    shown = Math.min(11, Math.max(0, m));
+    months.forEach((sec, i) => { sec.hidden = i !== shown; });
+    monthName.textContent = MONTHS[shown] + " " + year;
+    prev.disabled = shown === 0;
+    next.disabled = shown === 11;
+  }
+  show(shown);
   paint();
-  return h("div", { class: "calendar" }, trip, count, h("div", { class: "cal-months" }, months));
+  return h("div", { class: "calendar" }, trip, count,
+    h("div", { class: "cal-nav" }, prev, monthName, next), h("div", { class: "cal-months" }, months));
 }

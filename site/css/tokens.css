@@ -39,7 +39,7 @@
   --r-pill: 999px;
 
   --tap: 48px;
-  --max: 640px;
+  --max: 760px;
 }
 
 @media (prefers-color-scheme: dark) {

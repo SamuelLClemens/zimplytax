@@ -1,8 +1,20 @@
-// "Check your answers": every visible question with its answer and a Change link.
+// "Check your answers": every visible question with its answer, in groups. A whole row is the Change link.
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers } from "../lib/answers.js";
 import { guide, confetti, announce, take } from "../lib/ui.js";
+import { t } from "../lib/i18n.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered } from "../lib/interview.js";
+
+const GROUPS = ["me", "pay", "days", "spouse", "tax", "other"];
+
+function row(q, answers) {
+  const answered = isAnswered(q, answers);
+  return h("li", { class: "answer-row" },
+    h("a", { href: "#/interview/" + q.id + "?edit=1", "aria-label": (answered ? "Change: " : "Answer: ") + q.title },
+      h("strong", {}, q.short || q.title),
+      h("span", { class: answered ? "" : "missing" }, describeAnswer(q, answers)),
+      h("em", { class: "go", "aria-hidden": "true" }, "\u203A")));
+}
 
 export async function review() {
   const graph = await loadGraph();
@@ -16,18 +28,21 @@ export async function review() {
   }
   const done = !open && take("finished");
   if (done) { confetti(); announce("All the questions are answered. Well done!"); }
+  const groups = GROUPS.map((g) => ({ g, qs: rows.filter((q) => (q.group || "other") === g) })).filter((x) => x.qs.length);
   return h("section", { class: "review" },
-    guide(done ? "cheer" : open ? "think" : "happy", 96, done ? "pop" : ""),
-    h("h1", { tabindex: "-1" }, done ? "You answered everything!" : "Let's check your answers"),
-    done ? h("p", { class: "cheer-note" }, "Great job. Look it over, then see your result.") : null,
-    h("p", { class: "lead" }, "Tap Change to fix any answer."),
-    h("ul", { class: "answers" }, rows.map((q) =>
-      h("li", { class: "answer-row" },
-        h("div", {}, h("strong", {}, q.title), h("span", { class: isAnswered(q, answers) ? "" : "missing" }, describeAnswer(q, answers))),
-        h("a", { class: "btn small ghost", href: "#/interview/" + q.id + "?edit=1", "aria-label": "Change: " + q.title }, isAnswered(q, answers) ? "Change" : "Answer")))),
+    h("div", { class: "review-head" },
+      guide(done ? "cheer" : open ? "think" : "happy", 64, done ? "pop" : ""),
+      h("div", {},
+        h("h1", { tabindex: "-1" }, done ? "You answered everything!" : "Let's check your answers"),
+        h("p", { class: "lead" }, "Tap a row to fix that answer."))),
+    done ? h("p", { class: "cheer-note" }, "Great job. Look it over.") : null,
+    groups.map(({ g, qs }) => h("section", { class: "answer-group" },
+      h("h2", {}, t("review.group." + g)),
+      h("ul", { class: "answers" }, qs.map((q) => row(q, answers))))),
     h("div", { class: "actions" },
       open ? h("a", { class: "btn wide", href: "#/interview/" + open.id + "?edit=1" }, "Answer the open questions")
         : h("a", { class: "btn wide", href: "#/result" }, "Show my result"),
-      h("a", { class: "link", href: "#/save" }, "Save my answers on this device"),
-      h("a", { class: "link", href: "#/" }, "Back to the start")));
+      h("div", { class: "link-row" },
+        h("a", { class: "link", href: "#/save" }, "Save on this device"),
+        h("a", { class: "link", href: "#/" }, "Back to the start"))));
 }

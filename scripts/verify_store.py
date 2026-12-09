@@ -66,6 +66,12 @@ def settle(path_hash):
     c.value(f"location.hash={json.dumps(path_hash)}")
     until(f"location.hash === {json.dumps(path_hash)} && {VIEW_READY}")
 def ev(js, wait=True):
+    # Before a fill or a submit, wait until the control it needs is drawn: panels appear after an async look at the saved copy.
+    import re
+    for i in re.findall(r"H\.fill\('([\w-]+)'", js):
+        c.wait_for(f"!!document.getElementById({json.dumps(i)})", 60)
+    for t in re.findall(r"H\.submit\((\"[^\"]*\"|'[^']*')\)", js):
+        c.wait_for(f"!!H.panel({t if t[0] == chr(34) else json.dumps(t[1:-1])})", 60)
     return c.value(js, wait=wait)
 
 try:

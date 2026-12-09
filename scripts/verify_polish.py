@@ -205,7 +205,7 @@ try:
             last = c.value("""(async () => { const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
                 const g = await A.loadGraph(); const v = I.visibleQuestions(g, A.getAnswers()); return v[v.length - 1].id; })()""", wait=True)
             go("#/interview/" + str(last), 500)
-            c.value("document.querySelector('form.question').requestSubmit()"); c.wait_for("location.hash === '#/review'", 15); frame()
+            c.value("document.querySelector('form.question').requestSubmit()"); c.wait_for("location.hash === '#/review' && document.querySelectorAll('.confetti i').length === 18 && (document.getElementById('announce').textContent || '').includes('answered')", 30); frame()
             ok(f"{tag}: finishing the questions celebrates on the review screen", c.value("location.hash") == "#/review"
                and c.value("document.querySelectorAll('.confetti i').length") == 18 and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer"
                and "answered everything" in c.value("document.querySelector('h1').textContent"), c.value("location.hash"))
@@ -235,7 +235,7 @@ try:
             ok(f"{tag}: Lock button shows while unlocked", c.value("!!document.getElementById('lock-btn')") is True)
             ok(f"{tag}: Lock button is a 44 px tap", c.value("document.getElementById('lock-btn').getBoundingClientRect().height") >= 44)
             before = c.value("""new Promise((res)=>{const r=indexedDB.open('zimplytax'); r.onsuccess=()=>{const g=r.result.transaction('vault').objectStore('vault').get('answers'); g.onsuccess=()=>{r.result.close(); res(JSON.stringify(g.result))}}})""", wait=True)
-            c.value("document.getElementById('lock-btn').click()"); c.wait_for("(async()=>!(await import('./js/lib/saved.js')).vault.isUnlocked())()", 20); frame()
+            c.value("document.getElementById('lock-btn').click()"); c.wait_for("!document.getElementById('lock-btn') && document.activeElement.tagName === 'H1' && (document.querySelector('[data-live]').textContent || '').includes('Locked')", 30); frame()
             ok(f"{tag}: Lock locks the vault", c.value("(async()=>(await import('./js/lib/saved.js')).vault.isUnlocked())()", wait=True) is False)
             ok(f"{tag}: Lock button is gone and the open-my-answers panel is back", c.value("!document.getElementById('lock-btn')") is True
                and "Open what I saved" in c.value("document.getElementById('view').innerText"))

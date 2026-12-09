@@ -244,7 +244,7 @@ Design: `docs/prior-year-design.md` (slice ZT-PRIOR, design only). The app's own
 is the main path across years; PDFs and photos are read on the device only, values are kept (never the
 file or identity data), and every carried value needs Keep, Change or Remove. Owner choices on the desk
 (`reports/owner-desk-2026-12-08.md`, "ZimplyTax ZT-PRIOR"). Smallest safe slice first:
-- ZT-PY1, "Keep this for next year" (Sonnet, medium). Done when: the forms screen offers the existing
+- ZT-PY1 (DONE 2026-12-09: save screen panel by ZT-KEEP PR 69, forms screen panel by this slice), "Keep this for next year" (Sonnet, medium). Done when: the forms screen offers the existing
   encrypted backup download with a plain "keep this file for next year" line and the passcode reminder,
   no new storage, proven at 375 and 1440 px with a same-origin-only net log.
 - ZT-PY2, content schema 2 (Sonnet, medium; Opus review). After ZT-U1 is live; stacked with ZT-U2 (both

@@ -7,6 +7,7 @@ import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { optimize } from "../tax/optimize.js";
 import { guide, setMood, confetti } from "../lib/ui.js";
 import { buildPdfs } from "../forms/fill.js";
+import { KEEP_TITLE, KEEP_FORMS_INTRO, KEEP_FORMS_BUTTON } from "../lib/keep.js";
 
 const AUSTIN = ["Department of the Treasury", "Internal Revenue Service", "Austin, TX 73301-0215", "USA"];
 const CHARLOTTE = ["Internal Revenue Service", "P.O. Box 1303", "Charlotte, NC 28201-1303", "USA"];
@@ -122,5 +123,8 @@ export async function forms() {
     h("p", { class: "practice-note" }, "Mailing addresses are from the IRS page for taxpayers abroad. Check them against the 2026 Form 1040 instructions before you mail."),
     fbarWorksheet(answers),
     form8938Worksheet(answers, figures),
+    h("section", { class: "panel", id: "keep-forms" },
+      h("h2", {}, KEEP_TITLE), h("p", {}, KEEP_FORMS_INTRO),
+      h("a", { class: "btn", id: "keep-forms-go", href: "#/save" }, KEEP_FORMS_BUTTON)),
     h("div", { class: "actions" }, h("a", { class: "link", href: "#/result" }, "Back to my result")));
 }

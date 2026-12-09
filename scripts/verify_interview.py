@@ -153,6 +153,8 @@ try:
         named = [m.group(1) for m in (_re.match(r"On ((?:Form|Schedule) \S+):", t) for t in lists["blank"]) if m]
         missing = [n for n in named if not any(t == n or t.startswith(n + " ") or t.startswith(n + ",") for t in lists["inFile"])]
         ok(f"left-blank list names only forms in the file {w}", len(named) > 0 and not missing, f"named {named}, not in the file {missing}, file {lists['inFile']}")
+        ok(f"forms screen: keep-for-next-year panel with passcode reminder and link to the save screen {w}",
+           c.value("(() => { const p = document.getElementById('keep-forms'); const a = document.getElementById('keep-forms-go'); return !!p && p.innerText.includes('Keep this file for next year') && p.innerText.includes('passcode') && !!a && a.getAttribute('href') === '#/save' && a.getBoundingClientRect().height >= 44; })()") is True)
         layout("forms"); snap("forms")
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
               or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error"

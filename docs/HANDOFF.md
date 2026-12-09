@@ -1,6 +1,10 @@
 # Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
 
-## ZT-PRIOR (design only, latest)
+## ZT-PY1 (latest)
+- The forms screen now ends with a "Keep this file for next year" panel: plain line, passcode reminder, button to the existing backup download on the save screen (`#/save`). No new storage. ZT-KEEP (PR 69) had already added the same panel on the save screen.
+- Proof: `scripts/verify_interview.py site OUT` ALL PASS at 1440 and 375 px (panel, 44 px tap target, no horizontal scroll, 58 requests all same-origin); `jsc -m scripts/test_keep.js` passes. Run it with `site` as the first argument, not the repo root. Next: ZT-PY2 (after ZT-U1).
+
+## ZT-PRIOR (design only)
 - `docs/prior-year-design.md`: start next year from last year's forms. The encrypted backup file is the main path; PDFs and photos are read on the device only, in a Worker with caps; values are kept, never files or identity data; each carried value needs Keep, Change or Remove. Build slices ZT-PY1 to ZT-PY7 and the "Owner decisions of 2026-12-08" section are in `docs/PLAN.md` (ZT-STAMP PR 64 and ZT-12M PR 65 shipped).
 - Verified: `check.py` ok; no em dash; Form 2555 lines 6a to 6d read from the repo PDF. Docs only, nothing renders.
 - Not done: no carry rule (T10 to T15) reaches the 10-source bar; it must before ZT-PY4 uses them. Owner questions 1 to 4 and legal points L-PY1 to L-PY5 are on the desk, "ZimplyTax ZT-PRIOR".
@@ -13,10 +17,7 @@
 - Not verified: statute pages (IRC 911, 3101, 3102) could not be fetched; the 2026 Form 1040 instructions draft was not read (it reprints the same table). `node` is not installed here, so the new test ran under `jsc` only; CI runs it under node.
 
 ## ZT-P6
-- The footer shows the running release (from the controlling worker URL), plus a note when a newer one is installing or failed its file check. Backlog R done.
-- `sw.js` install fetches every file, checks its full SHA-256 and the release id against `asset-manifest.json`, then stores all or nothing; a mismatch keeps the previous copy. The PDF library is hash-checked and no longer cached from an unchecked first use. Backlog E5 done.
-- `scripts/build-manifest.py` now writes full hashes and a `vendor` map (`compute(site)` takes a folder). Tests: `scripts/test_sw_install.js` (matching, tampered, old copy updating; in CI) and the tamper step in `scripts/verify_shell.py` (61 of 61, three runs, 375 and 1440 screens read).
-- Not covered: the picture reader (tesseract) is cached on first use without a hash check. If Cloudflare ever rewrites `index.html` at the edge, installs would refuse (live bytes matched on 2026-12-08).
+- Footer shows the running release; `sw.js` install checks every file hash all or nothing (details in git, PR 63).
 
 ## ZT-P9
 - Added `.github/workflows/uptime.yml` (hourly and on demand; checks https://zimplytax.com/ start page and `asset-manifest.json`; one `uptime` issue on failure, closed on recovery; permissions: contents read, issues write; actions pinned by SHA), `scripts/uptime_check.py`, `scripts/test_uptime_check.py` (failure path against a local server, run in `guards.yml`) and `docs/rollback-and-backup.md` (linked from CLAUDE.md). No shipped app file changed.

@@ -206,7 +206,13 @@ try:
                 const g = await A.loadGraph(); const v = I.visibleQuestions(g, A.getAnswers()); return v[v.length - 1].id; })()""", wait=True)
             go("#/interview/" + str(last), 500)
             c.wait_for("document.querySelectorAll('.confetti').length === 0", 20)   # a burst from an earlier screen lives 3.2 s
-            c.value("document.querySelector('form.question').requestSubmit()"); celebrated = c.wait_for("location.hash === '#/review' && document.querySelectorAll('.confetti i').length === 18 && document.querySelector('#view img.guide').dataset.mood === 'cheer' && document.querySelector('h1').textContent.includes('answered everything') && (document.getElementById('announce').textContent || '').includes('answered')", 30)   # one atomic look: the burst is gone after 3.2 s
+            # The burst lives 3.2 s and a slow runner can stall the page longer than that, so polling can miss it:
+            # an observer inside the page records the moment it is added.
+            c.value("window.__conf = null; new MutationObserver((m, o) => { const b = document.querySelector('.confetti'); if (b && b.querySelectorAll('i').length === 18) { window.__conf = { hash: location.hash }; o.disconnect(); } }).observe(document.body, { childList: true, subtree: true })")
+            c.value("document.querySelector('form.question').requestSubmit()")
+            c.wait_for("!!window.__conf", 60)
+            celebrated = c.wait_for("location.hash === '#/review' && document.querySelector('#view img.guide').dataset.mood === 'cheer' && document.querySelector('h1').textContent.includes('answered everything') && (document.getElementById('announce').textContent || '').includes('answered')", 30) \
+                and c.value("!!window.__conf")
             ok(f"{tag}: finishing the questions celebrates on the review screen", celebrated,
                c.value("[location.hash, document.querySelectorAll('.confetti i').length, document.querySelectorAll('.confetti').length, document.querySelector('#view img.guide').dataset.mood, document.querySelector('h1').textContent]"))
             ok(f"{tag}: the announcement region says so", "answered" in (c.value("document.getElementById('announce').textContent") or ""))
@@ -232,6 +238,7 @@ try:
                 [...document.querySelectorAll('form.panel')].find(p=>p.querySelector('h2').textContent==='Save on this device').requestSubmit(); }})()""")
             c.wait_for("(async()=>(await import('./js/lib/saved.js')).vault.isUnlocked())()", 60)
             go("#/privacy"); go("#/save")
+            c.wait_for("!!document.getElementById('lock-btn')", 30)
             ok(f"{tag}: Lock button shows while unlocked", c.value("!!document.getElementById('lock-btn')") is True)
             ok(f"{tag}: Lock button is a 44 px tap", c.value("document.getElementById('lock-btn').getBoundingClientRect().height") >= 44)
             before = c.value("""new Promise((res)=>{const r=indexedDB.open('zimplytax'); r.onsuccess=()=>{const g=r.result.transaction('vault').objectStore('vault').get('answers'); g.onsuccess=()=>{r.result.close(); res(JSON.stringify(g.result))}}})""", wait=True)

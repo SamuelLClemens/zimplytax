@@ -31,19 +31,24 @@ ANSWERS = {
     "travelDaysLost": "0", "totalWorkdays": "250", "usWorkdays": "0", "claimHousing": "no", "israeliTax": "0", "ftcCarryover": "0", "foreignTrust": "no",
     "lastState": "other",
 }
+VIEW = "!!document.querySelector('#view h1, #view h2')"
+def settle():
+    """After an action: a heading is drawn and two frames have passed (state, not a fixed time)."""
+    c.wait_for(VIEW, 30)
+    c.value("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))", wait=True)
 try:
     c.call("Runtime.enable"); c.call("Log.enable"); c.call("Page.enable"); c.call("Network.enable")
     for w, hgt, mobile in ((1440, 900, False), (375, 812, True)):
         c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
-        c.call("Page.navigate", url=BASE + "#/interview"); c.sleep(1200)
-        c.call("Page.reload"); c.sleep(1200)
+        c.go(BASE + "#/interview", ready=VIEW)
+        c.go(reload=True, ready=VIEW)
         if w == 1440:
-            c.sleep(4000)  # let the service worker finish its precache
+            c.wait_for("navigator.serviceWorker.getRegistration().then(r => !!(r && r.active))", 90)   # the install is all or nothing: active means precached
             sw = c.value("navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))", wait=True)
             ok("service worker active before going offline", sw is True, sw)
             server.terminate(); server.wait()
             c.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1)
-            c.call("Page.reload"); c.sleep(2000)
+            c.go(reload=True, ready=VIEW)
             ok("OFFLINE (server stopped, network off): app renders after reload", bool(c.value("document.getElementById('view').innerText")), c.value("document.title"))
         seen = []
         def hashid():
@@ -57,23 +62,23 @@ try:
         def snap(tag):
             full = c.value("document.documentElement.scrollHeight")
             c.call("Emulation.setDeviceMetricsOverride", width=w, height=max(hgt, full), deviceScaleFactor=1, mobile=mobile)
-            c.sleep(150)
+            settle()
             shot(c, OUT / f"{tag}-{w}.png", w, max(hgt, full))
             c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
         def submit():
-            c.value("document.querySelector('form.question').requestSubmit()"); c.sleep(250)
+            c.value("document.querySelector('form.question').requestSubmit()"); settle()
         def answer(qid, val):
             if val in ("yes", "no") or qid in ("status", "citizenship", "test", "testPpt", "lastState", "housingLocation"):
                 c.value(f"document.querySelector('input[name=answer][value=\"{val}\"]').click()")
             else:
                 c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(val)}; i.dispatchEvent(new Event('input',{{bubbles:true}}))}})()""")
         # first question: validation, explain bubble, progress
-        c.value("location.hash='#/interview/status'"); c.sleep(500)
+        c.value("location.hash='#/interview/status'"); settle()
         prog = c.value("document.querySelector('progress').value + '/' + document.querySelector('progress').max")
         ok(f"progress starts at 1 {w}", str(prog).startswith("1/"), prog)
         submit()
         ok(f"empty answer shows an error {w}", bool(c.value("document.getElementById('answer-error').textContent")))
-        c.value("document.querySelector('.link-btn').click()"); c.sleep(150)
+        c.value("document.querySelector('.link-btn').click()"); settle()
         ok(f"explain bubble opens {w}", c.value("!document.getElementById('explain-panel').hidden") is True)
         layout("status"); snap("q-choice")
         steps = 0
@@ -85,11 +90,11 @@ try:
                 qid = "status"
             steps += 1
             if qid == "usDays":
-                c.value("document.getElementById('cal-from').value='2026-03-02';document.getElementById('cal-to').value='2026-03-12';[...document.querySelectorAll('button')].find(b=>b.textContent=='Add these days').click()"); c.sleep(150)
+                c.value("document.getElementById('cal-from').value='2026-03-02';document.getElementById('cal-to').value='2026-03-12';[...document.querySelectorAll('button')].find(b=>b.textContent=='Add these days').click()"); settle()
                 ok(f"calendar counts 11 days {w}", "11 days" in (c.value("document.querySelector('.cal-count').textContent") or ""))
                 layout("calendar"); snap("q-calendar")
             elif qid == "accounts":
-                c.value("[...document.querySelectorAll('button')].find(b=>b.textContent=='Add another account').click()"); c.sleep(150)
+                c.value("[...document.querySelectorAll('button')].find(b=>b.textContent=='Add another account').click()"); settle()
                 c.value("""(()=>{const s=(id,v)=>{const i=document.getElementById(id);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};s('acct0n','Example Bank');s('acct0m','18000')})()""")
                 layout("accounts"); snap("q-accounts")
             elif qid == "stateNote":
@@ -108,7 +113,7 @@ try:
         ok(f"reached the review screen {w}", hashid() == "#/review", hashid())
         layout("review"); snap("review")
         # edit: change status to married filing together; a spouse question must appear, then review again
-        c.value("[...document.querySelectorAll('.answer-row a')][0].click()"); c.sleep(400)
+        c.value("[...document.querySelectorAll('.answer-row a')][0].click()"); settle()
         ok(f"edit opens the first answer {w}", "interview/status" in hashid() and "edit=1" in hashid(), hashid())
         c.value("document.querySelector('input[value=mfj]').click()"); submit()
         ok(f"edit adds the spouse question {w}", "interview/spouseAge65" in hashid(), hashid())
@@ -119,21 +124,21 @@ try:
         ok(f"edit also asks about other spouse income {w}", "interview/spouseOtherIncome" in hashid(), hashid())
         c.value("document.querySelector('input[value=no]').click()"); submit()
         ok(f"edit returns to review {w}", hashid() == "#/review", hashid())
-        c.value("[...document.querySelectorAll('.answer-row a')][0].click()"); c.sleep(300)
-        c.value("document.querySelector('input[value=single]').click()"); submit(); c.sleep(300)
+        c.value("[...document.querySelectorAll('.answer-row a')][0].click()"); settle()
+        c.value("document.querySelector('input[value=single]').click()"); submit(); settle()
         # back button
-        c.value("location.hash='#/interview/wages'"); c.sleep(400)
-        c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Back').click()"); c.sleep(400)
+        c.value("location.hash='#/interview/wages'"); settle()
+        c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Back').click()"); settle()
         ok(f"Back goes to the previous question {w}", hashid().endswith("otherDependents"), hashid())
         # result
-        c.value("location.hash='#/result'"); c.sleep(800)
+        c.value("location.hash='#/result'"); c.wait_for("(document.getElementById('view').innerText || '').includes('FBAR')", 60)
         text = c.value("document.getElementById('view').innerText")
         ok(f"result shows the winner and a refund {w}", "Foreign earned income exclusion only" in text and "$5,000 back to you" in text, text[:300])
         ok(f"result shows FBAR and state notes {w}", "FBAR" in text and "state" in text.lower())
         ok(f"practice banner still shown {w}", "Practice version" in c.value("document.body.innerText"))
         layout("result"); snap("result")
         # forms: fill the PDFs on this device and get one combined file
-        c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Make my forms').click()"); c.sleep(400)
+        c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Make my forms').click()"); settle()
         for _ in range(60):
             if c.value("!!document.querySelector('a[download]')"):
                 break

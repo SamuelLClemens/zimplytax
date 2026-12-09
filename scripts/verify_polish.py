@@ -206,10 +206,8 @@ try:
                 const g = await A.loadGraph(); const v = I.visibleQuestions(g, A.getAnswers()); return v[v.length - 1].id; })()""", wait=True)
             go("#/interview/" + str(last), 500)
             c.wait_for("document.querySelectorAll('.confetti').length === 0", 20)   # a burst from an earlier screen lives 3.2 s
-            c.value("document.querySelector('form.question').requestSubmit()"); c.wait_for("location.hash === '#/review' && document.querySelectorAll('.confetti i').length === 18 && (document.getElementById('announce').textContent || '').includes('answered')", 30); frame()
-            ok(f"{tag}: finishing the questions celebrates on the review screen", c.value("location.hash") == "#/review"
-               and c.value("document.querySelectorAll('.confetti i').length") == 18 and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer"
-               and "answered everything" in c.value("document.querySelector('h1').textContent"),
+            c.value("document.querySelector('form.question').requestSubmit()"); celebrated = c.wait_for("location.hash === '#/review' && document.querySelectorAll('.confetti i').length === 18 && document.querySelector('#view img.guide').dataset.mood === 'cheer' && document.querySelector('h1').textContent.includes('answered everything') && (document.getElementById('announce').textContent || '').includes('answered')", 30)   # one atomic look: the burst is gone after 3.2 s
+            ok(f"{tag}: finishing the questions celebrates on the review screen", celebrated,
                c.value("[location.hash, document.querySelectorAll('.confetti i').length, document.querySelectorAll('.confetti').length, document.querySelector('#view img.guide').dataset.mood, document.querySelector('h1').textContent]"))
             ok(f"{tag}: the announcement region says so", "answered" in (c.value("document.getElementById('announce').textContent") or ""))
             shot(c, OUT / f"finished-{w}-{scheme}.png", w, hgt)

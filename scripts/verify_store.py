@@ -249,12 +249,14 @@ try:
         ok(f"{tag}: stored record is new ciphertext, no plain text", after != before and "91000" not in after and NEW not in after)
         load("#/save", reload=True)
         ev(f"H.fill('restore-pass',{json.dumps(OLD)}); H.submit({json.dumps(R)})"); until(f"(H.text({json.dumps(R)}) || '').includes('did not work')")
-        ok(f"{tag}: the old passcode no longer opens it", "did not work" in (ev(f"H.text({json.dumps(R)})") or "") and ev("H.answers()") == "{}")
+        ok(f"{tag}: the old passcode no longer opens it", "did not work" in (ev(f"H.text({json.dumps(R)})") or "") and ev("H.answers()") == "{}",
+           [c.value("location.hash"), ev(f"H.text({json.dumps(R)})"), ev("H.answers()"), ev("document.getElementById('view').innerText")[:200]])
         ev(f"H.fill('restore-pass',{json.dumps(NEW)}); H.submit({json.dumps(R)})"); until("location.hash.includes('#/review')")
         a = json.loads(ev("H.answers()") or "{}")
         ok(f"{tag}: the new passcode opens it and every record is there", a.get("wages") == 91000 and a.get("filingStatus") == "single" and a.get("usDays") == ["2026-03-01"], str(a))
         settle("#/save")
-        ok(f"{tag}: no more offer after the change", ev(f"H.panel({json.dumps(M)})") is None)
+        ok(f"{tag}: no more offer after the change", ev(f"H.panel({json.dumps(M)})") is None,
+           [c.value("location.hash"), ev("document.getElementById('view').innerText")[:300]])
 
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"
               or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]

@@ -5,9 +5,7 @@ The English words can be compared between two site folders (before and after a c
   python3 -I scripts/verify_i18n.py <site_dir> <out_dir> [--shots]
   python3 -I scripts/verify_i18n.py --compare <out_dir_before> <out_dir_after>
 Fictional answers only. Needs the tool sandbox off and a quiet machine (read uptime first)."""
-import json, sys, threading
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import atexit, json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cdp import start_chrome, stop_chrome, free_port, wait_http
@@ -28,19 +26,15 @@ OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "shots").mkdir(exist_ok=True)
 
 
-class H(SimpleHTTPRequestHandler):
-    def handle(self):
-        try: super().handle()
-        except (BrokenPipeError, ConnectionResetError): pass
-    def log_message(self, *a): pass
-
-
 port = free_port()
 BASE = f"http://127.0.0.1:{port}/"
-srv = ThreadingHTTPServer(("127.0.0.1", port), partial(H, directory=str(SITE)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+# the real Cloudflare Pages headers (CSP included) are applied, as in every other proof
+server = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().parent / "headers_server.py"), str(port), str(SITE), str(SITE / "_headers")],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+atexit.register(server.terminate)
 wait_http(BASE)
 chrome, prof, own, c = start_chrome(extra=["--disable-background-networking", "--disable-component-update", "--no-pings"])
+atexit.register(stop_chrome, chrome, prof, own)   # closed on any exit, error included
 
 SEED = """(async (extra) => {
   const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
@@ -136,7 +130,6 @@ for lang in ("en", "he"):
         # the first question and a filled calendar screen (days chosen)
         settle("#/interview/usDays"); record(lang, w, hgt, "calendar-filled", True)
 
-stop_chrome(chrome, prof, own)
 (OUT / "words-en.json").write_text(json.dumps({k: v for k, v in words.items() if k.startswith("en|")}, ensure_ascii=False, indent=1))
 (OUT / "words-he.json").write_text(json.dumps({k: v for k, v in words.items() if k.startswith("he|")}, ensure_ascii=False, indent=1))
 failed = [r for r in results if not r[1]]

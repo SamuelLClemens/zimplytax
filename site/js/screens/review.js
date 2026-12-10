@@ -10,7 +10,7 @@ const GROUPS = ["me", "pay", "days", "spouse", "tax", "other"];
 function row(q, answers) {
   const answered = isAnswered(q, answers);
   return h("li", { class: "answer-row" },
-    h("a", { href: "#/interview/" + q.id + "?edit=1", "aria-label": (answered ? "Change: " : "Answer: ") + q.title },
+    h("a", { href: "#/interview/" + q.id + "?edit=1", "aria-label": t(answered ? "review.change" : "review.answer", { name: q.title }) },
       h("strong", {}, q.short || q.title),
       h("span", { class: answered ? "" : "missing" }, describeAnswer(q, answers)),
       h("em", { class: "go", "aria-hidden": "true" }, "\u203A")));
@@ -22,27 +22,27 @@ export async function review() {
   const open = firstUnanswered(graph, answers);
   const rows = visibleQuestions(graph, answers).filter((q) => q.type !== "info");
   if (rows.every((q) => !isAnswered(q, answers))) {
-    return h("section", {}, h("h1", { tabindex: "-1" }, "Nothing to check yet"),
-      h("p", { class: "lead" }, "You have not answered any question yet."),
-      h("div", { class: "actions" }, h("a", { class: "btn", href: "#/interview" }, "Start the questions")));
+    return h("section", {}, h("h1", { tabindex: "-1" }, t("review.empty.title")),
+      h("p", { class: "lead" }, t("review.empty.lead")),
+      h("div", { class: "actions" }, h("a", { class: "btn", href: "#/interview" }, t("review.empty.start"))));
   }
   const done = !open && take("finished");
-  if (done) { confetti(); announce("All the questions are answered. Well done!"); }
+  if (done) { confetti(); announce(t("review.allDone")); }
   const groups = GROUPS.map((g) => ({ g, qs: rows.filter((q) => (q.group || "other") === g) })).filter((x) => x.qs.length);
   return h("section", { class: "review" },
     h("div", { class: "review-head" },
       guide(done ? "cheer" : open ? "think" : "happy", 64, done ? "pop" : ""),
       h("div", {},
-        h("h1", { tabindex: "-1" }, done ? "You answered everything!" : "Let's check your answers"),
-        h("p", { class: "lead" }, "Tap a row to fix that answer."))),
-    done ? h("p", { class: "cheer-note" }, "Great job. Look it over.") : null,
+        h("h1", { tabindex: "-1" }, done ? t("review.doneTitle") : t("review.checkTitle")),
+        h("p", { class: "lead" }, t("review.tap")))),
+    done ? h("p", { class: "cheer-note" }, t("review.great")) : null,
     groups.map(({ g, qs }) => h("section", { class: "answer-group" },
       h("h2", {}, t("review.group." + g)),
       h("ul", { class: "answers" }, qs.map((q) => row(q, answers))))),
     h("div", { class: "actions" },
-      open ? h("a", { class: "btn wide", href: "#/interview/" + open.id + "?edit=1" }, "Answer the open questions")
-        : h("a", { class: "btn wide", href: "#/result" }, "Show my result"),
+      open ? h("a", { class: "btn wide", href: "#/interview/" + open.id + "?edit=1" }, t("review.open"))
+        : h("a", { class: "btn wide", href: "#/result" }, t("review.show")),
       h("div", { class: "link-row" },
-        h("a", { class: "link", href: "#/save" }, "Save on this device"),
-        h("a", { class: "link", href: "#/" }, "Back to the start"))));
+        h("a", { class: "link", href: "#/save" }, t("review.save")),
+        h("a", { class: "link", href: "#/" }, t("review.start")))));
 }

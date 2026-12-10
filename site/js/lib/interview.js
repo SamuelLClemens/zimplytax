@@ -2,12 +2,25 @@
 // graph = parsed data/interview.json. answers = { questionId: value } kept in memory only.
 
 import { checkPeriod, inPeriod } from "../tax/period.js";
+import { t, has } from "./i18n.js";
 
 const DAYS_IN_YEAR = 365;
 const TAX_YEAR = 2026;
 const FBAR_THRESHOLD = 10000;
 // The spouse's own answers use the same question ids with this prefix (sp_wages, sp_usDays, ...).
 const SP = "sp_";
+
+// Puts the words back into the question graph. data/interview.json holds structure only; every title, help text,
+// example, short name, body and option label lives in the strings file under q.<id>.<field> and q.<id>.o.<value>.
+export function applyQuestionText(graph) {
+  for (const q of graph.questions) {
+    for (const k of ["short", "title", "explain", "example", "body"]) {
+      if (has("q." + q.id + "." + k)) q[k] = t("q." + q.id + "." + k);
+    }
+    for (const o of q.options || []) o.label = t("q." + q.id + ".o." + o.value);
+  }
+  return graph;
+}
 
 // A joint return where the spouse also has W-2 pay: the spouse is then asked the same questions as you.
 export function hasSpousePay(answers) {
@@ -72,43 +85,40 @@ export function parseAmount(text) {
 export function validate(q, raw, answers, today) {
   if (q.type === "date") {
     const check = checkPeriod(String(raw).trim(), TAX_YEAR, today);
-    if (!check.ok) return check.message;
-    if (String(raw).trim() === TAX_YEAR + "-01-01") return "That is the whole year " + TAX_YEAR + ". Go back and pick the year " + TAX_YEAR + " instead.";
+    if (!check.ok) return t(check.key, check.params);
+    if (String(raw).trim() === TAX_YEAR + "-01-01") return t("v.wholeYear", { year: TAX_YEAR });
     return null;
   }
   if (q.type === "money") {
     const amount = parseAmount(raw);
-    if (amount === null) return "Please type a number, like 1200. Type 0 if there is none.";
+    if (amount === null) return t("v.number");
     return null;
   }
   if (q.type === "count") {
     const clean = String(raw).trim();
-    if (!/^\d+$/.test(clean)) return "Please type a whole number. Type 0 if there is none.";
+    if (!/^\d+$/.test(clean)) return t("v.whole");
     const n = Number(clean);
-    if (q.min !== undefined && n < q.min) return "The smallest number here is " + q.min + ".";
-    if (q.max !== undefined && n > q.max) return "The biggest number here is " + q.max + ".";
+    if (q.min !== undefined && n < q.min) return t("v.min", { n: q.min });
+    if (q.max !== undefined && n > q.max) return t("v.max", { n: q.max });
     const pre = q.person === "spouse" ? SP : "";
     const base = q.base || q.id;
     const total = answers && answers[pre + "totalWorkdays"];
     if (base === "periodOutsideUsDays") {
       let outside = null;
       try { outside = answers ? customPeriod(answers, pre) : null; } catch (e) { outside = null; }
-      if (outside && n > outside.periodDays - outside.daysInYear) return "The part of your 12 months outside " + TAX_YEAR + " has only " + (outside.periodDays - outside.daysInYear) + " days. Check the number.";
+      if (outside && n > outside.periodDays - outside.daysInYear) return t("v.outside", { year: TAX_YEAR, days: outside.periodDays - outside.daysInYear });
     }
-    if (base === "foreignWorkdaysInPeriod" && typeof total === "number" && n > total) {
-      return "This cannot be more than the " + total + " days you worked in all. Check both numbers.";
-    }
-    if (base === "usWorkdays" && typeof total === "number" && n > total) {
-      return "This cannot be more than the " + total + " days you worked in all. Check both numbers.";
+    if ((base === "foreignWorkdaysInPeriod" || base === "usWorkdays") && typeof total === "number" && n > total) {
+      return t("v.moreThanTotal", { total });
     }
     return null;
   }
-  if (q.type === "choice" || q.type === "yesno") return raw === undefined || raw === "" ? "Please pick one answer." : null;
+  if (q.type === "choice" || q.type === "yesno") return raw === undefined || raw === "" ? t("v.pick") : null;
   if (q.type === "accounts") {
     if (!Array.isArray(raw)) return null;
     for (const a of raw) {
-      if (!String(a.name).trim()) return "Each account needs a bank name.";
-      if (!Number.isFinite(a.maxBalance) || a.maxBalance < 0) return "Each account needs its highest balance, like 18000.";
+      if (!String(a.name).trim()) return t("v.bank");
+      if (!Number.isFinite(a.maxBalance) || a.maxBalance < 0) return t("v.balance");
     }
   }
   return null;
@@ -244,16 +254,16 @@ export function toOptimizerInput(answers) {
 // Plain words for one answer, for the review screen.
 export function describeAnswer(q, answers) {
   const v = answers[q.id] === undefined && q.optional ? q.default : answers[q.id];
-  if (v === undefined) return "Not answered yet";
-  if (q.type === "yesno") return v ? "Yes" : "No";
+  if (v === undefined) return t("d.none");
+  if (q.type === "yesno") return v ? t("d.yes") : t("d.no");
   if (q.type === "choice") return (q.options.find((o) => o.value === v) || { label: String(v) }).label;
   if (q.type === "money") return "$" + v.toLocaleString("en-US");
   if (q.type === "count") return String(v);
   if (q.type === "date") return String(v);
-  if (q.type === "calendar") return usDayCount(v) + " days in the US";
+  if (q.type === "calendar") return t("d.days", { n: usDayCount(v) });
   if (q.type === "accounts") {
     const s = fbarSummary(v);
-    return s.count === 0 ? "No accounts outside the US" : s.count + " account" + (s.count === 1 ? "" : "s") + ", up to $" + s.total.toLocaleString("en-US") + " in all";
+    return s.count === 0 ? t("d.noAccounts") : t(s.count === 1 ? "d.acct1" : "d.acctN", { n: s.count, total: "$" + s.total.toLocaleString("en-US") });
   }
   return "";
 }

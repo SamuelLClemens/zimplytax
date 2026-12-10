@@ -4,6 +4,12 @@ import { passcodeHint } from '../site/js/lib/passhint.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const out = (s) => (isJsc ? print(s) : console.log(s));
+import { setStrings } from '../site/js/lib/i18n.js';
+// The page words live in the strings file; the tests read the English copy the same way the page does.
+const __fs = isJsc ? null : await import('node:fs');
+for (const pre of ['', '../']) {
+  try { setStrings(JSON.parse(isJsc ? read(pre + 'site/data/i18n/en.json') : __fs.readFileSync(pre + 'site/data/i18n/en.json', 'utf8'))); break; } catch (e) { /* next */ }
+}
 let failures = 0;
 function check(name, cond, detail) {
   if (cond) out('PASS ' + name); else { failures++; out('FAIL ' + name + (detail ? ': ' + detail : '')); }

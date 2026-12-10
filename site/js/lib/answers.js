@@ -1,5 +1,6 @@
 // In-memory answers and the loaded question graph. Nothing is stored on disk here
 // (saving is opt-in: js/lib/saved.js listens for changes and re-saves only after the person chose a passcode).
+import { applyQuestionText } from "./interview.js";
 let graph = null;
 const answers = {};
 
@@ -7,7 +8,7 @@ export async function loadGraph() {
   if (graph) return graph;
   const res = await fetch("data/interview.json");
   if (!res.ok) throw new Error("interview.json: HTTP " + res.status);
-  graph = await res.json();
+  graph = applyQuestionText(await res.json());
   return graph;
 }
 

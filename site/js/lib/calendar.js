@@ -1,8 +1,10 @@
 // Day counter: a year of tappable days. state is a Set of ISO dates (YYYY-MM-DD) spent in the US.
 import { h } from "./dom.js";
+import { t } from "./i18n.js";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEK = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+// Month and weekday names come from the strings file: cal.month.1 to cal.month.12, cal.wd.1 (Monday) to cal.wd.7.
+const MONTHS = Array.from({ length: 12 }, (_, i) => () => t("cal.month." + (i + 1)));
+const WEEK = Array.from({ length: 7 }, (_, i) => () => t("cal.wd." + (i + 1)));
 
 function iso(year, month, day) {
   return year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
@@ -26,7 +28,7 @@ export function buildCalendar(year, selected, onChange) {
   const buttons = new Map();
   const paint = () => {
     for (const [key, btn] of buttons) btn.setAttribute("aria-pressed", selected.has(key) ? "true" : "false");
-    count.textContent = selected.size + (selected.size === 1 ? " day" : " days") + " in the US so far";
+    count.textContent = t(selected.size === 1 ? "cal.day1" : "cal.days", { n: selected.size });
   };
   const toggle = (key) => {
     if (selected.has(key)) selected.delete(key); else selected.add(key);
@@ -39,18 +41,19 @@ export function buildCalendar(year, selected, onChange) {
   const note = h("p", { class: "field-error", role: "alert" });
   const addTrip = h("button", { type: "button", class: "btn small", onclick: () => {
     const days = rangeDays(year, from.value, to.value);
-    note.textContent = days.length ? "" : "Pick a first day and a last day in " + year + ", with the last day not before the first.";
+    note.textContent = days.length ? "" : t("cal.badTrip", { year });
     days.forEach((d) => selected.add(d));
     if (days.length) { paint(); onChange(); }
-  } }, "Add these days");
-  const clearBtn = h("button", { type: "button", class: "btn small ghost", onclick: () => { selected.clear(); paint(); onChange(); } }, "Clear all");
+  } }, t("cal.add"));
+  const clearBtn = h("button", { type: "button", class: "btn small ghost", onclick: () => { selected.clear(); paint(); onChange(); } }, t("cal.clear"));
 
   const trip = h("div", { class: "trip" },
-    h("label", { for: "cal-from" }, "First day", from),
-    h("label", { for: "cal-to" }, "Last day", to),
+    h("label", { for: "cal-from" }, t("cal.first"), from),
+    h("label", { for: "cal-to" }, t("cal.last"), to),
     h("div", { class: "trip-actions" }, addTrip, clearBtn), note);
 
-  const months = MONTHS.map((name, m) => {
+  const months = MONTHS.map((monthName, m) => {
+    const name = monthName();
     const first = (new Date(Date.UTC(year, m, 1)).getUTCDay() + 6) % 7; // Monday first
     const n = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
     const cells = [];
@@ -58,29 +61,29 @@ export function buildCalendar(year, selected, onChange) {
     for (let d = 1; d <= n; d++) {
       const key = iso(year, m, d);
       const btn = h("button", { type: "button", class: "cal-day", "aria-pressed": "false",
-        "aria-label": name + " " + d, onclick: () => toggle(key) }, String(d));
+        "aria-label": t("cal.dayLabel", { month: name, day: d }), onclick: () => toggle(key) }, String(d));
       buttons.set(key, btn);
       cells.push(btn);
     }
-    return h("section", { class: "cal-month", hidden: true, "aria-label": name + " " + year },
-      h("div", { class: "cal-grid" }, WEEK.map((w) => h("span", { class: "cal-wd", "aria-hidden": "true" }, w)), cells));
+    return h("section", { class: "cal-month", hidden: true, "aria-label": t("cal.monthLabel", { month: name, year }) },
+      h("div", { class: "cal-grid" }, WEEK.map((w) => h("span", { class: "cal-wd", "aria-hidden": "true" }, w())), cells));
   });
 
   // One month on screen at a time: the page stays short. Opens on the first month that has days in it.
   const firstPicked = [...selected].sort()[0];
   let shown = firstPicked && firstPicked.startsWith(year + "-") ? Number(firstPicked.slice(5, 7)) - 1 : 0;
-  const monthName = h("h2", { class: "cal-title", role: "status", "aria-live": "polite" });
-  const prev = h("button", { type: "button", class: "btn small ghost", onclick: () => show(shown - 1) }, "Earlier");
-  const next = h("button", { type: "button", class: "btn small ghost", onclick: () => show(shown + 1) }, "Later");
+  const monthTitle = h("h2", { class: "cal-title", role: "status", "aria-live": "polite" });
+  const prev = h("button", { type: "button", class: "btn small ghost", onclick: () => show(shown - 1) }, t("cal.earlier"));
+  const next = h("button", { type: "button", class: "btn small ghost", onclick: () => show(shown + 1) }, t("cal.later"));
   function show(m) {
     shown = Math.min(11, Math.max(0, m));
     months.forEach((sec, i) => { sec.hidden = i !== shown; });
-    monthName.textContent = MONTHS[shown] + " " + year;
+    monthTitle.textContent = t("cal.monthLabel", { month: MONTHS[shown](), year });
     prev.disabled = shown === 0;
     next.disabled = shown === 11;
   }
   show(shown);
   paint();
   return h("div", { class: "calendar" }, trip, count,
-    h("div", { class: "cal-nav" }, prev, monthName, next), h("div", { class: "cal-months" }, months));
+    h("div", { class: "cal-nav" }, prev, monthTitle, next), h("div", { class: "cal-months" }, months));
 }

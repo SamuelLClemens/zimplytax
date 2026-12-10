@@ -54,23 +54,23 @@ export function inPeriod(startIso, iso) {
 
 // Checks a chosen first day for the given tax year. today (an ISO date) is optional: a period that has
 // not ended yet cannot be counted, because the days have not happened. Returns
-// { ok: true, end, periodDays, daysInYear } or { ok: false, message }.
+// { ok: true, end, periodDays, daysInYear } or { ok: false, key, params } (key is a strings-file key).
 export function checkPeriod(startIso, taxYear, today) {
   const t = isoToTime(startIso);
-  if (t === null) return { ok: false, message: 'Please type a real date, like 2025-07-01.' };
+  if (t === null) return { ok: false, key: 'period.badDate', params: {} };
   const end = periodEnd(startIso);
   const yearStart = Date.UTC(taxYear, 0, 1);
   const yearEnd = Date.UTC(taxYear, 11, 31);
   if (isoToTime(end) < yearStart) {
-    return { ok: false, message: 'These 12 months end before ' + taxYear + ' starts. Pick 12 months that include some days of ' + taxYear + '.' };
+    return { ok: false, key: 'period.endsBefore', params: { year: taxYear } };
   }
   if (t > yearEnd) {
-    return { ok: false, message: 'These 12 months start after ' + taxYear + ' ends. Pick 12 months that include some days of ' + taxYear + '.' };
+    return { ok: false, key: 'period.startsAfter', params: { year: taxYear } };
   }
   if (today !== undefined) {
     const now = isoToTime(today);
     if (now !== null && isoToTime(end) > now) {
-      return { ok: false, message: 'These 12 months end on ' + end + ', which has not come yet. I can only count days that already happened.' };
+      return { ok: false, key: 'period.notYet', params: { end } };
     }
   }
   return { ok: true, end, periodDays: periodDayCount(startIso), daysInYear: daysInYearWithin(startIso, taxYear) };

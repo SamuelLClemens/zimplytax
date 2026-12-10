@@ -12,7 +12,7 @@ const YEAR = 2026;
 
 function explainBlock(q, mascot) {
   const panel = h("div", { class: "bubble explain", id: "explain-panel", hidden: true },
-    h("p", {}, q.explain), q.example ? h("p", { class: "example" }, "For example: " + q.example) : null);
+    h("p", {}, q.explain), q.example ? h("p", { class: "example" }, t("interview.example", { text: q.example })) : null);
   const btn = h("button", { type: "button", class: "link-btn explain-btn", "aria-expanded": "false", "aria-controls": "explain-panel",
     onclick: () => {
       const open = panel.hidden;
@@ -24,7 +24,7 @@ function explainBlock(q, mascot) {
 }
 
 function choiceOptions(q, current) {
-  const opts = q.type === "yesno" ? [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }] : q.options;
+  const opts = q.type === "yesno" ? [{ value: "yes", label: t("interview.yes") }, { value: "no", label: t("interview.no") }] : q.options;
   const cur = q.type === "yesno" ? (current === true ? "yes" : current === false ? "no" : undefined) : current;
   return h("fieldset", { class: "choices", "aria-labelledby": "q-title", "aria-describedby": "answer-error" }, opts.map((o, i) =>
     h("label", { class: "choice" },
@@ -37,7 +37,7 @@ function buildInput(q, current) {
   if (q.type === "date") {
     const input = h("input", { class: "text-in", id: "answer", name: "answer", type: "date", autocomplete: "off",
       min: (YEAR - 1) + "-01-02", max: YEAR + "-12-31", value: typeof current === "string" ? current : "", "aria-describedby": "answer-error" });
-    const el = h("label", { class: "field", for: "answer" }, "First day of the 12 months", input);
+    const el = h("label", { class: "field", for: "answer" }, t("interview.firstDay"), input);
     return { el, read: () => input.value, store: (raw) => String(raw).trim() };
   }
   if (q.optional && current === undefined && q.default !== undefined) current = q.default;
@@ -55,7 +55,7 @@ function buildInput(q, current) {
       const n = parseAmount(input.value);
       if (n !== null) input.value = n.toLocaleString("en-US", { maximumFractionDigits: 2 });
     });
-    const el = h("label", { class: "field", for: "answer" }, q.type === "money" ? t("interview.money") : "Number", box);
+    const el = h("label", { class: "field", for: "answer" }, q.type === "money" ? t("interview.money") : t("interview.number"), box);
     return { el, read: () => input.value, store: (raw) => (q.type === "money" ? parseAmount(raw) : Number(String(raw).trim())) };
   }
   if (q.type === "calendar") {
@@ -106,19 +106,19 @@ export async function interview(params) {
   } },
     field.el, error,
     h("div", { class: "nav" },
-      h("button", { type: "submit", class: "btn" }, "Next"),
-      editing ? h("a", { class: "link", href: "#/review" }, "Cancel, back to my answers")
-        : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, "Back")
-        : h("a", { class: "link", href: "#/" }, "Back to the start")));
+      h("button", { type: "submit", class: "btn" }, t("interview.next")),
+      editing ? h("a", { class: "link", href: "#/review" }, t("interview.cancel"))
+        : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, t("interview.back"))
+        : h("a", { class: "link", href: "#/" }, t("interview.backStart"))));
 
   const photo = q.id === "wages"
-    ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, "Fill in boxes 1, 2, 4, 5 and 6 from a picture of my W-2")) : null;
+    ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, t("interview.photo"))) : null;
   const mascot = guide("happy", 56, "small");
   return h("section", { class: "interview" },
     h("div", { class: "progress-row" },
       mascot,
-      h("progress", { max: String(total), value: String(index), "aria-label": "Progress", "aria-valuetext": "Question " + index + " of " + total }),
-      h("span", {}, "Question " + index + " of " + total)),
+      h("progress", { max: String(total), value: String(index), "aria-label": t("interview.progress"), "aria-valuetext": t("interview.progressText", { index, total }) }),
+      h("span", {}, t("interview.progressText", { index, total }))),
     h("h1", { tabindex: "-1", id: "q-title" }, q.title),
     explainBlock(q, mascot),
     photo,

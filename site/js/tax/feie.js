@@ -10,24 +10,24 @@
 import { fig } from './tax-function.js';
 
 const THOUSANDTHS = 1000;
-const FLAG_TEXT = {
-  NO_FOREIGN_TAX_HOME: ['review', 'The tax home is not in a foreign country, so Form 2555 does not apply.'],
-  NO_TEST_MET: ['review', 'Neither the bona fide residence test nor the physical presence test is met, so nothing can be excluded.'],
-  PPT_UNDER_330: ['review', 'Fewer than 330 full days were spent in a foreign country in the 12-month period, so the physical presence test fails.'],
-  BFR_NOT_AVAILABLE: ['review', 'The bona fide residence test is open to a US citizen, or to a green card holder who is a citizen or national of a country with an income tax treaty in effect with the US. Use the physical presence test, or ask a tax professional.'],
-  PPT_PERIOD_INVALID: ['review', 'The 12-month period must be 365 or 366 days and the days abroad cannot be more than the period.'],
-  PPT_PERIOD_CHOSEN: ['info', 'The 12 months in a row were chosen by the person. Only the days of those 12 months that fall in the tax year set the limit, and only pay for work done abroad inside those 12 months counts.'],
-  PARTIAL_YEAR_WORKDAYS: ['info', 'The qualifying period is shorter than the year: count only workdays inside the qualifying period as foreign workdays.'],
-  US_WAGES_NOT_EXCLUDABLE: ['info', 'Pay for days worked in the United States is US-source income and stays taxable.'],
-  HOUSING_CITY_LIMIT_ESTIMATED: ['estimated', 'ESTIMATED: the housing cost limit for your Israeli city comes from one IRS document (Notice 2026-25) and no second source was found, so it is marked estimated. Check it against the notice.'],
-  HOUSING_BELOW_BASE: ['info', 'Housing costs after the location limit are not above the base housing amount, so there is no housing exclusion.'],
-  MEALS_LODGING_NOT_COMPUTED: ['info', 'Meals and lodging excluded under section 119 (line 25) are not computed; enter 0 unless a professional says otherwise.']
+// Levels only. The words for each flag live in data/i18n/<lang>.json under flag.<CODE>.
+const FLAG_LEVEL = {
+  NO_FOREIGN_TAX_HOME: 'review',
+  NO_TEST_MET: 'review',
+  PPT_UNDER_330: 'review',
+  BFR_NOT_AVAILABLE: 'review',
+  PPT_PERIOD_INVALID: 'review',
+  PPT_PERIOD_CHOSEN: 'info',
+  PARTIAL_YEAR_WORKDAYS: 'info',
+  US_WAGES_NOT_EXCLUDABLE: 'info',
+  HOUSING_CITY_LIMIT_ESTIMATED: 'estimated',
+  HOUSING_BELOW_BASE: 'info',
+  MEALS_LODGING_NOT_COMPUTED: 'info'
 };
 
 function flag(flags, code) {
   if (flags.some((f) => f.code === code)) return;
-  const [level, message] = FLAG_TEXT[code];
-  flags.push({ code, level, message });
+  flags.push({ code, level: FLAG_LEVEL[code] });
 }
 
 function whole(v, name) {

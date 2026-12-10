@@ -1,9 +1,15 @@
 // Tests for keeping saved answers (slice ZT-KEEP): browser kind, the persistent-storage request, the advice text.
 // Run: `node scripts/test_keep.js` or `jsc -m scripts/test_keep.js` from the repo root. Fictional inputs only.
-import { browserKind, requestPersist, keepAdvice, KEEP_TITLE, KEEP_SAFARI, KEEP_FORMS_INTRO, KEEP_FORMS_BUTTON } from '../site/js/lib/keep.js';
+import { browserKind, requestPersist, keepAdvice, keepTitle, keepSafari, keepFormsIntro, keepFormsButton } from '../site/js/lib/keep.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const out = (s) => (isJsc ? print(s) : console.log(s));
+import { setStrings } from '../site/js/lib/i18n.js';
+// The page words live in the strings file; the tests read the English copy the same way the page does.
+const __fs = isJsc ? null : await import('node:fs');
+for (const pre of ['', '../']) {
+  try { setStrings(JSON.parse(isJsc ? read(pre + 'site/data/i18n/en.json') : __fs.readFileSync(pre + 'site/data/i18n/en.json', 'utf8'))); break; } catch (e) { /* next */ }
+}
 let failures = 0;
 function check(name, cond, detail) {
   if (cond) out('PASS ' + name); else { failures++; out('FAIL ' + name + (detail ? ': ' + detail : '')); }
@@ -26,7 +32,7 @@ check('Android Chrome', browserKind({ userAgent: ANDROID }, false) === 'other');
 check('Firefox', browserKind({ userAgent: FIREFOX }, false) === 'other');
 check('missing navigator does not throw', browserKind(undefined, false) === 'other');
 
-check('forms screen text names the passcode, the device and next year', /passcode/.test(KEEP_FORMS_INTRO) && /device/.test(KEEP_FORMS_INTRO) && /next year/.test(KEEP_FORMS_INTRO) && KEEP_FORMS_BUTTON.length > 0);
+check('forms screen text names the passcode, the device and next year', /passcode/.test(keepFormsIntro()) && /device/.test(keepFormsIntro()) && /next year/.test(keepFormsIntro()) && keepFormsButton().length > 0);
 (async () => {
   check('no storage API: unsupported', (await requestPersist(undefined)) === 'unsupported');
   check('no persist function: unsupported', (await requestPersist({})) === 'unsupported');
@@ -38,9 +44,9 @@ check('forms screen text names the passcode, the device and next year', /passcod
   check('persisted() rejects: error, no throw', (await requestPersist({ persisted: async () => { throw new Error('x'); }, persist: async () => true })) === 'error');
 
   const s = keepAdvice('safari-tab'), o = keepAdvice('other'), i = keepAdvice('installed');
-  check('Safari tab advice mentions Home Screen and 7 days', s.extra === KEEP_SAFARI && /Home Screen/.test(s.extra) && /7 days/.test(s.extra));
+  check('Safari tab advice mentions Home Screen and 7 days', s.extra === keepSafari() && /Home Screen/.test(s.extra) && /7 days/.test(s.extra));
   check('other and installed show no Safari line', o.extra === '' && i.extra === '');
-  check('every kind shows the title and a backup file line', [s, o, i].every((a) => a.title === KEEP_TITLE && /backup file/.test(a.intro)));
+  check('every kind shows the title and a backup file line', [s, o, i].every((a) => a.title === keepTitle() && /backup file/.test(a.intro)));
   check('texts have no em dash', ![s, o, i].some((a) => (a.title + a.intro + a.extra).includes(String.fromCharCode(8212))));
   check('the page does not promise persistence lifts the 7-day rule', !/guarantee|always keeps|cannot be deleted/i.test(s.intro + s.extra));
 

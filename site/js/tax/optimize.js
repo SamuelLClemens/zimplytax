@@ -20,15 +20,7 @@ import { computeForm2555 } from './feie.js';
 import { computeForm1116 } from './ftc.js';
 
 const ORDER = ['B', 'A', 'C'];
-const LABEL = {
-  B: 'Foreign tax credit only (no exclusion)',
-  A: 'Foreign earned income exclusion only',
-  C: 'Exclusion plus foreign tax credit on the rest'
-};
-
-function money(n) {
-  return '$' + Math.abs(n).toLocaleString('en-US');
-}
+// Option names and the explanation sentences are strings-file keys (option.<id>, option.couple.<id>, explain.*).
 
 function runOption(id, input, figures, f, foreignWages) {
   const base = { ...input.ret, foreignTaxCredit: 0 };
@@ -48,7 +40,7 @@ function runOption(id, input, figures, f, foreignWages) {
     final = computeReturn({ ...base, foreignTaxCredit: form1116.credit }, figures);
   }
   const net = final.lines['33'] - final.lines['24c'];
-  return { id, label: LABEL[id], available: true, net, refund: final.lines['35a'], owed: final.lines['37'],
+  return { id, labelKey: 'option.' + id, available: true, net, refund: final.lines['35a'], owed: final.lines['37'],
     totalTax: final.lines['24c'], credit: form1116 ? form1116.credit : 0,
     carryoverOut: form1116 ? form1116.carryoverOut : (input.ftcCarryover || 0),
     additionalChildTaxCreditAllowed: !exclude, form2555: exclude ? f : null, form1116, result: final };
@@ -61,16 +53,6 @@ function checkAmount(v, name) {
   return v;
 }
 
-const COUPLE_LABEL = {
-  B: 'Foreign tax credit only (no exclusion for either of you)',
-  Y: 'Exclusion for you, foreign tax credit on the rest',
-  S: 'Exclusion for your spouse, foreign tax credit on the rest',
-  YS: 'Exclusion for both of you, foreign tax credit on the rest'
-};
-const COUPLE_FLAG_TEXT = {
-  SPOUSE_RESIDENCY_UNCLEAR: 'Your spouse is neither a US citizen nor a green card holder (or you are not sure). I did not guess whether your spouse can use the exclusion, so only the foreign tax credit was tried for your spouse. Ask a tax professional about your spouse\'s status before filing.',
-  HOUSING_SHARED_NOT_SPLIT: 'You both live and work abroad in the same home. The housing costs are counted on one Form 2555 only, as you chose. I did not work out whether sharing them between the two forms would lower your tax. Ask a tax professional.'
-};
 
 function whole(n) {
   return Math.floor(n + 0.5);
@@ -102,14 +84,14 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
   }
   for (const code of ['SPOUSE_RESIDENCY_UNCLEAR', 'HOUSING_SHARED_NOT_SPLIT']) {
     const on = code === 'SPOUSE_RESIDENCY_UNCLEAR' ? input.spouse.residencyUnclear : input.spouse.housingSharedBothAbroad;
-    if (on && !final.flags.some((f) => f.code === code)) final.flags.push({ code, level: 'review', message: COUPLE_FLAG_TEXT[code] });
+    if (on && !final.flags.some((f) => f.code === code)) final.flags.push({ code, level: 'review' });
   }
   if (form1116 && !final.flags.some((f) => f.code === 'JOINT_FORM_1116_ESTIMATED')) {
-    final.flags.push({ code: 'JOINT_FORM_1116_ESTIMATED', level: 'estimated', message: 'ESTIMATED: for a married couple I work out one foreign tax credit on one Form 1116 that adds both of your foreign pay and taxes. I found fewer than three IRS documents that say so in plain words, so this is marked estimated. Check it against the Form 1116 instructions.' });
+    final.flags.push({ code: 'JOINT_FORM_1116_ESTIMATED', level: 'estimated' });
   }
   final.needsReview = final.flags.some((f) => f.level === 'review');
   const net = final.lines['33'] - final.lines['24c'];
-  return { id, label: COUPLE_LABEL[id], available: true, net, refund: final.lines['35a'], owed: final.lines['37'],
+  return { id, labelKey: 'option.couple.' + id, available: true, net, refund: final.lines['35a'], owed: final.lines['37'],
     totalTax: final.lines['24c'], credit: form1116 ? form1116.credit : 0,
     carryoverOut: form1116 ? form1116.carryoverOut : (input.ftcCarryover || 0),
     additionalChildTaxCreditAllowed: eY + eS === 0, form2555: exY ? fY : null, spouseForm2555: exS ? fS : null, form1116, result: final };
@@ -126,7 +108,7 @@ function optimizeCouple(input, figures) {
     const needY = id === 'Y' || id === 'YS';
     const needS = id === 'S' || id === 'YS';
     if ((needY && !fY.qualified) || (needS && !fS.qualified)) {
-      return { id, label: COUPLE_LABEL[id], available: false, reason: 'The exclusion tests are not met for ' + (needY && !fY.qualified ? 'you' : 'your spouse') + '.', net: null };
+      return { id, labelKey: 'option.couple.' + id, available: false, reasonKey: needY && !fY.qualified ? 'reason.testsNotMetYou' : 'reason.testsNotMetSpouse', net: null };
     }
     return coupleOption(id, input, figures, fY, fS, fwY, fwS);
   });
@@ -134,21 +116,19 @@ function optimizeCouple(input, figures) {
   let winner = usable[0];
   for (const o of usable) if (o.net > winner.net) winner = o;
   const explanation = [];
-  explanation.push('Best choice: ' + winner.label + '. ' + (winner.net >= 0
-    ? 'It leaves a refund of ' + money(winner.net) + ' (before any amount you already owe elsewhere).'
-    : 'It leaves ' + money(winner.net) + ' to pay.'));
+  explanation.push({ key: winner.net >= 0 ? 'explain.bestRefund' : 'explain.bestOwe', params: { label: winner.labelKey, amount: Math.abs(winner.net) } });
   for (const o of usable) {
-    if (o.id !== winner.id) explanation.push(o.label + ' would be ' + money(winner.net - o.net) + ' worse.');
+    if (o.id !== winner.id) explanation.push({ key: 'explain.worse', params: { label: o.labelKey, amount: Math.abs(winner.net - o.net) } });
   }
-  explanation.push('Each of you works out the exclusion on your own Form 2555. The foreign tax credit is one credit for the two of you, on one Form 1116.');
+  explanation.push({ key: 'explain.coupleForms' });
   if (winner.id !== 'B') {
-    explanation.push('The exclusion stays in effect for later years until it is revoked, for each of you who takes it, and after a revocation that person cannot use it again for 5 years without IRS approval.');
+    explanation.push({ key: 'explain.revokeCouple' });
   }
   if (winner.id === 'B' && winner.carryoverOut > 0) {
-    explanation.push('Unused foreign tax of ' + money(winner.carryoverOut) + ' can be carried forward 10 years (and back 1).');
+    explanation.push({ key: 'explain.carryover', params: { amount: winner.carryoverOut } });
   }
   if (winner.id === 'B' && usable.length > 1) {
-    explanation.push('With the credit you may still claim the refundable additional child tax credit; with an exclusion you cannot.');
+    explanation.push({ key: 'explain.actcCouple' });
   }
   return { winner: winner.id, options, explanation, qualification: fY, spouseQualification: fS };
 }
@@ -162,7 +142,7 @@ export function optimize(rawInput, figures) {
   const foreignWages = f.qualified ? f.foreignEarnedIncome : f.foreignWagesBeforeTests;
   const options = ORDER.map((id) => {
     if (id !== 'B' && !f.qualified) {
-      return { id, label: LABEL[id], available: false, reason: 'The exclusion tests are not met.', net: null };
+      return { id, labelKey: 'option.' + id, available: false, reasonKey: 'reason.testsNotMet', net: null };
     }
     return runOption(id, input, figures, f, foreignWages);
   });
@@ -170,20 +150,18 @@ export function optimize(rawInput, figures) {
   let winner = usable[0];
   for (const o of usable) if (o.net > winner.net) winner = o;
   const explanation = [];
-  explanation.push('Best choice: ' + winner.label + '. ' + (winner.net >= 0
-    ? 'It leaves a refund of ' + money(winner.net) + ' (before any amount you already owe elsewhere).'
-    : 'It leaves ' + money(winner.net) + ' to pay.'));
+  explanation.push({ key: winner.net >= 0 ? 'explain.bestRefund' : 'explain.bestOwe', params: { label: winner.labelKey, amount: Math.abs(winner.net) } });
   for (const o of usable) {
-    if (o.id !== winner.id) explanation.push(o.label + ' would be ' + money(winner.net - o.net) + ' worse.');
+    if (o.id !== winner.id) explanation.push({ key: 'explain.worse', params: { label: o.labelKey, amount: Math.abs(winner.net - o.net) } });
   }
   if (winner.id !== 'B' && usable.some((o) => o.id === 'B')) {
-    explanation.push('The exclusion stays in effect for later years until you revoke it, and after a revocation you cannot use it again for 5 years without IRS approval.');
+    explanation.push({ key: 'explain.revoke' });
   }
   if (winner.id === 'B' && winner.carryoverOut > 0) {
-    explanation.push('Unused foreign tax of ' + money(winner.carryoverOut) + ' can be carried forward 10 years (and back 1).');
+    explanation.push({ key: 'explain.carryover', params: { amount: winner.carryoverOut } });
   }
   if (usable.some((o) => o.id !== 'B' && o.net !== null) && winner.id === 'B') {
-    explanation.push('With the credit you may still claim the refundable additional child tax credit; with the exclusion you cannot.');
+    explanation.push({ key: 'explain.actc' });
   }
   return { winner: winner.id, options, explanation, qualification: f };
 }

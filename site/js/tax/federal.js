@@ -22,35 +22,35 @@ const MILLE = 1000;
 const TEN_THOUSAND = 10000;
 const ROUNDING_SLACK = 1;   // whole-dollar rounding of boxes 5 and 6 can differ by 1
 
-const FLAG_TEXT = {
-  FEI_WORKSHEET_2025_TEXT: ['info', 'Tax on line 16 uses the Foreign Earned Income Tax Worksheet as printed in the 2025 Form 1040 instructions; the 2026 instructions are not yet published.'],
-  TAX_TABLE_2026_INFERRED: ['estimated', 'ESTIMATED: tax below $100,000 uses Tax Table rows worked out by the midpoint rule. Every row agrees with the 2026 Tax Table in IRS Publication 1040 (2026), but that booklet is the only 2026 source found, so the amount is marked estimated.'],
-  CREDIT_LIMIT_WORKSHEET_2025_TEXT: ['info', 'Schedule 8812 line 13 uses Credit Limit Worksheet A from the 2025 instructions.'],
-  ACTC_NOT_ALLOWED_WITH_FORM_2555: ['info', 'Form 2555 is filed, so the additional (refundable) child tax credit is not allowed.'],
-  FOREIGN_ACCOUNT_NOT_ANSWERED: ['info', 'The foreign account question was not answered; Schedule B Part III was treated as not required on that ground.'],
-  SCHEDULE_3A_DRAFT: ['review', 'Line 28 or another refundable credit has an amount, so Schedule 3-A is required, and Schedule 3-A exists only as a draft.'],
-  SCHEDULE_3A_STATUS_MISSING: ['review', 'Schedule 3-A line 8 needs to know whether the filer or spouse is a US citizen, US national or qualified alien; line 32b was left at 0.'],
-  EIC_NOT_COMPUTED: ['review', 'The main home was in the US for more than half the year, so the earned income credit may apply; it is not computed.'],
-  SCHEDULE_1A_NOT_COMPUTED: ['review', 'Schedule 1-A deductions for tips, overtime or car loan interest may apply; they are not computed, and line 13a (which would also hold the senior deduction) is left blank, so your tax may be lower than shown. Ask a tax professional before filing.'],
-  SENIOR_DEDUCTION_MFS: ['review', 'A married person must file jointly to claim the senior deduction (Schedule 1-A, Part V), so it is not claimed on a separate return.'],
-  SENIOR_DEDUCTION_SPOUSE_SSN: ['info', 'The spouse is 65 or older but a valid Social Security number was not confirmed, so the spouse part of the senior deduction is not claimed.'],
-  ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN: ['review', 'Medicare tax withheld (W-2 box 6) was not entered, so Form 8959 Part V and line 25c are left at 0; your tax may be higher than shown.'],
-  MEDICARE_WITHHOLDING_MISMATCH: ['review', 'Medicare tax withheld (W-2 box 6) is more than 1.45% of the Medicare pay (box 5), but box 5 is not high enough for an employer to withhold Additional Medicare Tax. Check boxes 5 and 6. Nothing was added to line 25c.'],
-  SCHEDULE_8812_LINE_21_2025_WORKSHEET: ['info', 'Schedule 8812 line 21 uses the Additional Medicare Tax and RRTA Tax Worksheet as printed in the 2025 instructions; the 2026 instructions are not yet published.'],
-  FORM_8959_2025_EDITION: ['info', 'Form 8959 is filled on the 2025 edition because the 2026 edition is not yet published.'],
-  DEPENDENT_FILER: ['review', 'The filer can be claimed as a dependent; the limited standard deduction for dependents is not computed.'],
-  MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED: ['review', 'Your spouse also had income other than W-2 pay. This version works out W-2 pay for each of you, but not other income, so the joint return is incomplete. Ask a tax professional before filing.'],
-  MFS_SPOUSE_ITEMIZES: ['review', 'The spouse itemizes, so the standard deduction is 0 and itemized deductions are not computed.'],
-  PART_IIB_INPUT_MISSING: ['review', 'Schedule 8812 Part II-B needs W-2 boxes 4 and 6; line 27 was limited to line 20.'],
-  FTC_EXCEEDS_TAX: ['review', 'The foreign tax credit entered is more than the tax on line 18; check Form 1116.'],
-  INPUT_INVALID: ['review', 'The excluded foreign earned income is more than the wages entered.'],
-  EXCLUSION_ABOVE_FEIE_MAXIMUM: ['review', 'The exclusion is above the foreign earned income exclusion maximum; this is only possible with a housing exclusion. Check Form 2555.']
+// Levels only. The words for each flag live in data/i18n/<lang>.json under flag.<CODE>.
+const FLAG_LEVEL = {
+  FEI_WORKSHEET_2025_TEXT: 'info',
+  TAX_TABLE_2026_INFERRED: 'estimated',
+  CREDIT_LIMIT_WORKSHEET_2025_TEXT: 'info',
+  ACTC_NOT_ALLOWED_WITH_FORM_2555: 'info',
+  FOREIGN_ACCOUNT_NOT_ANSWERED: 'info',
+  SCHEDULE_3A_DRAFT: 'review',
+  SCHEDULE_3A_STATUS_MISSING: 'review',
+  EIC_NOT_COMPUTED: 'review',
+  SCHEDULE_1A_NOT_COMPUTED: 'review',
+  SENIOR_DEDUCTION_MFS: 'review',
+  SENIOR_DEDUCTION_SPOUSE_SSN: 'info',
+  ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN: 'review',
+  MEDICARE_WITHHOLDING_MISMATCH: 'review',
+  SCHEDULE_8812_LINE_21_2025_WORKSHEET: 'info',
+  FORM_8959_2025_EDITION: 'info',
+  DEPENDENT_FILER: 'review',
+  MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED: 'review',
+  MFS_SPOUSE_ITEMIZES: 'review',
+  PART_IIB_INPUT_MISSING: 'review',
+  FTC_EXCEEDS_TAX: 'review',
+  INPUT_INVALID: 'review',
+  EXCLUSION_ABOVE_FEIE_MAXIMUM: 'review'
 };
 
 function addFlag(flags, code) {
   if (flags.some((f) => f.code === code)) return;
-  const [level, message] = FLAG_TEXT[code];
-  flags.push({ code, level, message });
+  flags.push({ code, level: FLAG_LEVEL[code] });
 }
 
 // Round a dollar amount to whole dollars, half away from zero.

@@ -11,6 +11,12 @@ import { optimize } from '../site/js/tax/optimize.js';
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
 const out = (s) => (isJsc ? print(s) : console.log(s));
+import { setStrings } from '../site/js/lib/i18n.js';
+// The page words live in the strings file; the tests read the English copy the same way the page does.
+const __fs = isJsc ? null : await import('node:fs');
+for (const pre of ['', '../']) {
+  try { setStrings(JSON.parse(isJsc ? read(pre + 'site/data/i18n/en.json') : __fs.readFileSync(pre + 'site/data/i18n/en.json', 'utf8'))); break; } catch (e) { /* next */ }
+}
 function readText(path) {
   for (const p of ['', '../']) {
     try { return isJsc ? read(p + path) : fs.readFileSync(p + path, 'utf8'); } catch (e) { /* next */ }
@@ -226,7 +232,7 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('couple: the two forms carry their own exclusion (132,900 and 60,000), one 1040 and one Form 1116', f2555[0].values['45'] === 132900 && f2555[1].values['45'] === 60000 && items.filter((i) => i.id === 'f1040').length === 1 && items.filter((i) => i.id === 'f1116').length <= 1);
   const only = optimize(c.input, figures).options.find((x) => x.id === 'Y');
   check('couple: when only you exclude there is one Form 2555', selectForms(only, c.input.ret, figures).filter((i) => i.id === 'f2555').length === 1);
-  check('couple: the screen lists the blank items of the second Form 2555', readText('site/js/screens/forms.js').includes('"f2555-spouse", "On the second Form 2555'));
+  check('couple: the screen lists the blank items of the second Form 2555', /\["f2555-spouse", "forms\.blank\.\d+"\]/.test(readText('site/js/screens/forms.js')) && JSON.parse(readText('site/data/i18n/en.json'))['forms.blank.4'].startsWith('On the second Form 2555'));
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

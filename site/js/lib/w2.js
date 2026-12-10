@@ -4,11 +4,11 @@
 
 // answer = the interview question the box fills. phrase = the printed label, lowercase words.
 export const W2_BOXES = [
-  { box: "1", answer: "wages", phrase: ["wages", "tips"], name: "pay", title: "Box 1: your pay" },
-  { box: "2", answer: "federalWithholding", phrase: ["federal", "income", "tax"], name: "US income tax already paid", title: "Box 2: US income tax already paid" },
-  { box: "4", answer: "socialSecurityTaxWithheld", phrase: ["social", "security", "tax"], name: "Social Security tax", title: "Box 4: Social Security tax" },
-  { box: "5", answer: "medicareWages", phrase: ["medicare", "wages"], name: "Medicare pay", title: "Box 5: pay counted for Medicare" },
-  { box: "6", answer: "medicareTaxWithheld", phrase: ["medicare", "tax"], name: "Medicare tax", title: "Box 6: Medicare tax" },
+  { box: "1", answer: "wages", phrase: ["wages", "tips"], nameKey: "w2.box1.name", titleKey: "w2.box1.title" },
+  { box: "2", answer: "federalWithholding", phrase: ["federal", "income", "tax"], nameKey: "w2.box2.name", titleKey: "w2.box2.title" },
+  { box: "4", answer: "socialSecurityTaxWithheld", phrase: ["social", "security", "tax"], nameKey: "w2.box4.name", titleKey: "w2.box4.title" },
+  { box: "5", answer: "medicareWages", phrase: ["medicare", "wages"], nameKey: "w2.box5.name", titleKey: "w2.box5.title" },
+  { box: "6", answer: "medicareTaxWithheld", phrase: ["medicare", "tax"], nameKey: "w2.box6.name", titleKey: "w2.box6.title" },
 ];
 
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");

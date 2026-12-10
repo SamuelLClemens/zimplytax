@@ -8,6 +8,12 @@ import { computeReturn } from '../site/js/tax/federal.js';
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
 const out = (s) => (isJsc ? print(s) : console.log(s));
+import { setStrings } from '../site/js/lib/i18n.js';
+// The page words live in the strings file; the tests read the English copy the same way the page does.
+const __fs = isJsc ? null : await import('node:fs');
+for (const pre of ['', '../']) {
+  try { setStrings(JSON.parse(isJsc ? read(pre + 'site/data/i18n/en.json') : __fs.readFileSync(pre + 'site/data/i18n/en.json', 'utf8'))); break; } catch (e) { /* next */ }
+}
 function readText(path) {
   for (const p of ['', '../']) {
     try { return isJsc ? read(p + path) : fs.readFileSync(p + path, 'utf8'); } catch (e) { /* next */ }

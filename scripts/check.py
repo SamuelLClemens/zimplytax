@@ -218,9 +218,21 @@ def check_vendor():
                 errs.append(f"{rel(f)}: vendored file not listed in SHA256SUMS")
     return errs
 
+def check_strings():
+    """No page words in JavaScript (slice ZT-A2): they live in site/data/i18n/<lang>.json."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_i18n
+    return check_i18n.check_strings()
+
+def check_i18n_parity():
+    """en.json and he.json: same keys, same {placeholders}, no empty value, every t() key exists."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_i18n
+    return check_i18n.check_i18n_parity()
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes), ("discovery", check_discovery),
-          ("vendor", check_vendor)]
+          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity)]
 
 def main():
     failed = 0

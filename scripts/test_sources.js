@@ -11,6 +11,12 @@ import { form8938Check } from '../site/js/tax/form8938.js';
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
 const out = (s) => (isJsc ? print(s) : console.log(s));
+import { setStrings, t } from '../site/js/lib/i18n.js';
+// The page words live in the strings file; the tests read the English copy the same way the page does.
+const __fs = isJsc ? null : await import('node:fs');
+for (const pre of ['', '../']) {
+  try { setStrings(JSON.parse(isJsc ? read(pre + 'site/data/i18n/en.json') : __fs.readFileSync(pre + 'site/data/i18n/en.json', 'utf8'))); break; } catch (e) { /* next */ }
+}
 
 let prefixes = ['', '../'];
 function readText(path) {
@@ -70,7 +76,7 @@ const base = { taxableInterest: 0, federalWithholding: 0 };
   expectEq(problems, 'housingLimitsIsrael status', st.housingLimitsIsrael.status, 'ESTIMATED');
   const r = computeReturn({ ...base, filingStatus: 'single', wages: 50000 }, figures);
   const f = r.flags.find((x) => x.code === 'TAX_TABLE_2026_INFERRED');
-  if (!f || f.level !== 'estimated' || f.message.indexOf('ESTIMATED') !== 0) problems.push('tax table result carries no ESTIMATED flag');
+  if (!f || f.level !== 'estimated' || !/^ESTIMATED/.test(t('flag.' + f.code))) problems.push('tax table result carries no ESTIMATED flag');
   report('sources: status block and ESTIMATED flag', problems);
 }
 

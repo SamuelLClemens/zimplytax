@@ -1,5 +1,7 @@
 // On-device reading of a W-2 picture. The reader (Tesseract.js, self-hosted) is loaded only when a
 // picture has been chosen. Nothing is sent anywhere: every file below is served by this site.
+import { t } from "./i18n.js";
+
 const BASE = "js/vendor/tesseract-7.0.0/";
 const MAX_SIDE = 2400, MIN_SIDE = 1600;
 
@@ -11,7 +13,7 @@ function loadReader() {
       const s = document.createElement("script");
       s.src = BASE + "tesseract.min.js";
       s.onload = () => resolve();
-      s.onerror = () => { loading = null; reject(new Error("The picture reader could not load.")); };
+      s.onerror = () => { loading = null; reject(new Error(t("w2.readerLoad"))); };
       document.head.append(s);
     });
   }
@@ -47,15 +49,15 @@ export function readPicture(file, onStatus) {
   let worker = null, cancelled = false;
   const cancel = () => { cancelled = true; if (worker) worker.terminate(); };
   const done = (async () => {
-    onStatus({ text: "Getting the picture ready", progress: 0 });
+    onStatus({ text: t("w2.getting"), progress: 0 });
     const canvas = await toCanvas(file);
-    onStatus({ text: "Loading the reader (only the first time takes long)", progress: 0 });
+    onStatus({ text: t("w2.loadingReader"), progress: 0 });
     await loadReader();
     const abs = (p) => new URL(BASE + p, document.baseURI).href.replace(/\/$/, "");
     worker = await window.Tesseract.createWorker("eng", 1, {
       workerPath: abs("worker.min.js"), corePath: abs("core"), langPath: abs("lang"),
       gzip: true, workerBlobURL: false, cacheMethod: "none",
-      logger: (m) => { if (!cancelled) onStatus({ text: m.status === "recognizing text" ? "Reading your W-2" : "Loading the reader", progress: m.progress || 0 }); },
+      logger: (m) => { if (!cancelled) onStatus({ text: m.status === "recognizing text" ? t("w2.reading") : t("w2.loadingShort"), progress: m.progress || 0 }); },
     });
     if (cancelled) throw new Error("cancelled");
     await worker.setParameters({ tessedit_pageseg_mode: "11" });   // sparse text: a form is boxes of short labels, not paragraphs

@@ -1,13 +1,19 @@
 // Tests for the interview logic (slice T5): showIf, answer to optimizer input, validation, and a
 // full fictional run through the real optimizer. Fictional taxpayer only.
 // Run: `jsc -m scripts/test_interview.js` or `node scripts/test_interview.js` from the repo root.
-import { visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, effectiveTest, hasSpousePay } from '../site/js/lib/interview.js';
+import { applyQuestionText, visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, effectiveTest, hasSpousePay } from '../site/js/lib/interview.js';
 import { optimize } from '../site/js/tax/optimize.js';
 import { rangeDays } from '../site/js/lib/calendar.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
 const out = (s) => (isJsc ? print(s) : console.log(s));
+import { setStrings } from '../site/js/lib/i18n.js';
+// The page words live in the strings file; the tests read the English copy the same way the page does.
+const __fs = isJsc ? null : await import('node:fs');
+for (const pre of ['', '../']) {
+  try { setStrings(JSON.parse(isJsc ? read(pre + 'site/data/i18n/en.json') : __fs.readFileSync(pre + 'site/data/i18n/en.json', 'utf8'))); break; } catch (e) { /* next */ }
+}
 function readText(path) {
   for (const p of ['', '../']) {
     try { return isJsc ? read(p + path) : fs.readFileSync(p + path, 'utf8'); } catch (e) { /* next */ }
@@ -15,7 +21,7 @@ function readText(path) {
   throw new Error('Cannot read ' + path + ' (run from the repo root)');
 }
 const figures = JSON.parse(readText('site/data/tax-2026.json'));
-const graph = JSON.parse(readText('site/data/interview.json'));
+const graph = applyQuestionText(JSON.parse(readText('site/data/interview.json')));
 const ids = (a) => visibleQuestions(graph, a).map((q) => q.id);
 
 let failures = 0;

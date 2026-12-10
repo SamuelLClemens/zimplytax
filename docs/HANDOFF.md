@@ -1,5 +1,10 @@
 # Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
 
+## ZT-A2 (latest): Hebrew and right to left
+- All page words now live in `site/data/i18n/{en,he}.json` (685 keys); engine returns codes, `engine-text.js` renders them; `interview.json` holds structure only. Guards `strings` and `i18n-parity` run in `check.py`. Details: `docs/hebrew.md`, figures: `docs/proof-zt-a2.md`.
+- Hebrew is a MACHINE DRAFT, unreviewed, shown only at `?lang=he`; English stays the default. Owner question on the desk (ZT-A2). ZT-A12 (hreflang) waits for it.
+- Proof: 640 of 640 checks (375 and 1440, en and he), English words 156 screens 0 differ. PR waits for CI (GitHub billing stop 2026-12-10); not merged.
+
 ## ZT-A5 (sources register, docs only)
 - `docs/tax-rules-2026.md` section 10.1: 37 sourced figures, 18 meet the bar of 10 publishers, 19 ESTIMATED (weakest: Israeli city limits 1, Tax Table rule 0). No value disagreed with the code.
 - Open (owner desk "ZimplyTax ZT-A5"): `feie.defaultHousingDaily` cites a notice that does not print 109.23; `sourceStatus` is stale. Both need a `site/` slice. Non-IRS counts were read through a summary tool: Opus review pending.
@@ -20,19 +25,8 @@
 - Tests: `scripts/test_sources.js` (CI step, jsc and node), `scripts/golden/table-2026.json` (101 printed amounts). Real-screen proof `scripts/verify_estimated.py`: 42 of 42 at 375 and 1440 px.
 - Not verified: statute pages (IRC 911, 3101, 3102) could not be fetched; the 2026 Form 1040 instructions draft was not read (it reprints the same table). `node` is not installed here, so the new test ran under `jsc` only; CI runs it under node.
 
-## ZT-P6
-- Footer shows the running release; `sw.js` install checks every file hash all or nothing (details in git, PR 63).
-
-## ZT-P9
-- Added `.github/workflows/uptime.yml` (hourly and on demand; checks https://zimplytax.com/ start page and `asset-manifest.json`; one `uptime` issue on failure, closed on recovery; permissions: contents read, issues write; actions pinned by SHA), `scripts/uptime_check.py`, `scripts/test_uptime_check.py` (failure path against a local server, run in `guards.yml`) and `docs/rollback-and-backup.md` (linked from CLAUDE.md). No shipped app file changed.
-- Not exercised for real: opening and closing the issue, the Cloudflare rollback click path, the mirror restore. Scheduled runs pause after 60 days without repo activity.
-
 ## ZT-UNLOCK (design only)
 - `docs/unlock-design.md` and the PLAN section "Unlock with a passkey (ZT-U)". Owner decisions 1 to 4 are on the desk. Next: ZT-KEEP, then ZT-U0, ZT-U1.
-
-## Shipped earlier today
-- ZT-P2 error screen (PR 52, 126f0c9); ZT-P4 browser proofs in CI (PR 53, ba415a8); ZT-P10 docs hygiene.
-- CI: `guards.yml` job `guards` runs `check.py`, form map checks and every `scripts/test_*.js` listed there; job `proofs` runs the browser proofs on Chrome.
 
 ## Not done / known issues
 - Open P3 work: PR 54 and PR 55 (other sessions; do not merge or rebase from here).

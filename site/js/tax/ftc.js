@@ -39,8 +39,7 @@ export function computeForm1116(ret, ctx) {
   const excluded = need(ctx.excluded, 'excluded');
   const grossAll = need(ctx.grossIncomeAllSources, 'grossIncomeAllSources');
   const tax = need(ctx.foreignTax, 'foreignTax');
-  const flags = [{ code: 'FORM_1116_2025_EDITION', level: 'info',
-    message: 'Form 1116 lines follow the 2025 edition; the 2026 form was not published when this was built.' }];
+  const flags = [{ code: 'FORM_1116_2025_EDITION', level: 'info' }];
   if (excluded > foreignWages) throw new RangeError('excluded cannot be more than foreignWages');
 
   // Part I

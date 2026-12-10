@@ -1,7 +1,7 @@
 // ZimplyTax entry: hash router, strings, update delivery and the version line.
 // Nothing here talks to any host other than this site (CSP connect-src 'self').
 import { clear } from "./lib/dom.js";
-import { loadStrings, t } from "./lib/i18n.js";
+import { loadStrings, t, pickLang, getLang, isRtl } from "./lib/i18n.js";
 import { isDirty, watchInputs } from "./lib/dirty.js";
 import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
@@ -55,7 +55,7 @@ async function render() {
   if (mine !== token) return; // a newer navigation won
   clear(view).append(node);
   const heading = view.querySelector("h1");
-  document.title = heading ? `${heading.textContent} | ZimplyTax` : "ZimplyTax";
+  document.title = heading ? `${heading.textContent} | ${t("page.title")}` : t("page.title");
   window.scrollTo(0, 0);
   if (heading) heading.focus({ preventScroll: true });
 }
@@ -84,12 +84,26 @@ function showUpdateReady(reload) {
   go.addEventListener("click", reload, { once: true });
 }
 
+// Hebrew only: the page text that sits in index.html is swapped for the Hebrew words, and the page turns right to left.
+// English is the default and is never touched, so the first paint stays as it is.
+function applyLanguage() {
+  if (getLang() === "en") return;
+  const root = document.documentElement;
+  root.lang = getLang();
+  root.dir = isRtl() ? "rtl" : "ltr";
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-content]")) el.setAttribute("content", t(el.dataset.i18nContent));
+  document.title = t("page.title");
+}
+
 async function boot() {
+  const want = pickLang(location.search);
   try {
-    await loadStrings("en");
+    await loadStrings(want);
   } catch (err) {
     // Strings missing (first visit while offline): screens show their keys.
   }
+  applyLanguage();
   watchInputs(view);
   window.addEventListener("hashchange", render);
   render();

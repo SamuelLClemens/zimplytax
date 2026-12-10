@@ -20,6 +20,6 @@ export function welcome() {
     h("p", {}, t("welcome.who")),
     h("div", { class: "actions" },
       h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
-      h("a", { class: "link", href: "#/save" }, "Saved before? Open or save my answers"),
+      h("a", { class: "link", href: "#/save" }, t("welcome.saved")),
       h("a", { class: "link", href: "#/privacy" }, t("welcome.privacy"))));
 }

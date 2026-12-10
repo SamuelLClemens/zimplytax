@@ -115,7 +115,7 @@ export async function buildPdfs(ctx) {
     const copy = await PDFDocument.load(perForm[key]);
     copy.getForm().flatten();
     for (const page of await combined.copyPages(copy, copy.getPageIndices())) combined.addPage(page);
-    forms.push({ id: key, title: map.title + (item.who === "spouse" ? " (your spouse)" : ""), edition: map.edition });
+    forms.push({ id: key, title: map.title, who: item.who, edition: map.edition });
   }
   return { combined: await combined.save(), perForm, written, forms };
 }

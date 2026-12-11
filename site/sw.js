@@ -63,8 +63,38 @@ self.addEventListener("install", (event) => {
     if (pdf) {
       try { await (await caches.open(VENDOR)).put(new Request(PDF_LIB), pdf); } catch (err) { /* first use will cache it */ }
     }
-    await self.skipWaiting();
+    await takeOverUnlessWorkIsOpen();
   })());
+});
+
+// A new release takes over at once, unless an open page reports typed or unsaved work: then it waits, and
+// the page's own "Update now" tap sends zt-skip-waiting. A page that never answers (an older release that
+// has no such handler, or none open) counts as having nothing to protect, so old installs still update.
+const ASK_MS = 1500;
+async function takeOverUnlessWorkIsOpen() {
+  let windows = [];
+  try { windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); } catch (err) { windows = []; }
+  if (!windows.length) { await self.skipWaiting(); return; }
+  const dirty = await new Promise((resolve) => {
+    let waiting = windows.length;
+    const timer = setTimeout(() => resolve(false), ASK_MS);
+    for (const w of windows) {
+      try {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = (e) => {
+          if (e.data && e.data.dirty) { clearTimeout(timer); resolve(true); return; }
+          if (--waiting === 0) { clearTimeout(timer); resolve(false); }
+        };
+        w.postMessage({ type: "zt-update-ready" }, [ch.port2]);
+      } catch (err) { waiting -= 1; }
+    }
+    if (waiting <= 0) { clearTimeout(timer); resolve(false); }
+  });
+  if (!dirty) await self.skipWaiting();
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "zt-skip-waiting") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {

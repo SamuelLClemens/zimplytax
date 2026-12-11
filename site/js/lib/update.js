@@ -21,6 +21,21 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
   const sw = navigator.serviceWorker;
   let hadController = Boolean(sw.controller);
   let reloading = false;
+  let accepted = false;   // the person tapped "Update now" (or nothing was unsaved): take over and reload
+
+  // A new release is installed and waiting because this page reported unsaved work (see sw.js). The
+  // worker only takes over after this page asks, so the page never changes under typed text.
+  const offer = (worker) => {
+    const accept = () => { accepted = true; worker.postMessage({ type: "zt-skip-waiting" }); };
+    if (isDirty()) onReady(accept); else accept();
+  };
+
+  // The installing worker asks every open page whether it holds unsaved work before it takes over.
+  sw.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "zt-update-ready" && e.ports && e.ports[0]) {
+      e.ports[0].postMessage({ dirty: Boolean(isDirty()) });
+    }
+  });
 
   const reload = () => {
     if (reloading) return;
@@ -35,9 +50,14 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
       onVersion(running, { latest, failed: false });
       const reg = await sw.register(`sw.js?v=${latest}`);
       // An install that fails its hash check ends "redundant": the old copy keeps running.
+      if (reg.waiting && sw.controller) offer(reg.waiting);
       const worker = reg.installing;
       if (worker && latest !== running) {
-        const failed = () => { if (worker.state === "redundant") onVersion(running, { latest, failed: true }); };
+        // Installed and held back by the worker (this page has unsaved work): offer the update bar.
+        const failed = () => {
+          if (worker.state === "installed" && sw.controller) offer(worker);
+          if (worker.state === "redundant") onVersion(running, { latest, failed: true });
+        };
         worker.addEventListener("statechange", failed);
         failed();
       }
@@ -52,8 +72,8 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
       hadController = true;
       return;
     }
-    if (isDirty()) onReady(reload);
-    else reload();
+    if (accepted || !isDirty()) reload();
+    else onReady(reload);
   });
 
   document.addEventListener("visibilitychange", () => {

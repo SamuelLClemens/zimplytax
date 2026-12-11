@@ -1,5 +1,10 @@
 # Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
 
+## ZT-UPD1 (latest): update delivery proof
+- `scripts/verify_update.py` (CI step "Update delivery proof"): older releases rebuilt from git (T1, audit C, before ZT-P6, previous build of this code) are installed, a vault is saved, the current release is served; clean pages update, pages with typed text keep it and show the bar, IndexedDB record byte for byte unchanged, only own caches replaced. 206 of 206 on 2026-12-11 (hosts `zimplytax.zimpost.com` and `zimplytax.com`; `pages.dev` cannot run over http, HSTS preload). Details and past-address list: `docs/update-delivery.md`.
+- `sw.js` no longer takes over a page that reports unsaved work (it waits for "Update now"); older pages that do not answer update as before after 1.5 s. No redirect was needed: no address or path ever moved.
+- Not verified: live hosts, a real phone (owner desk "ZimplyTax ZT-UPD1"). `verify_shell.py` failed once with a navigation race in its own sleep loop, then passed 93 of 93 twice.
+
 ## ZT-A2 (latest): Hebrew and right to left
 - All page words now live in `site/data/i18n/{en,he}.json` (685 keys); engine returns codes, `engine-text.js` renders them; `interview.json` holds structure only. Guards `strings` and `i18n-parity` run in `check.py`. Details: `docs/hebrew.md`, figures: `docs/proof-zt-a2.md`.
 - Hebrew is a MACHINE DRAFT, unreviewed, shown only at `?lang=he`; English stays the default. Owner question on the desk (ZT-A2). ZT-A12 (hreflang) waits for it.

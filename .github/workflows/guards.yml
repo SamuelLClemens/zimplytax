@@ -6,6 +6,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+<<<<<<< HEAD
 # A new push to the same pull request cancels the older run (Actions minutes cost money; owner rule 2026-12-10).
 concurrency:
   group: guards-${{ github.event.pull_request.number || github.ref }}
@@ -14,6 +15,15 @@ jobs:
   guards:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+=======
+concurrency:
+  group: guards-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+>>>>>>> 7a9a9b3 (ZT-UPD1: prove older installed copies update without loss; worker waits for unsaved work)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +100,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0   # the update proof rebuilds older releases from git history
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -125,6 +136,9 @@ jobs:
       - name: Polish proof
         if: ${{ always() }}
         run: python3 -I scripts/verify_polish.py . "$RUNNER_TEMP/proof-polish"
+      - name: Update delivery proof (older installed copies update, nothing lost)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_update.py site "$RUNNER_TEMP/proof-update"
       - name: Keep proof output
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

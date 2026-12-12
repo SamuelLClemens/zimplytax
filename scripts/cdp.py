@@ -109,7 +109,15 @@ class CDP:
 
     def sleep(self, ms):
         """Wait inside the page so DevTools events keep flowing into self.events."""
-        self.value(f"new Promise(r => setTimeout(r, {int(ms)}))", wait=True)
+        try:
+            self.value(f"new Promise(r => setTimeout(r, {int(ms)}))", wait=True)
+        except RuntimeError as e:
+            # A page that reloads or navigates while the wait is pending (an update, a route change) cancels it
+            # with "Inspected target navigated or closed". That is the flaky CI failure of 2026-12-11 (verify_shell
+            # line 111): the wait was cancelled by the reload it was waiting for. Finish the wait outside the page.
+            if "navigated or closed" not in str(e):
+                raise
+            time.sleep(int(ms) / 1000)
 
 
 def _wait_for(self, expression, timeout=60, step=0.1):

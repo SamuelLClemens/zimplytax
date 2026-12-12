@@ -8,7 +8,7 @@ Started 2026-12-03. Tax year 2026 (returns filed in early 2027). Sourced figures
 |---|---|
 | Name | ZimplyTax, shown as "ZimplyTax" in the app. zimplytax.com was unregistered on 2026-12-03; owner buys it later |
 | Build | Its own repo and build (this folder), not code inside ZimPost |
-| Address | `https://zimplytax.zimpost.com/` until zimplytax.com is bought; ZimPost links to it |
+| Address | `https://zimplytax.com/` (bought and Active on the Pages project, 2026-12-08; T18). The old `zimplytax.zimpost.com` does not resolve (measured 2026-12-12); ZimPost still links to the old address |
 | First user | US citizen or green card holder living in Israel, W-2 from a US employer |
 | Work place | Both: fully remote from Israel, and partly in the US (days split) |
 | Israeli return | Later version |
@@ -52,8 +52,7 @@ extension abroad). FBAR: a filled worksheet of the values plus the link to file 
 - Store: IndexedDB `zimplytax`, schema version and additive migrations, opt-in encrypted save.
 - Update delivery: visible version line; update check on return (visibilitychange); "Update ready"
   banner, never an automatic reload while input is unsaved; manifest guard.
-- Start addresses: `https://zimplytax.zimpost.com/`. When zimplytax.com is added, both names point
-  at the same Pages project, then the old one redirects. Same project means the move is a setting,
+- Start address: `https://zimplytax.com/` (since 2026-12-08). The old start address `https://zimplytax.zimpost.com/` no longer resolves; plan was both names on the same Pages project, then the old one redirects. Same project means the move is a setting,
   but a new name is a new origin: saved answers move with the encrypted export file (slice T8).
 
 ## Decisions
@@ -270,6 +269,20 @@ file or identity data), and every carried value needs Keep, Change or Remove. Ow
   choice 2). Done when: a spike proves pdf.js (release 4.2.67 or later, text only, no viewer or
   scripting sandbox) runs under the unchanged CSP with a same-origin-only net log, then the reader is
   self-hosted, SHA-256 pinned, loaded only when used, and fictional PDFs from at least 3 programs pass.
+
+## Harvest 2026-12-12 (slice ZT-P0; the reader's labels were checked against the repository, not trusted)
+- nr1 (guide character Zimmy to Zimberly, redraw): NOT open. Built in PR 20 (commit 4c009d7); the name appears in `site/icons/guide*.svg` and the strings files. No row needed.
+- u1 (W-2 reading with real skewed photos): OPEN. Only the invented sample `scripts/fixtures/w2-sample.png` is tested. Needs a few photos of a fictional W-2 taken at an angle, never a real one. Backlog.
+- u7 (Schedule B lines 8 and 12b): PARTLY. `site/js/forms/fill.js` fills Part III lines 7a, 7b and 8 when answered. No line "12b" was found in the Schedule B map; the harvest source is unclear, so the line number stays UNVERIFIED until read on the real PDF.
+- u8 (Form 8812 Yes/No boxes): NOT open. Closed in T11 (see Status above). No row needed.
+- u13 (drop the word "practice" from the forms download file name): OPEN. `site/js/screens/forms.js` line 97 still names the file `zimplytax-2026-practice-forms.pdf`. Wording decision belongs with the banner removal (G1; Omer Hanegbi or Omri Siri). Backlog.
+- u15 (screen reader check): OPEN. Only a keyboard run exists (ZT-A8). Council slice ZT-P6.
+Measured 2026-12-12 by the council: Lighthouse phone 99 and desktop 100 on all four, 8 of 8 headers on zimplytax.com.
+
+## ZT-P3 record (2026-12-12)
+- Secret scan over the whole history (all refs, 110 commits, 24,583 added text lines, regexes for cloud keys, GitHub, Slack, Stripe and Google tokens, private keys, JWTs, password-like assignments, SSN-like numbers and non-noreply emails): 0 secrets, 0 personal data. Hits were 5 golden files with the invented `000-00-000x` placeholders and two `git@github.com:OWNER/REPO` placeholders in `docs/rollback-and-backup.md`. Limits: text diffs only (no binaries), heuristic patterns, minified vendor lines over 4,000 characters skipped.
+- Cause of the flaky browser proof (found 2026-12-12): the failed CI run of PR 81 (2026-12-11) died in `verify_shell.py` line 111 with `Runtime.evaluate: Inspected target navigated or closed`. The wait helper `CDP.sleep` waits inside the page, and the update step reloads the page while that wait is pending, which cancels it. Reproduced with the same error text by `scripts/test_cdp_sleep.py` (a page that reloads itself): the raw wait raises, the fixed helper finishes the wait outside the page. Fix in `scripts/cdp.py`; the test runs in the `proofs` job. Local repeat runs of `verify_shell.py` (20 each): 20 of 20 passed before the fix and 20 of 20 after, so the race never fired on this fast machine (it needs a slow runner); the evidence is the traceback plus the reproduction, not the rate. Open: whether other proofs also fail from other causes is unknown until a few CI runs pass in a row.
+- `guards.yml` now has a `concurrency` block: a new push cancels the older run of the same pull request.
 
 ## Later
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.

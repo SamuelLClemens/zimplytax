@@ -6,8 +6,10 @@ Outage and recovery: `docs/rollback-and-backup.md` (hourly uptime check `.github
 Sourced tax figures and rules: `docs/tax-rules-2026.md` (every number has a source link).
 
 ## What it is
-A free, private, offline tax app at https://zimplytax.zimpost.com/ (its own build and Cloudflare
-Pages project; ZimPost only links to it; zimplytax.com is added later). One friendly interview,
+A free, private, offline tax app at https://zimplytax.com/ (its own build and Cloudflare Pages
+project; ZimPost only links to it). The old address zimplytax.zimpost.com does not resolve (NXDOMAIN,
+measured 2026-12-12), so people who saved under it cannot reach that save until the owner restores the
+name (desk item, slice ZT-A4). One friendly interview,
 then filled official IRS forms to print, sign and mail. Version 1 user: a US citizen or green card
 holder who lives in Israel and has W-2 wages from a US employer (working from Israel, partly in
 the US, or both). Tax year 2026. Federal only in v1 (first state is Florida: no income tax).
@@ -60,8 +62,9 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
 - Updates never lose typed input: no automatic reload while a field has unsaved text; storage
   changes are additive with schema migrations in `js/lib/store.js`.
 - Every shipped file change ships a new manifest: `python3 scripts/build-manifest.py`.
-- A new address (zimplytax.com) is a new origin: on-device saves move only by the encrypted export
-  file, and the old address redirects. Plan it before switching.
+- zimplytax.com is a new origin: on-device saves move only by the encrypted export file. The old
+  address must answer again (notice, then redirect) before anyone is told to move; never change DNS
+  without the owner's yes.
 - No em dashes anywhere (use a comma, colon, period or " - ").
 - Legal, disclaimer, liability, refund-promise and trademark questions go to Omer Hanegbi or
   Omri Siri, never answered here. The practice banner stays until they sign off.

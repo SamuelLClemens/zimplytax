@@ -43,7 +43,7 @@ export function buildCalendar(year, selected, onChange) {
     const days = rangeDays(year, from.value, to.value);
     note.textContent = days.length ? "" : t("cal.badTrip", { year });
     days.forEach((d) => selected.add(d));
-    if (days.length) { paint(); onChange(); }
+    if (days.length) { paint(); onChange(); show(Number(days[0].slice(5, 7)) - 1); }   // show the month just added (ZT-M9)
   } }, t("cal.add"));
   const clearBtn = h("button", { type: "button", class: "btn small ghost", onclick: () => { selected.clear(); paint(); onChange(); } }, t("cal.clear"));
 

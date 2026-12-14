@@ -306,3 +306,16 @@ Items found in the sessions of this project and in the desk that this file lacke
 - Form 8938 PDF and the final 2026 Form 1116 (G3) are open (slice ZT-A16, waits for the IRS).
 - Stale branches and 6 worktrees remain, deletion needs the owner (slice ZT-A10).
 - E2 `access-control-allow-origin: *` from Cloudflare Pages is still open (slice ZT-A11).
+
+## Master plan 2026-12-14 (score: `docs/SCORE-2026-12-14.md`; slices ordered by score gain per effort)
+Only code the master can ship alone is listed. C5 top, C7, C8 and C10 wait for people (G1, G2, DNS, Hebrew decision) and are on the owner desk.
+- ZT-M0: merge PR 81 (update proof for older installed copies). Raises C5 5 to 6, C9 7 to 8.
+- ZT-M1: measure C11 and C15 on the real screen (375 px): taps and seconds from landing to the forms, first-60-seconds onboarding, wrong input keeps what was typed, back button and deep link. New `scripts/measure_flow.py` writes figures to `docs/proof-flow.md`. Done when: three dated figures exist and the criteria carry a score. Gain: two UNKNOWN criteria become scored.
+- ZT-M2: C6, re-measure calendar and review heights at 375 px with iPhone insets and fix what shows. Done when: both screens fit the figure written in the proof and `verify_polish.py` passes. 7 to 9.
+- ZT-M3: C2, screen reader pass (VoiceOver notes by the owner or a scripted accessibility-tree check over every screen) and an axe-equivalent role and name check. Done when: every control has a name in the accessibility tree and the result is recorded. 9 to 10.
+- ZT-M4: C12, side-by-side screenshots against a named leader (FreeTaxUSA), ten points scored one by one, fixes for the points missed. Done when: the score file lists ten yes or no lines with screenshot paths.
+- ZT-M5: C4, capture a network log of a full run against the live host (no counter hosts) that shows no Cloudflare beacon. 7 to 9.
+- ZT-M6: C13 and C14, count dead code and duplicate blocks, and fuzz every value from the link and storage (`#` parameters, saved JSON) with a test that never crashes the page. 7 to 9.
+- ZT-M7: C16, lift the two stale source pointers in `tax-2026.json` (`sourceStatus`, `defaultHousingDaily`) once the owner answers the ZT-A5 desk item.
+- ZT-M1: DONE 2026-12-14 (`docs/proof-flow.md`, `scripts/measure_flow.py`). C11 6, C15 6.
+- ZT-M8 (new from ZT-M1): C11 6 to 8. Group the money questions whose usual answer is 0 onto one screen with 0 prefilled and a one-tap "all zero"; target at most 40 taps in the same run. Needs golden and interview proofs to stay green; touches `interview.json`, so check the engine golden tests.

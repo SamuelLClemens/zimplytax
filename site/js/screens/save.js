@@ -81,6 +81,7 @@ export async function save() {
       async (pass) => {
         const content = await vault.unlock(pass.value);
         replaceAnswers(content.answers);
+        status.openedSavedAt = content.savedAt || "";
         location.hash = "#/review";
       }));
   }

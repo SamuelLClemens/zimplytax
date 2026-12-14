@@ -6,6 +6,7 @@ import { guide, confetti, once, announce } from "../lib/ui.js";
 import { failed } from "./failed.js";
 import { optimize } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
+import { buildIcs } from "../lib/ics.js";
 import { money, flagText, optionLabel, optionReason, explainText } from "../lib/engine-text.js";
 
 function headline(winner) {
@@ -20,6 +21,22 @@ function optionCard(o, isWinner) {
     o.available
       ? h("span", { class: "amt" }, t(o.net >= 0 ? "result.optBack" : "result.optOwe", { amount: money(Math.abs(o.net)) }))
       : h("span", {}, optionReason(o)));
+}
+
+function calendarEvents(figures) {
+  const d = figures.filingDates;
+  return [
+    { id: "due", date: d.returnDue.value, title: t("cal.due.title"), note: t("cal.due.note") },
+    { id: "abroad", date: d.abroadExtensionDate.value, title: t("cal.abroad.title"), note: t("cal.abroad.note") },
+    { id: "ext", date: d.extendedDate.value, title: t("cal.ext.title"), note: t("cal.ext.note") }];
+}
+
+function downloadDates(figures) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const url = URL.createObjectURL(new Blob([buildIcs(calendarEvents(figures), stamp)], { type: "text/calendar" }));
+  const a = h("a", { href: url, download: t("cal.file") });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 export async function result() {
@@ -63,6 +80,8 @@ export async function result() {
     fbar.required ? h("div", { class: "alert-box" }, h("h2", {}, t("result.fbarTitle")),
       h("p", {}, t("result.fbarText", { amount: money(fbar.total) }))) : null,
     stateQ && isVisible(stateQ, answers) ? h("div", { class: "alert-box" }, h("p", {}, stateQ.body)) : null,
+    h("div", { class: "alert-box", id: "dates-box" }, h("h2", {}, t("result.calTitle")), h("p", {}, t("result.calText")),
+      h("button", { type: "button", class: "btn small", id: "dates-btn", onclick: () => downloadDates(figures) }, t("result.calBtn"))),
     h("div", { class: "actions" },
       h("a", { class: "btn wide", href: "#/forms" }, t("result.makeForms")),
       h("a", { class: "btn wide ghost", href: "#/review" }, t("result.change")),

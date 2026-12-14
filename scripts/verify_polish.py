@@ -174,9 +174,10 @@ def keyboard_run(tag):
                 problems.append(f"{qid}: no answer planned"); break
             if not tab_to("a.type === 'radio'"):
                 problems.append(f"{qid}: radios not reachable by Tab"); break
-            if vals.index(want) == 0:
+            already = c.value("(document.querySelector('fieldset.choices input:checked') || {}).value") == want   # ZT-M8: a usual answer comes prefilled
+            if not already and vals.index(want) == 0:
                 key(" ", "Space", 32, " ")          # Tab only focuses a radio group; Space picks the focused one
-            for _i in range(vals.index(want)):
+            for _i in range(0 if already else vals.index(want)):
                 key("ArrowDown", "ArrowDown", 40)   # an arrow moves and picks
             if c.value("document.querySelector('fieldset.choices input:checked') && document.querySelector('fieldset.choices input:checked').value") != want:
                 problems.append(f"{qid}: arrow keys did not choose {want}"); break
@@ -205,6 +206,22 @@ def keyboard_run(tag):
             if not tab_to("a.id === 'acct0m'"):
                 problems.append("accounts: balance not reachable"); break
             c.call("Input.insertText", text="18000")
+        # ZT-M8: the other questions of a shared page, reached by Tab like the first one
+        bad_extra = False
+        for eid in c.value("[...document.querySelectorAll('#view input.text-in')].map(i => i.id).filter(id => id.startsWith('answer-'))"):
+            want = KEYS_T.get(eid[7:])
+            if want is None or not tab_to(f"a.id === {json.dumps(eid)}"):
+                problems.append(f"{qid}: {eid} not reachable or no answer planned"); bad_extra = True; break
+            if c.value(f"document.getElementById({json.dumps(eid)}).value") != str(want):
+                c.call("Input.insertText", text=str(want))
+        for name in c.value("[...new Set([...document.querySelectorAll('#view input[type=radio]')].map(r => r.name))].filter(n => n.startsWith('answer-'))"):
+            want = KEYS_T.get(name[7:]); want = ("yes" if want else "no") if isinstance(want, bool) else want
+            if want is None or not tab_to(f"a.type === 'radio' && a.name === {json.dumps(name)}"):
+                problems.append(f"{qid}: {name} not reachable or no answer planned"); bad_extra = True; break
+            if c.value(f"(document.querySelector('input[name={json.dumps(name)}]:checked') || {{}}).value") != want:
+                problems.append(f"{qid}: {name} is not {want}"); bad_extra = True; break
+        if bad_extra:
+            break
         if not tab_to("a.type === 'submit'"):
             problems.append(f"{qid}: Next not reachable by Tab"); break
         before = c.value("location.hash")

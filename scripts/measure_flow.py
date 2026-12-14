@@ -8,7 +8,7 @@ Usage: python3 -I scripts/measure_flow.py <site_dir> <out_dir>   (needs the tool
 import json, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, free_port, wait_http, shot
+from cdp import start_chrome, stop_chrome, free_port, wait_http, shot, fill_members
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -98,13 +98,8 @@ try:
         elif qid == "stateNote":
             pass
         elif qid in ANSWERS:
-            v = ANSWERS[qid]
-            if v in ("yes", "no") or qid in CHOICE:
-                c.value(f"document.querySelector('input[name=answer][value=\"{v}\"]').click()")
-            else:
-                c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(v)}; i.dispatchEvent(new Event('input',{{bubbles:true}}))}})()""")
-                typed += 1
-            taps += 1
+            t_, y_ = fill_members(c, qid, ANSWERS)   # every question of the page; a kept prefilled answer costs no tap
+            taps += t_; typed += y_
         else:
             res["unexpected_question"] = qid
             break

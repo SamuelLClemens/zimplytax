@@ -236,3 +236,58 @@ def read_netlog(path):
 def shot(cdp, path, width, height):
     clip = {"x": 0, "y": 0, "width": width, "height": height, "scale": 1}
     Path(path).write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png", clip=clip)["data"]))
+
+
+FILL_PAGE_JS = """(answers => {
+  // other questions on a shared interview page: text fields are id answer-<qid>, radio groups are name answer-<qid>
+  const done = [];
+  for (const el of document.querySelectorAll('input[id^="answer-"]')) {
+    const qid = el.id.slice(7); if (!(qid in answers)) continue;
+    el.value = String(answers[qid]); el.dispatchEvent(new Event('input', {bubbles: true})); done.push(qid);
+  }
+  for (const r of document.querySelectorAll('input[type=radio][name^="answer-"]')) {
+    const qid = r.name.slice(7); if (!(qid in answers) || r.value !== String(answers[qid])) continue;
+    r.click(); done.push(qid);
+  }
+  return done;
+})"""
+
+
+def fill_page(cdp, answers):
+    """ZT-M8: fill the other questions of a shared interview page from {id: typed value}. The first question of the
+    page keeps the ids answer and answer-error, so the older helpers still fill that one; the rest keep their
+    prefilled usual answer unless a value is given here. Returns the ids filled."""
+    return cdp.value(FILL_PAGE_JS + "(" + json.dumps(answers) + ")")
+
+
+MEMBERS_JS = """(first => {
+  const out = [];
+  for (const el of document.querySelectorAll('#view input.text-in')) out.push({qid: el.id === 'answer' ? first : el.id.slice(7), kind: 'text', cur: el.value});
+  const names = new Set([...document.querySelectorAll('#view input[type=radio]')].map(r => r.name));
+  for (const n of names) { const ch = document.querySelector('#view input[type=radio][name="' + n + '"]:checked');
+    out.push({qid: n === 'answer' ? first : n.slice(7), kind: 'radio', cur: ch ? ch.value : null}); }
+  return out;
+})"""
+
+
+def fill_members(cdp, first, answers):
+    """ZT-M8: fill every typed or chosen question on the current interview page from {id: value}, the page being named
+    after its first question. A value equal to the prefilled usual answer needs no tap. Returns (taps, typed): the taps
+    a person needs (one per field or choice that has to change) and how many of those are typed fields."""
+    taps = typed = 0
+    for m in cdp.value(MEMBERS_JS + "(" + json.dumps(first) + ")"):
+        want = answers.get(m["qid"])
+        if want is None:
+            continue
+        if m["kind"] == "radio":
+            if m["cur"] != str(want):
+                taps += 1
+            sel = "input[type=radio][name=\"" + ("answer" if m["qid"] == first else "answer-" + m["qid"]) + "\"][value=\"" + str(want) + "\"]"
+            cdp.value("document.querySelector('#view " + sel.replace("'", "") + "').click()")
+        else:
+            if str(m["cur"]).replace(",", "") != str(want).replace(",", ""):
+                taps += 1
+                typed += 1
+            eid = "answer" if m["qid"] == first else "answer-" + m["qid"]
+            cdp.value("(()=>{const i=document.getElementById(" + json.dumps(eid) + "); i.value=" + json.dumps(str(want)) + "; i.dispatchEvent(new Event('input',{bubbles:true}))})()")
+    return taps, typed

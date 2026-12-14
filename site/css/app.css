@@ -338,3 +338,8 @@ main:empty ~ .foot { visibility: hidden; }
 [dir="rtl"] .money-box .text-in { text-align: left; }
 [dir="rtl"] .review .go { display: inline-block; transform: scaleX(-1); }
 [dir="rtl"] .text-in[inputmode="decimal"], [dir="rtl"] .text-in[inputmode="numeric"] { direction: ltr; text-align: end; }
+
+/* ZT-M8: several questions on one screen (interview.js, shared page) */
+.question .member { margin: 0 0 var(--sp-5); min-width: 0; }
+.member-title { font-size: var(--fs-m); margin: 0 0 var(--sp-2); line-height: 1.3; }
+.lead.small { font-size: var(--fs-m); margin-top: 0; }

@@ -1,14 +1,14 @@
 // Tests for the interview logic (slice T5): showIf, answer to optimizer input, validation, and a
 // full fictional run through the real optimizer. Fictional taxpayer only.
 // Run: `jsc -m scripts/test_interview.js` or `node scripts/test_interview.js` from the repo root.
-import { applyQuestionText, visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, effectiveTest, hasSpousePay } from '../site/js/lib/interview.js';
+import { applyQuestionText, visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, pages, progress, effectiveTest, hasSpousePay } from '../site/js/lib/interview.js';
 import { optimize } from '../site/js/tax/optimize.js';
 import { rangeDays } from '../site/js/lib/calendar.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
 const out = (s) => (isJsc ? print(s) : console.log(s));
-import { setStrings } from '../site/js/lib/i18n.js';
+import { setStrings, has } from '../site/js/lib/i18n.js';
 // The page words live in the strings file; the tests read the English copy the same way the page does.
 const __fs = isJsc ? null : await import('node:fs');
 for (const pre of ['', '../']) {
@@ -51,7 +51,15 @@ function check(name, cond, detail) {
   check('showIf: bfr shows qualifyingDays', ids({ taxHomeForeign: true, citizenship: 'citizen', test: 'bfr' }).includes('qualifyingDays'));
   check('showIf: housing follow-ups only when claimed', ids({ taxHomeForeign: true, claimHousing: true }).includes('housingLocation') && !ids({ taxHomeForeign: true, claimHousing: false }).includes('housingLocation'));
   check('showIf: state note only for another state', ids({ lastState: 'other' }).includes('stateNote') && !ids({ lastState: 'FL' }).includes('stateNote'));
-  check('navigation: back from wages is the previous visible question', neighbour(graph, {}, 'wages', -1).id === 'otherDependents' && neighbour(graph, {}, 'status', -1) === null);
+  check('navigation: back from wages is the previous visible question', neighbour(graph, {}, 'wages', -1).id === 'taxpayerAge65' && neighbour(graph, {}, 'status', -1) === null);
+  // ZT-M8: questions with the same page tag that follow each other share one screen
+  const pg = pages(graph, {});
+  const me = pg.find((p) => p.name === 'me');
+  check('pages: age, blind, dependent, children and other dependents share one page named after the first', !!me && me.id === 'taxpayerAge65' && me.members.map((m) => m.id).join() === 'taxpayerAge65,taxpayerBlind,canBeClaimedAsDependent,qualifyingChildren,otherDependents');
+  check('pages: next from a later member goes to the page after', neighbour(graph, {}, 'otherDependents', 1).id === 'wages' && neighbour(graph, {}, 'medicareWages', 1).id === 'qualifiedTipsOrOvertime');
+  check('pages: progress counts screens, not questions', progress(graph, {}, 'wages').total === pg.length && pg.length < visibleQuestions(graph, {}).length);
+  check('pages: every member of a page has a prefill or is typed', pg.every((p) => p.members.length === 1 || p.members.every((m) => m.type !== 'info')));
+  check('pages: the title and lead exist for every page name in en', [...new Set(graph.questions.filter((q) => q.page).map((q) => q.page))].every((n) => has('page.' + n + '.title') && has('page.' + n + '.lead')));
 }
 
 // F15: the shekel help quotes the IRS yearly average page (2025 row, no 2026 row yet); keep both questions in step.

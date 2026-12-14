@@ -6,7 +6,7 @@ Usage: python3 -I scripts/verify_spouse.py <site_dir> <out_dir>   (needs the too
 import json, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http, fill_page
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -66,6 +66,7 @@ try:
                 c.value(f"document.querySelector('input[name=answer][value=\"{val}\"]').click()")
             else:
                 c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(val)}; i.dispatchEvent(new Event('input',{{bubbles:true}}))}})()""")
+            fill_page(c, ANSWERS)   # the other questions of a shared page (ZT-M8)
         steps, order, titles = 0, [], {}
         while steps < 80:
             qid = (hashid() or "").split("/")[-1].split("?")[0]

@@ -7,7 +7,7 @@ Usage: python3 -I scripts/verify_interview.py <site_dir> <out_dir>   (needs the 
 import json, shutil, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http, fill_page
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -72,6 +72,7 @@ try:
                 c.value(f"document.querySelector('input[name=answer][value=\"{val}\"]').click()")
             else:
                 c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(val)}; i.dispatchEvent(new Event('input',{{bubbles:true}}))}})()""")
+            fill_page(c, ANSWERS)   # the other questions of a shared page (ZT-M8)
         # first question: validation, explain bubble, progress
         c.value("location.hash='#/interview/status'"); settle()
         prog = c.value("document.querySelector('progress').value + '/' + document.querySelector('progress').max")
@@ -130,7 +131,7 @@ try:
         # back button
         c.value("location.hash='#/interview/wages'"); settle()
         c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Back').click()"); settle()
-        ok(f"Back goes to the previous question {w}", hashid().endswith("otherDependents"), hashid())
+        ok(f"Back goes to the previous question {w}", hashid().endswith("taxpayerAge65"), hashid())
         # result
         c.value("location.hash='#/result'"); c.wait_for("(document.getElementById('view').innerText || '').includes('FBAR')", 60)
         text = c.value("document.getElementById('view').innerText")

@@ -61,15 +61,33 @@ export function firstUnanswered(graph, answers) {
   return visibleQuestions(graph, answers).find((q) => !isAnswered(q, answers)) || null;
 }
 
+// Pages (slice ZT-M8): consecutive visible questions that carry the same "page" tag share one screen, so zero-default
+// answers take one tap instead of one screen each. A question without a tag is a page of its own. The page id is the
+// id of its first visible member.
+export function pages(graph, answers) {
+  const out = [];
+  for (const q of visibleQuestions(graph, answers)) {
+    const last = out[out.length - 1];
+    if (q.page && last && last.name === q.page) last.members.push(q);
+    else out.push({ id: q.id, name: q.page || null, members: [q] });
+  }
+  return out;
+}
+
+export function pageOf(graph, answers, id) {
+  return pages(graph, answers).find((p) => p.members.some((m) => m.id === id)) || null;
+}
+
 export function neighbour(graph, answers, id, step) {
-  const list = visibleQuestions(graph, answers);
-  const i = list.findIndex((q) => q.id === id);
-  return list[i + step] || null;
+  const list = pages(graph, answers);
+  const i = list.findIndex((p) => p.members.some((m) => m.id === id));
+  const p = list[i + step];
+  return p ? p.members[0] : null;
 }
 
 export function progress(graph, answers, id) {
-  const list = visibleQuestions(graph, answers);
-  const i = list.findIndex((q) => q.id === id);
+  const list = pages(graph, answers);
+  const i = list.findIndex((p) => p.members.some((m) => m.id === id));
   return { index: i + 1, total: list.length };
 }
 

@@ -9,7 +9,7 @@ Usage: python3 -I scripts/verify_a11y_tree.py <site_dir> <out_dir>   (needs the 
 import json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, free_port, wait_http
+from cdp import start_chrome, stop_chrome, free_port, wait_http, fill_members
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -76,15 +76,11 @@ try:
         elif qid == "stateNote":
             pass
         elif qid in ANSWERS:
-            v = ANSWERS[qid]
-            if v in ("yes", "no") or qid in CHOICE:
-                c.value(f"document.querySelector('input[name=answer][value=\"{v}\"]').click()")
-            else:
-                c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(v)}; i.dispatchEvent(new Event('input',{{bubbles:true}}))}})()""")
+            fill_members(c, qid, ANSWERS)
         else:
             ok(f"unexpected question {qid}", False); break
         c.value("document.querySelector('form.question').requestSubmit()"); settle()
-    ok("walked every question", seen >= 25, seen)
+    ok("walked every screen (shared pages count once, ZT-M8)", seen >= 14, seen)
     audit("#/review")
     c.value("location.hash='#/result'"); c.wait_for("(document.getElementById('view').innerText || '').includes('FBAR')", 60); settle(); audit("#/result")
     c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Make my forms').click()"); settle()

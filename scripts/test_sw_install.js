@@ -103,17 +103,21 @@ async function fetchStandIn(input) {
   return new MResponse(toBytes(body), { headers: { 'content-encoding': 'gzip', 'content-length': '1' } });
 }
 // Runs the shipped worker for one release URL and returns its event handlers.
-function startWorker(version) {
+const timers = new Map(); let timerId = 0;   // fake clock: the test fires the 1.5 s wait by hand
+const fakeSetTimeout = (f) => { timers.set(++timerId, f); return timerId; };
+const fakeClearTimeout = (id) => { timers.delete(id); };
+function startWorker(version, openWindows = []) {
   const handlers = {}; let skipped = false;
-  const selfObj = { location: { href: ORIGIN + 'sw.js?v=' + version }, addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting: async () => { skipped = true; }, clients: { claim: async () => {} } };
+  const selfObj = { location: { href: ORIGIN + 'sw.js?v=' + version }, addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting: async () => { skipped = true; }, clients: { claim: async () => {}, matchAll: async (o) => { world.matchAllOptions = o; return openWindows; } } };
+  class MChannel { constructor() { const a = { onmessage: null }, b = { postMessage: (d) => { if (a.onmessage) a.onmessage({ data: d }); } }; this.port1 = a; this.port2 = b; } }
   class MURL { constructor(h) { const q = h.split('?')[1] || ''; this.searchParams = { get: (k) => { const m = q.split('&').map((p) => p.split('=')).find((p) => p[0] === k); return m ? m[1] : null; } }; } }
   const crypto = { subtle: { digest: async (_alg, buf) => { const hex = sha256Bytes(new Uint8Array(buf)); const o = new Uint8Array(32); for (let i = 0; i < 32; i++) o[i] = parseInt(hex.slice(2 * i, 2 * i + 2), 16); return o.buffer; } } };
   const TE = class { encode(s) { return toBytes(s); } };
-  new Function('self', 'caches', 'fetch', 'crypto', 'Request', 'Response', 'Headers', 'URL', 'TextEncoder', src)(selfObj, world.caches, fetchStandIn, crypto, MRequest, MResponse, MHeaders, MURL, TE);
-  return { skipped: () => skipped, async fire(name) { let p; handlers[name]({ waitUntil: (x) => { p = x; } }); await p; }, handlers };
+  new Function('self', 'caches', 'fetch', 'crypto', 'Request', 'Response', 'Headers', 'URL', 'TextEncoder', 'MessageChannel', 'setTimeout', 'clearTimeout', src)(selfObj, world.caches, fetchStandIn, crypto, MRequest, MResponse, MHeaders, MURL, TE, MChannel, fakeSetTimeout, fakeClearTimeout);
+  return { selfObj, skipped: () => skipped, async fire(name) { let p; handlers[name]({ waitUntil: (x) => { p = x; } }); await p; }, handlers };
 }
-async function install(release, version) {
-  const w = startWorker(version || release.version);
+async function install(release, version, openWindows) {
+  const w = startWorker(version || release.version, openWindows);
   try { await w.fire('install'); return { ok: true, w }; } catch (e) { return { ok: false, err: String(e.message || e), w }; }
 }
 const cacheNames = async () => (await world.caches.keys()).sort();
@@ -178,6 +182,41 @@ check('both caches exist until the new worker activates', JSON.stringify(await c
 await r.w.fire('activate');
 check('activation removes the old release cache, keeps vendor', JSON.stringify(await cacheNames()) === JSON.stringify([c2, 'zimplytax-vendor'].sort()), JSON.stringify(await cacheNames()));
 check('new release serves new bytes', (await cachedText(c2, 'js/app.js')) === 'app two' && (await cachedText(c2, './')) === '<html>two</html>');
+
+// 5. Activation removes only this app's own release caches: a cache of anything else stays.
+await (await world.caches.open('other-app-cache')).put(new MRequest('x'), new MResponse(toBytes('keep me')));
+await (await world.caches.open('zimplytax-0000000000')).put(new MRequest('x'), new MResponse(toBytes('old')));
+await r.w.fire('activate');
+check('activation deletes an old zimplytax-<release> cache', !(await cacheNames()).includes('zimplytax-0000000000'), JSON.stringify(await cacheNames()));
+check('activation never touches a cache the app does not own', (await cacheNames()).includes('other-app-cache'), JSON.stringify(await cacheNames()));
+await world.caches.delete('other-app-cache');
+
+// 6. Takeover waits for unsaved work. A page answers {dirty} on the channel it is handed.
+const win = (answer) => ({ postMessage: (msg, ports) => { if (answer !== null && msg.type === 'zt-update-ready') ports[0].postMessage({ dirty: answer }); } });
+serve(REL1);
+r = await install(REL1, REL1.version, [win(true)]);
+check('open page with unsaved work: install succeeds but the worker does not take over', r.ok && !r.w.skipped(), r.err);
+check('the page lookup includes pages not yet controlled by the new worker', world.matchAllOptions && world.matchAllOptions.includeUncontrolled === true);
+r.w.handlers.message({ data: { type: 'zt-skip-waiting' } });
+check('the page asking (Update now) lets it take over', r.w.skipped());
+r = await install(REL1, REL1.version, [win(false), win(false)]);
+check('open pages with nothing unsaved: takes over at once', r.ok && r.w.skipped(), r.err);
+r = await install(REL1, REL1.version, [win(false), win(true)]);
+check('one of two open pages has unsaved work: waits', r.ok && !r.w.skipped(), r.err);
+r = await install(REL1, REL1.version, []);
+check('no page open: takes over', r.ok && r.w.skipped(), r.err);
+{
+  const w = startWorker(REL1.version, [win(null)]);
+  let p; w.handlers.install({ waitUntil: (x) => { p = x; } });
+  for (let i = 0; i < 400 && timers.size === 0; i++) await new Promise((res) => (typeof setTimeout === 'function' ? setTimeout(res, 5) : res()));
+  check('an older page that never answers: the worker is still waiting for its answer', timers.size === 1 && !w.skipped());
+  for (const f of [...timers.values()]) f();
+  await p;
+  check('an older page that never answers does not block the update (so old installs still update)', w.skipped());
+}
+r = await install(REL1, REL1.version, [win(true)]);
+r.w.handlers.message({ data: { type: 'something-else' } });
+check('an unrelated message does not trigger takeover', !r.w.skipped());
 
 out(failures === 0 ? 'ALL OK' : failures + ' FAILED');
 if (isJsc) { if (failures) throw new Error('failed'); } else if (failures) process.exit(1);

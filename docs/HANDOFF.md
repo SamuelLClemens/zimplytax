@@ -1,39 +1,35 @@
-# Handoff: 2026-12-08 (ZT-PRIOR design; ZT-P7 sources; ZT-P6; ZT-P9; ZT-UNLOCK; ZT-P10; ZT-P2; ZT-P4)
+# Handoff: 2026-12-14 (master session, week of 2026-12-14)
 
-## ZT-UPD1 (latest): update delivery proof
-- `scripts/verify_update.py` (CI step "Update delivery proof"): older releases rebuilt from git (T1, audit C, before ZT-P6, previous build of this code) are installed, a vault is saved, the current release is served; clean pages update, pages with typed text keep it and show the bar, IndexedDB record byte for byte unchanged, only own caches replaced. 206 of 206 on 2026-12-11 (hosts `zimplytax.zimpost.com` and `zimplytax.com`; `pages.dev` cannot run over http, HSTS preload). Details and past-address list: `docs/update-delivery.md`.
-- `sw.js` no longer takes over a page that reports unsaved work (it waits for "Update now"); older pages that do not answer update as before after 1.5 s. No redirect was needed: no address or path ever moved.
-- Not verified: live hosts, a real phone (owner desk "ZimplyTax ZT-UPD1"). `verify_shell.py` failed once with a navigation race in its own sleep loop, then passed 93 of 93 twice.
+## Shipped (all merged to main, squash)
+- ZT-UPD1 older installed copies update without loss | PR 81 | b9c794d (rebased; the `proofs` failure was the `cdp.py` wait race fixed by PR 82)
+- ZT-M1 score, master plan, flow measure | PR 83 | fc8b6ce (`docs/SCORE-2026-12-14.md`, `docs/proof-flow.md`)
+- ZT-M2 and ZT-M5 375 px heights with insets, live network capture | PR 84 | be2d7ae
+- ZT-M6 numbers above 100 billion refused, hostile-values test in CI | PR 85 | b1f94aa
+- ZT-M3 accessibility tree proof (240 checks, in CI) | PR 86 | 20bb92c
+- ZT-M9 calendar shows the month just added, one dead function removed | PR 87 | 797e818
 
-## ZT-A2 (latest): Hebrew and right to left
-- All page words now live in `site/data/i18n/{en,he}.json` (685 keys); engine returns codes, `engine-text.js` renders them; `interview.json` holds structure only. Guards `strings` and `i18n-parity` run in `check.py`. Details: `docs/hebrew.md`, figures: `docs/proof-zt-a2.md`.
-- Hebrew is a MACHINE DRAFT, unreviewed, shown only at `?lang=he`; English stays the default. Owner question on the desk (ZT-A2). ZT-A12 (hreflang) waits for it.
-- Proof: 640 of 640 checks (375 and 1440, en and he), English words 156 screens 0 differ. PR waits for CI (GitHub billing stop 2026-12-10); not merged.
+## Verified
+- Local: `check.py`, jsc runs of the node tests, `verify_shell` 93/93, `verify_update` 206/206, `verify_interview` ALL PASS, `verify_a11y_tree` 240/240. CI `guards` and `proofs` green on every PR above (proofs about 9 min).
+- Measured 375 px: 29 questions, 65 taps landing to download, calendar 1,340 px, review 2,040 px, 49 live requests all one host.
 
-## ZT-PY1 (latest)
-- The forms screen now ends with a "Keep this file for next year" panel: plain line, passcode reminder, button to the existing backup download on the save screen (`#/save`). No new storage. ZT-KEEP (PR 69) had already added the same panel on the save screen.
-- Proof: `scripts/verify_interview.py site OUT` ALL PASS at 1440 and 375 px (panel, 44 px tap target, no horizontal scroll, 58 requests all same-origin); `jsc -m scripts/test_keep.js` passes. Run it with `site` as the first argument, not the repo root. Next: ZT-PY2 (after ZT-U1).
-
-## ZT-PRIOR (design only)
-- `docs/prior-year-design.md`: start next year from last year's forms. The encrypted backup file is the main path; PDFs and photos are read on the device only, in a Worker with caps; values are kept, never files or identity data; each carried value needs Keep, Change or Remove. Build slices ZT-PY1 to ZT-PY7 and the "Owner decisions of 2026-12-08" section are in `docs/PLAN.md` (ZT-STAMP PR 64 and ZT-12M PR 65 shipped).
-- Verified: `check.py` ok; no em dash; Form 2555 lines 6a to 6d read from the repo PDF. Docs only, nothing renders.
-- Not done: no carry rule (T10 to T15) reaches the 10-source bar; it must before ZT-PY4 uses them. Owner questions 1 to 4 and legal points L-PY1 to L-PY5 are on the desk, "ZimplyTax ZT-PRIOR".
+## Score (2026-12-14, `docs/SCORE-2026-12-14.md`)
+C1 10, C2 9, C3 10, C4 8, C5 5, C6 9, C7 4, C8 4, C9 7, C10 2, C11 6, C12 UNKNOWN, C13 8, C14 8, C15 6, C16 7.
 
 ## Not done / known issues
-- Open P3 work: PR 54 and PR 55 (other sessions; do not merge or rebase from here).
-- `verify_store.py` and `verify_polish.py` serve without `_headers`, so the CSP header is not applied to those runs.
-- Blocked: G1, G2 (legal and tax professional sign-off), G3 (Form 1116 2026 edition). The practice banner stays.
+- ZT-M8 (C11 6 to 8): fewer taps by prefilled zero answers; needs engine golden tests green. Tap metric only falls by removing questions or defaults.
+- C12: no side-by-side with a leader (FreeTaxUSA) yet; needs screenshots of the leader.
+- ZT-A17 lazy screen imports (C13 9, speed), ZT-M7 source pointers (needs owner), route and `?lang` fuzz in a browser (C14 9).
+- C9 7: record several green CI runs in a row (now there are six); then 8.
+- The local branch of this worktree sits on a feature branch; stale remote and local branches listed in the 2026-12-08 handoff are still undeleted (owner approves).
 
-## Open decisions (need the owner)
-- Cloudflare Web Analytics: the live page still loads the beacon (the CSP blocks it). Owner step: Cloudflare, project `zimplytax`, Settings, Web Analytics, off.
-- G1 reviewer (Omer Hanegbi or Omri Siri), G2 reviewer, Form 8938 PDF, HSTS period, the two ESTIMATED labels (desk, ZT-P7).
-- ZT-PRIOR questions 1 to 4 (desk). Recommended: keep last year plus carry numbers; backup file and photos first, other programs' PDFs later; "Keep all" for the app's own file; keep in the backup file plus the device if saved.
-
-## Stale branches (owner approves deletion; checked 2026-12-08, nothing deleted)
-- Merged, no PR: `claude/audit-2026-12-04-bd7ce6`, `claude/heuristic-cori-15132d`, `claude/hopeful-cartwright-a0df50`, `claude/kind-antonelli-7f4e96`; squash-merged: `feat/handoff-zt`, `feat/x1-overtime`.
-- Remote with no PR: `origin/feat/15-plan-decisions`. Detached worktree `nice-pare-afb444`.
-- Keep: `feat/p3-real-404`, `feat/zt-p3-404-sitemap-card` (open PRs), and worktrees in use.
+## Open decisions (owner desk, `reports/owner-desk-2026-12-08.md`)
+1. DNS: bring back zimplytax.zimpost.com | recommended: yes (C5 5 to 8).
+2. Hebrew: English only, or native review | recommended: native review later, English now.
+3. G1 (Omer Hanegbi or Omri Siri) and G2 sign-offs | blocks C7, C10.
+4. Optional: a VoiceOver listening run (C2 9 to 10).
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
-> Read CLAUDE.md and docs/HANDOFF.md, then `reports/week-2026-12-08/slices-remaining.md` for the next ZimplyTax row (ZT-PY1 when the week plan reaches it: the forms screen offers the encrypted backup with a "keep this file for next year" line). Out of scope: G1, G2, CSP changes, any rule without 3 sources, PDF reading.
+> Open in: /Users/zim/Claude Code/ZimplyTax
+> Read CLAUDE.md, docs/HANDOFF.md, docs/SCORE-2026-12-14.md. Next slice: C12 (leader side-by-side, ten points, with screenshot paths) then ZT-M8.
+> Done when: C12 has ten yes or no lines with files; ZT-M8 run is at most 40 taps with golden tests and `verify_interview.py` green. Out of scope: G1, G2, CSP, DNS.

@@ -696,5 +696,19 @@
   "q.stateNote.title": "Your state may need its own return.",
   "q.stateNote.explain": "A state return is a different form than the federal one. Adding states is planned for later.",
   "q.stateNote.example": "",
-  "q.stateNote.body": "I only prepare the US federal return for now. Some states keep asking for a return after you move away. Please check your last state's tax website before you finish."
+  "q.stateNote.body": "I only prepare the US federal return for now. Some states keep asking for a return after you move away. Please check your last state's tax website before you finish.",
+  "result.calTitle": "Put the dates in your calendar",
+  "result.calText": "One small file with the three dates that matter, each with a reminder a week before. Your calendar app opens it. Nothing is sent anywhere.",
+  "result.calBtn": "Download the dates",
+  "cal.due.title": "US tax return: usual due date",
+  "cal.due.note": "The usual due date of the 2026 US return. People who live outside the US get an automatic extension to June 15 without asking. Tax you owe still counts from April 15.",
+  "cal.abroad.title": "US tax return: due date for people living abroad",
+  "cal.abroad.note": "File or ask for more time (Form 4868) by this day. Practice version: check the date with a tax professional.",
+  "cal.ext.title": "Last day with the extra time (return and FBAR)",
+  "cal.ext.note": "The latest date with Form 4868, and the automatic extension for the foreign bank account report (FBAR).",
+  "cal.file": "zimplytax-dates.ics",
+  "welcome.back.title": "Welcome back",
+  "welcome.back.text": "Your answers are saved on this device, locked with your passcode. Open them and go on where you stopped.",
+  "welcome.back.btn": "Continue where you stopped",
+  "review.opened": "Opened your answers saved on {date}."
 }

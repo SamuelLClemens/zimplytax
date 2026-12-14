@@ -412,3 +412,7 @@ FreeTaxUSA (ZT-M4), with TurboTax as the second reference. Take: a section progr
 3. ZT-M7 with ZT-A5 (then ZT-M6 rest)
 
 Expected average (ESTIMATED): today 6.6 over 15 scored; code only: about 8.0; with every owner and counsel item done: 9.3.
+
+## ZT-RETURN record (2026-12-15)
+- DONE: welcome screen shows "Continue where you stopped" when a locked save exists (reads only that a save exists, no passcode, no new storage); after unlock the review screen says when the answers were saved; the result screen offers a calendar file (`site/js/lib/ics.js`) with three all-day dates and a reminder a week before: April 15, June 15 and October 15, 2027, each in `filingDates` of `tax-2026.json` with 3 IRS sources read 2026-12-15 (taxpayers-living-abroad page, Publication 54, and the Form 2555 instructions or the IRS extension page). Proofs: `scripts/test_ics.js`, `scripts/verify_return.py` (both in `guards.yml`). C15 6 to ESTIMATED 8.
+- "What changed since your last visit" is shown as the saved date only. A release-change line would need new plain storage of the last release id; held back as a privacy decision for the owner (owner desk).

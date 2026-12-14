@@ -3,6 +3,7 @@ import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers } from "../lib/answers.js";
 import { guide, confetti, announce, take } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
+import { status } from "../lib/saved.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered } from "../lib/interview.js";
 
 const GROUPS = ["me", "pay", "days", "spouse", "tax", "other"];
@@ -28,6 +29,8 @@ export async function review() {
   }
   const done = !open && take("finished");
   if (done) { confetti(); announce(t("review.allDone")); }
+  const openedAt = /^\d{4}-\d{2}-\d{2}/.test(status.openedSavedAt) ? status.openedSavedAt.slice(0, 10) : "";
+  status.openedSavedAt = "";
   const groups = GROUPS.map((g) => ({ g, qs: rows.filter((q) => (q.group || "other") === g) })).filter((x) => x.qs.length);
   return h("section", { class: "review" },
     h("div", { class: "review-head" },
@@ -35,6 +38,7 @@ export async function review() {
       h("div", {},
         h("h1", { tabindex: "-1" }, done ? t("review.doneTitle") : t("review.checkTitle")),
         h("p", { class: "lead" }, t("review.tap")))),
+    openedAt ? h("p", { class: "note", role: "status" }, t("review.opened", { date: openedAt })) : null,
     done ? h("p", { class: "cheer-note" }, t("review.great")) : null,
     groups.map(({ g, qs }) => h("section", { class: "answer-group" },
       h("h2", {}, t("review.group." + g)),

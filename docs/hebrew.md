@@ -7,7 +7,10 @@ not be shown to the public as if it were checked. Known gaps in a machine draft:
 spelled out as words (for example "12 months" written as a word), and "$" amounts written as "X dollars".
 The disclaimer and privacy texts are legal wording: Omer Hanegbi or Omri Siri decide them (organization rule), not this repo.
 
-## What a visitor sees
+## Live as a labelled draft (owner decision 2026-12-14: "we can add the hebrew we will check it, but make it live")
+A footer link ("עברית" in English, "English" in Hebrew) switches language and keeps the screen; asking first when typed answers are unsaved. Every Hebrew screen shows a second banner under the practice banner: the Hebrew text is a draft, no native reader has checked it, the English text is the reference. The owner names a native reader later; remove the banner only after that review. Legal and tax wording questions go to Omer Hanegbi or Omri Siri.
+
+## What a visitor sees (before 2026-12-14: Hebrew was hidden behind `?lang=he`; the rest of this section is the old state)
 - English is the default for everyone. The browser language is never read. Nothing is stored (no storage schema change).
 - Hebrew loads only from an address with `?lang=he` (for example `https://zimplytax.pages.dev/?lang=he#/`). There is no visible switch,
   no `hreflang` and no sitemap entry. The page then gets `<html lang="he" dir="rtl">`.

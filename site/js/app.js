@@ -86,6 +86,21 @@ function showUpdateReady(reload) {
 
 // Hebrew only: the page text that sits in index.html is swapped for the Hebrew words, and the page turns right to left.
 // English is the default and is never touched, so the first paint stays as it is.
+// The footer link switches language and keeps the screen: Hebrew adds ?lang=he, English drops it. The query is read
+// once per load, so the link is a normal page load; typed answers are guarded by the same update rules as a reload.
+function setLangLink() {
+  const a = document.getElementById("lang-link");
+  if (!a) return;
+  const he = getLang() === "he";
+  a.href = (he ? "./" : "?lang=he") + location.hash;
+  a.textContent = t("page.langLink");
+  a.lang = he ? "en" : "he";
+  if (!a.dataset.guard) {
+    a.dataset.guard = "1";   // answers typed and not saved are lost by a page load: ask first
+    a.addEventListener("click", (e) => { if (hasWorkInProgress() && !window.confirm(t("page.langLeave"))) e.preventDefault(); });
+  }
+}
+
 function applyLanguage() {
   if (getLang() === "en") return;
   const root = document.documentElement;
@@ -94,6 +109,12 @@ function applyLanguage() {
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-content]")) el.setAttribute("content", t(el.dataset.i18nContent));
   document.title = t("page.title");
+  // A machine draft: say so on every Hebrew screen, right under the practice banner.
+  const note = document.createElement("div");
+  note.className = "practice draft-note";
+  note.setAttribute("role", "note");
+  note.textContent = t("page.hebrewDraft");
+  document.querySelector(".practice").after(note);
 }
 
 async function boot() {
@@ -104,8 +125,9 @@ async function boot() {
     // Strings missing (first visit while offline): screens show their keys.
   }
   applyLanguage();
+  setLangLink();
   watchInputs(view);
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => { setLangLink(); render(); });
   render();
   initUpdates({ onVersion: showVersion, onReady: showUpdateReady, isDirty: hasWorkInProgress });
 }

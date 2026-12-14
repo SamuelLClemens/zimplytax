@@ -1,0 +1,38 @@
+{
+ "url": "http://127.0.0.1:18733/",
+ "loadMs": 286,
+ "requests": 50,
+ "hosts": {
+  "127.0.0.1": 50
+ },
+ "thirdPartyHosts": [],
+ "page": {
+  "vw": 375,
+  "vh": 812,
+  "scrollWidth": 375,
+  "scrollHeight": 1267,
+  "title": "Hi, I'm Zimberly! | ZimplyTax",
+  "h1": "Hi, I'm Zimberly!",
+  "h1FontPx": 28,
+  "bodyFontPx": 17,
+  "wordsFirstScreen": 74,
+  "clickablesFirstScreen": 3,
+  "primary": {
+   "topPx": 498,
+   "bottomPx": 550,
+   "aboveTheFold": true,
+   "label": "Let's start",
+   "heightPx": 52,
+   "widthPx": 343,
+   "contrast": 7.39,
+   "fontPx": 17
+  },
+  "smallTargets": 0,
+  "smallTargetLabels": [],
+  "bodyContrast": 15.49,
+  "fontFamiliesFirstScreen": [
+   "ui-rounded"
+  ],
+  "botCheckSeen": false
+ }
+}

@@ -13,13 +13,14 @@ export function welcome() {
     guide("happy", 200, "bob"),
     h("h1", { tabindex: "-1" }, t("welcome.hi")),
     h("p", { class: "lead" }, t("welcome.lead")),
+    h("div", { class: "actions" },
+      h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
+      h("a", { class: "link", href: "#/save" }, t("welcome.saved"))),
     h("ul", { class: "cards" },
       card("sun", "?", "welcome.card1.title", "welcome.card1.text"),
       card("mint", "✓", "welcome.card2.title", "welcome.card2.text"),
       card("sky", "✎", "welcome.card3.title", "welcome.card3.text")),
     h("p", {}, t("welcome.who")),
     h("div", { class: "actions" },
-      h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
-      h("a", { class: "link", href: "#/save" }, t("welcome.saved")),
       h("a", { class: "link", href: "#/privacy" }, t("welcome.privacy"))));
 }

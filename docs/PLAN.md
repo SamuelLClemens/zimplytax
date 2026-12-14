@@ -314,6 +314,7 @@ Only code the master can ship alone is listed. C5 top, C7, C8 and C10 wait for p
 - ZT-M2: C6, re-measure calendar and review heights at 375 px with iPhone insets and fix what shows. Done when: both screens fit the figure written in the proof and `verify_polish.py` passes. 7 to 9.
 - ZT-M3: C2, screen reader pass (VoiceOver notes by the owner or a scripted accessibility-tree check over every screen) and an axe-equivalent role and name check. Done when: every control has a name in the accessibility tree and the result is recorded. 9 to 10.
 - ZT-M4: C12, side-by-side screenshots against a named leader (FreeTaxUSA), ten points scored one by one, fixes for the points missed. Done when: the score file lists ten yes or no lines with screenshot paths.
+- ZT-M4: DONE 2026-12-14 (`docs/proof-m4.md`): 9 of 10 against TurboTax (FreeTaxUSA blocked by a bot check, not bypassed). C12 7. Open: ZT-M10, cut the first screen to 60 words (needs shorter text in every language).
 - ZT-M5: C4, capture a network log of a full run against the live host (no counter hosts) that shows no Cloudflare beacon. 7 to 9.
 - ZT-M6: C13 and C14, count dead code and duplicate blocks, and fuzz every value from the link and storage (`#` parameters, saved JSON) with a test that never crashes the page. 7 to 9.
 - ZT-M7: C16, lift the two stale source pointers in `tax-2026.json` (`sourceStatus`, `defaultHousingDaily`) once the owner answers the ZT-A5 desk item.

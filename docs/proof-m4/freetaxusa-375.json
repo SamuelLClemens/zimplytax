@@ -1,0 +1,31 @@
+{
+ "url": "https://www.freetaxusa.com/",
+ "loadMs": 1402,
+ "requests": 7,
+ "hosts": {
+  "www.freetaxusa.com": 5,
+  "challenges.cloudflare.com": 2
+ },
+ "thirdPartyHosts": [
+  "challenges.cloudflare.com"
+ ],
+ "page": {
+  "vw": 375,
+  "vh": 812,
+  "scrollWidth": 375,
+  "scrollHeight": 1270,
+  "title": "Just a moment...",
+  "h1": "One more step",
+  "h1FontPx": 36,
+  "bodyFontPx": 16,
+  "wordsFirstScreen": 44,
+  "clickablesFirstScreen": 0,
+  "smallTargets": 0,
+  "smallTargetLabels": [],
+  "bodyContrast": 21,
+  "fontFamiliesFirstScreen": [
+   "Open Sans"
+  ],
+  "botCheckSeen": true
+ }
+}

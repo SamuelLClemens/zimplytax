@@ -17,7 +17,6 @@ const listeners = [];
 export function onAnswersChange(fn) { listeners.push(fn); }
 function changed() { for (const fn of listeners) fn(); }
 export function setAnswer(id, value) { answers[id] = value; changed(); }
-export function clearAnswers() { for (const k of Object.keys(answers)) delete answers[k]; changed(); }
 // Replaces everything with answers restored from the device or a backup file (already cleaned by the vault).
 export function replaceAnswers(next) {
   for (const k of Object.keys(answers)) delete answers[k];

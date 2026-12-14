@@ -92,6 +92,7 @@ try:
             if qid == "usDays":
                 c.value("document.getElementById('cal-from').value='2026-03-02';document.getElementById('cal-to').value='2026-03-12';[...document.querySelectorAll('button')].find(b=>b.textContent=='Add these days').click()"); settle()
                 ok(f"calendar counts 11 days {w}", "11 days" in (c.value("document.querySelector('.cal-count').textContent") or ""))
+                ok(f"calendar jumps to the month just added (March) {w}", "March" in (c.value("document.querySelector('.cal-title').textContent") or ""), c.value("document.querySelector('.cal-title').textContent"))
                 layout("calendar"); snap("q-calendar")
             elif qid == "accounts":
                 c.value("[...document.querySelectorAll('button')].find(b=>b.textContent=='Add another account').click()"); settle()

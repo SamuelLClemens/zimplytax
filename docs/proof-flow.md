@@ -28,3 +28,16 @@ Read on the screenshots: banner clears the top inset, the Next button and the fo
 
 ## ZT-M5: network log of the live site (2026-12-14)
 `python3 -I scripts/capture_live_net.py https://zimplytax.com OUT`: cache disabled, 375 px, page load, 3 s wait, first question opened. 49 requests, all to `zimplytax.com` (the page, 42 module and data files, the manifest); no other host; the page HTML contains no analytics beacon reference (also `curl`: 0 hits). This is the network capture that C4 lacked for "Web Analytics off".
+
+## ZT-M8: shorter run (2026-12-14)
+`python3 -I scripts/measure_flow.py site OUT` after the change, same invented person, same tap rule, plus one line of the rule: several questions can share one screen; a tap is counted for each field or choice that has to change, a prefilled usual answer that is kept costs none, and Next is one tap.
+
+| Measure | Before | After |
+|---|---|---|
+| Screens (questions asked) in the full run | 29 | 15 |
+| Typed fields that needed a tap | 18 | 10 |
+| Taps from landing to the downloaded forms | 65 | 38 |
+| Review page rows (answers kept) | 28 | 28 |
+
+How: `site/data/interview.json` marks questions with `page` (me, w2, extra, days, israel); consecutive visible questions with the same tag share one screen (`pages()` in `site/js/lib/interview.js`). Questions whose usual answer is 0 or no carry `prefill`, shown filled in, so a person who agrees only taps Next. Every question is still stored under its own id, so the engine, the review screen, saved files and the golden tests are unchanged. Spouse questions stay one per screen. Proofs updated for shared pages: `fill_members` in `scripts/cdp.py`; `verify_period.py`, `verify_polish.py` (keyboard walk covers every field of a page), `verify_a11y_tree.py` (156 checks, fewer screens), `verify_interview.py`, `verify_spouse.py`, `test_interview.js` (pages). Local: check.py, jsc tests, verify_interview ALL PASS, verify_shell 93 of 93, verify_update 206 of 206, verify_polish 874 of 874, verify_a11y_tree, verify_period, verify_spouse, verify_w2, verify_store, verify_forms all pass.
+Risk to know: a prefilled "No" or "0" can be left unchecked by a person who skims; the title of every field is shown and each has its own "Explain it to me".

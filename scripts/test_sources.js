@@ -59,7 +59,7 @@ const base = { taxableInterest: 0, federalWithholding: 0 };
 // 0. Source status block: the rule of 3 is recorded for each of the 7 groups.
 {
   const problems = [];
-  const groups = ['standardDeduction', 'brackets', 'housingBase', 'housingLimitsIsrael', 'scheduleB', 'additionalMedicare', 'form8938', 'taxTable'];
+  const groups = ['standardDeduction', 'brackets', 'housingBase', 'housingDefaultDaily', 'housingLimitsIsrael', 'scheduleB', 'additionalMedicare', 'form8938', 'taxTable'];
   const st = figures.sourceStatus;
   for (const g of groups) {
     const e = st && st[g];

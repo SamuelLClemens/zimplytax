@@ -5,7 +5,7 @@ Usage: python3 -I scripts/verify_period.py <site_dir> <out_dir>   (needs the too
 import json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
+from cdp import start_chrome, stop_chrome, shot, free_port, wait_http, fill_members
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -54,11 +54,7 @@ try:
             if q == "periodChoice" or q not in ANSWERS and q != "interview":
                 break
             if q == "interview": q = "status"
-            v = ANSWERS[q]
-            if q in CHOICES or v in ("yes", "no"):
-                c.value(f"document.querySelector('input[name=answer][value=\"{v}\"]').click()")
-            else:
-                c.value(f"""(()=>{{const i=document.getElementById('answer'); i.value={json.dumps(v)}}})()""")
+            fill_members(c, q, ANSWERS)
             submit()
         ok(f"the question appears after the test choice {w}", qid() == "periodChoice", hashid())
         ok(f"title in plain words {w}", "12 months" in c.value("document.getElementById('q-title').textContent"))
@@ -78,15 +74,15 @@ try:
         c.value("(()=>{const i=document.getElementById('answer'); i.value='2025-01-15'})()"); submit()
         ok(f"a good first day moves on to the calendar {w}", qid() == "usDays", hashid())
         c.value("[...document.querySelectorAll('button')].find(b=>b.textContent=='Clear all').click()"); submit()
-        ok(f"travel days question follows {w}", qid() == "travelDaysLost", hashid())
-        c.value("(()=>{const i=document.getElementById('answer'); i.value='0'})()"); submit()
-        ok(f"outside-year US days question follows {w}", qid() == "periodOutsideUsDays", hashid())
+        # ZT-M8: the day counts share one page, named after its first question
+        ok(f"the days page follows {w}", qid() == "travelDaysLost", hashid())
+        ok(f"outside-year US days question is on the same page {w}", c.value("!!document.getElementById('answer-periodOutsideUsDays')") is True)
         layout("outside"); snap("period-outside")
-        c.value("(()=>{const i=document.getElementById('answer'); i.value='999'})()"); submit()
-        ok(f"too many days is refused {w}", qid() == "periodOutsideUsDays" and bool(c.value("document.getElementById('answer-error').textContent")))
-        c.value("(()=>{const i=document.getElementById('answer'); i.value='3'})()"); submit()
-        c.value("(()=>{const i=document.getElementById('answer'); i.value='250'})()"); submit()
-        ok(f"foreign workdays question replaces the US workdays one {w}", qid() == "foreignWorkdaysInPeriod", hashid())
+        fill_members(c, "travelDaysLost", {"travelDaysLost": "0", "periodOutsideUsDays": "999", "totalWorkdays": "250", "foreignWorkdaysInPeriod": "100"}); submit()
+        ok(f"too many days is refused {w}", qid() == "travelDaysLost" and bool(c.value("document.getElementById('answer-error-periodOutsideUsDays').textContent")))
+        ok(f"foreign workdays question replaces the US workdays one {w}", c.value("!!document.getElementById('answer-foreignWorkdaysInPeriod') && !document.getElementById('answer-usWorkdays')") is True)
+        fill_members(c, "travelDaysLost", {"periodOutsideUsDays": "3"}); submit()
+        ok(f"a good page moves on {w}", qid() != "travelDaysLost", hashid())
         layout("workdays")
     bad = [r for r in results if not r[1]]
     for n, good, d in results:

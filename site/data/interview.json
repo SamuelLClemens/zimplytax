@@ -26,11 +26,15 @@
     },
     {
       "id": "taxpayerAge65",
+      "page": "me",
+      "prefill": false,
       "group": "me",
       "type": "yesno"
     },
     {
       "id": "taxpayerBlind",
+      "page": "me",
+      "prefill": false,
       "group": "me",
       "type": "yesno"
     },
@@ -100,56 +104,73 @@
     },
     {
       "id": "canBeClaimedAsDependent",
+      "page": "me",
+      "prefill": false,
       "group": "me",
       "type": "yesno"
     },
     {
       "id": "qualifyingChildren",
+      "page": "me",
+      "prefill": 0,
       "group": "me",
       "type": "count"
     },
     {
       "id": "otherDependents",
+      "page": "me",
+      "prefill": 0,
       "group": "me",
       "type": "count"
     },
     {
       "id": "wages",
+      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "federalWithholding",
+      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "socialSecurityTaxWithheld",
+      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "medicareTaxWithheld",
+      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "medicareWages",
+      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "qualifiedTipsOrOvertime",
+      "page": "extra",
+      "prefill": false,
       "group": "pay",
       "type": "yesno"
     },
     {
       "id": "taxableInterest",
+      "page": "extra",
+      "prefill": 0,
       "group": "pay",
       "type": "money"
     },
     {
       "id": "estimatedTaxPayments",
+      "page": "extra",
+      "prefill": 0,
       "group": "pay",
       "type": "money"
     },
@@ -282,6 +303,8 @@
     },
     {
       "id": "travelDaysLost",
+      "page": "days",
+      "prefill": 0,
       "group": "days",
       "type": "count",
       "showIf": [
@@ -294,6 +317,7 @@
     },
     {
       "id": "periodOutsideUsDays",
+      "page": "days",
       "group": "days",
       "type": "count",
       "showIf": [
@@ -310,6 +334,7 @@
     },
     {
       "id": "qualifyingDays",
+      "page": "days",
       "group": "days",
       "type": "count",
       "showIf": [
@@ -331,6 +356,7 @@
     },
     {
       "id": "totalWorkdays",
+      "page": "days",
       "group": "days",
       "type": "count",
       "showIf": [
@@ -344,6 +370,8 @@
     },
     {
       "id": "usWorkdays",
+      "page": "days",
+      "prefill": 0,
       "group": "days",
       "type": "count",
       "showIf": [
@@ -359,6 +387,7 @@
     },
     {
       "id": "foreignWorkdaysInPeriod",
+      "page": "days",
       "group": "days",
       "type": "count",
       "showIf": [
@@ -944,11 +973,15 @@
     },
     {
       "id": "israeliTax",
+      "page": "israel",
+      "prefill": 0,
       "group": "tax",
       "type": "money"
     },
     {
       "id": "ftcCarryover",
+      "page": "israel",
+      "prefill": 0,
       "group": "tax",
       "type": "money"
     },
@@ -959,6 +992,7 @@
     },
     {
       "id": "foreignTrust",
+      "prefill": false,
       "group": "other",
       "type": "yesno"
     },

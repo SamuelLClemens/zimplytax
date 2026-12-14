@@ -323,3 +323,4 @@ Only code the master can ship alone is listed. C5 top, C7, C8 and C10 wait for p
 - ZT-M5: DONE 2026-12-14: 49 live requests, all same host, no beacon (`scripts/capture_live_net.py`). C4 7 to 8 (E2 header decision still open for 9).
 - ZT-M9 (new): the calendar shows the month of the days just added (today it stays on January). Small UX fix in `site/js/lib/calendar.js`; ships with the next code slice.
 - ZT-M6: DONE 2026-12-14 (PR pending): hostile-values test in CI; typed and imported numbers above 100 billion (counts above 100,000) are refused. C14 7 to 8. Open for 9: browser fuzz of `#/...` routes and `?lang=`, dependency audit note, E2 header decision (owner desk). Dead-code and duplicate-block count for C13 still to do.
+- ZT-M3: DONE 2026-12-14 (PR pending) as far as code can go: `scripts/verify_a11y_tree.py` in the proofs job, 240 checks, all pass. C2 holds at 9. The last point needs a person with VoiceOver on a phone (owner desk).

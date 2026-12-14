@@ -129,6 +129,9 @@ jobs:
       - name: Polish proof
         if: ${{ always() }}
         run: python3 -I scripts/verify_polish.py . "$RUNNER_TEMP/proof-polish"
+      - name: Accessibility tree proof (ZT-M3)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_a11y_tree.py site "$RUNNER_TEMP/proof-a11y"
       - name: Update delivery proof (older installed copies update, nothing lost)
         if: ${{ always() }}
         run: python3 -I scripts/verify_update.py site "$RUNNER_TEMP/proof-update"

@@ -82,6 +82,9 @@ jobs:
       - name: Source and known-answer tests (ZT-P7)
         if: ${{ always() && hashFiles('scripts/test_sources.js') != '' }}
         run: node scripts/test_sources.js
+      - name: Hostile values tests (ZT-M6)
+        if: ${{ always() && hashFiles('scripts/test_hostile.js') != '' }}
+        run: node scripts/test_hostile.js
 
   proofs:
     runs-on: ubuntu-latest

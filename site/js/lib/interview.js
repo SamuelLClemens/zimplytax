@@ -74,10 +74,13 @@ export function progress(graph, answers, id) {
 }
 
 // Typed text to a number. Accepts 85,000 and $85000.50. Returns null when it is not a number.
+export const MAX_AMOUNT = 1e11;   // 100 billion: far above any real return, far below where sums overflow
+export const MAX_COUNT = 100000;
 export function parseAmount(text) {
   const clean = String(text).replace(/[\s,$]/g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
-  return Number(clean);
+  const n = Number(clean);
+  return n <= MAX_AMOUNT ? n : null;  // a huge number would turn the result into Infinity
 }
 
 // Returns an error message, or null when the raw typed value is fine. raw is the form value.
@@ -98,6 +101,7 @@ export function validate(q, raw, answers, today) {
     const clean = String(raw).trim();
     if (!/^\d+$/.test(clean)) return t("v.whole");
     const n = Number(clean);
+    if (n > MAX_COUNT) return t("v.max", { n: MAX_COUNT });
     if (q.min !== undefined && n < q.min) return t("v.min", { n: q.min });
     if (q.max !== undefined && n > q.max) return t("v.max", { n: q.max });
     const pre = q.person === "spouse" ? SP : "";

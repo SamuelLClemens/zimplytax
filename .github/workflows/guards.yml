@@ -6,7 +6,6 @@ on:
     branches: [main]
 permissions:
   contents: read
-<<<<<<< HEAD
 # A new push to the same pull request cancels the older run (Actions minutes cost money; owner rule 2026-12-10).
 concurrency:
   group: guards-${{ github.event.pull_request.number || github.ref }}
@@ -15,15 +14,6 @@ jobs:
   guards:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-=======
-concurrency:
-  group: guards-${{ github.ref }}
-  cancel-in-progress: true
-jobs:
-  guards:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
->>>>>>> 7a9a9b3 (ZT-UPD1: prove older installed copies update without loss; worker waits for unsaved work)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

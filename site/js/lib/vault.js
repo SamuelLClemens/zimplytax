@@ -28,7 +28,7 @@ function isPlain(v) {
 
 function okValue(v, depth) {
   if (typeof v === "boolean") return true;
-  if (typeof v === "number") return Number.isFinite(v);
+  if (typeof v === "number") return Number.isFinite(v) && Math.abs(v) <= 1e11;   // same ceiling as a typed amount (interview.js MAX_AMOUNT)
   if (typeof v === "string") return v.length <= 500;
   if (depth >= 3) return false;
   if (Array.isArray(v)) return v.length <= 400 && v.every((x) => okValue(x, depth + 1));

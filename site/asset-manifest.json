@@ -1,5 +1,5 @@
 {
- "version": "79d1498a53",
+ "version": "38bda841a8",
  "files": {
   "index.html": "29b0cf8a4b5c675c7c08fe03b09e7361e5e31ad6fa14288d09df234f7176f5d7",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -19,14 +19,14 @@
   "js/lib/failure.js": "875c24a23ff18517f4432801d947d1666f514664691c0ef7ef373efc239b703e",
   "js/lib/i18n.js": "03f1c3ae5974129cd55b0edd519946fea16bc2809e976e7ae73fde8e5fff967d",
   "js/lib/idb.js": "90b2b02301b16b7ad365dafade34bec03cf6f99b1c09bd69f2e8a77afcb56638",
-  "js/lib/interview.js": "93cf3fe3f8de1e762c3f17f5c51a5dbbcbcdc850e7913c76c5099f176b1d33e3",
+  "js/lib/interview.js": "2f0647f123bae3ac4ee41e66d19c3b1150d99481c13b5ecb6124ab4b892b2734",
   "js/lib/keep.js": "44869acb1919056a5bc1870bed09f26f419f0bc86dcb93cdcc9d1cd2f79951a4",
   "js/lib/ocr.js": "7f08aa918a4b04df8fb4e8f44c66a1ea5746b2cf3155c97fd880a887f9b01020",
   "js/lib/passhint.js": "d77f8122e0a42b8ec024c46ebdc69fb4d1d3da7615a9186810f37e95d3d5e5d7",
   "js/lib/saved.js": "350b6085a68ce214d3241454d285794eead85356a54f2aa28fbd94cc7c917fe0",
   "js/lib/ui.js": "bff35656167ed2ef65f0407474738b514ec2e3f35710333fc62ae24d2b8692ff",
   "js/lib/update.js": "09b6635ac4bd413d65b22bc1b414ef8d46b46d48a10800d995b95f427052cece",
-  "js/lib/vault.js": "ccdfa8d69486b13d05b3cc8ebe3d7473b02242b4c7ded7ee443868b809241e72",
+  "js/lib/vault.js": "775a959bec8568144b9094d7e13121622835e41160a15f7539745c899de6fcea",
   "js/lib/w2.js": "7017db59e4ac1cdc0ef6399e93d5be96a7e1346c7f95889bb194d3ff5f26ba71",
   "js/screens/disclaimer.js": "436f9e2d985a8e3140ad0afe62c4496a09a4bd6f9d04e44cbf3a8fd194275bd3",
   "js/screens/failed.js": "5e0777937c7005bc345061bbba2a27d91ea0aae5db70590d5991866ff9f349df",

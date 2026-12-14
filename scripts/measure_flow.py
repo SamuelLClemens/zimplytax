@@ -8,7 +8,7 @@ Usage: python3 -I scripts/measure_flow.py <site_dir> <out_dir>   (needs the tool
 import json, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cdp import start_chrome, stop_chrome, free_port, wait_http
+from cdp import start_chrome, stop_chrome, free_port, wait_http, shot
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -33,10 +33,19 @@ res = {}
 try:
     c.call("Runtime.enable"); c.call("Page.enable"); c.call("Network.enable")
     c.call("Emulation.setDeviceMetricsOverride", width=375, height=812, deviceScaleFactor=1, mobile=True)
+    # iPhone-like insets for the whole run (desktop Chrome has none): top 47, bottom 34, sides 0 in portrait
+    c.call("Emulation.setSafeAreaInsetsOverride", insets={"top": 47, "bottom": 34, "left": 0, "right": 0})
 
     def settle():
         c.wait_for(VIEW, 30)
         c.value("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))", wait=True)
+
+    def snap(name):
+        full = c.value("document.documentElement.scrollHeight")
+        c.call("Emulation.setDeviceMetricsOverride", width=375, height=full, deviceScaleFactor=1, mobile=True)
+        settle()
+        shot(c, OUT / name, 375, full)
+        c.call("Emulation.setDeviceMetricsOverride", width=375, height=812, deviceScaleFactor=1, mobile=True)
 
     def hashid():
         return c.value("location.hash") or ""
@@ -79,6 +88,9 @@ try:
         if qid == "usDays":
             c.value("document.getElementById('cal-from').value='2026-03-02';document.getElementById('cal-to').value='2026-03-12';[...document.querySelectorAll('button')].find(b=>b.textContent=='Add these days').click()"); settle()
             taps += 3; typed += 1  # two date fields and the add button
+            res["calendar_page_height_px"] = c.value("document.documentElement.scrollHeight")
+            res["calendar_scrollwidth_px"] = c.value("document.documentElement.scrollWidth")
+            snap("calendar-375.png")
         elif qid == "accounts":
             c.value("[...document.querySelectorAll('button')].find(b=>b.textContent=='Add another account').click()"); settle()
             c.value("""(()=>{const s=(id,v)=>{const i=document.getElementById(id);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};s('acct0n','Example Bank');s('acct0m','18000')})()""")
@@ -101,6 +113,10 @@ try:
     res["questions_answered"] = screens
     res["typed_fields"] = typed
     res["reached_review"] = hashid() == "#/review"
+    res["review_page_height_px"] = c.value("document.documentElement.scrollHeight")
+    res["review_scrollwidth_px"] = c.value("document.documentElement.scrollWidth")
+    snap("review-375.png")
+    res["review_answer_rows"] = c.value("document.querySelectorAll('.answer-row').length")
     c.value("location.hash='#/result'"); c.wait_for("(document.getElementById('view').innerText || '').includes('FBAR')", 60)
     taps += 1  # the review screen's button to the result
     c.value("[...document.querySelectorAll('a')].find(a=>a.textContent=='Make my forms').click()"); settle()

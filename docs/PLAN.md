@@ -319,3 +319,6 @@ Only code the master can ship alone is listed. C5 top, C7, C8 and C10 wait for p
 - ZT-M7: C16, lift the two stale source pointers in `tax-2026.json` (`sourceStatus`, `defaultHousingDaily`) once the owner answers the ZT-A5 desk item.
 - ZT-M1: DONE 2026-12-14 (`docs/proof-flow.md`, `scripts/measure_flow.py`). C11 6, C15 6.
 - ZT-M8 (new from ZT-M1): C11 6 to 8. Group the money questions whose usual answer is 0 onto one screen with 0 prefilled and a one-tap "all zero"; target at most 40 taps in the same run. Needs golden and interview proofs to stay green; touches `interview.json`, so check the engine golden tests.
+- ZT-M2: DONE 2026-12-14 (`docs/proof-flow.md`): calendar 1,340 px (was 4,711), review 2,040 px (was 4,141), no horizontal scroll, insets clear. C6 7 to 9.
+- ZT-M5: DONE 2026-12-14: 49 live requests, all same host, no beacon (`scripts/capture_live_net.py`). C4 7 to 8 (E2 header decision still open for 9).
+- ZT-M9 (new): the calendar shows the month of the days just added (today it stays on January). Small UX fix in `site/js/lib/calendar.js`; ships with the next code slice.

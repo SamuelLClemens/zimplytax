@@ -326,3 +326,89 @@ Only code the master can ship alone is listed. C5 top, C7, C8 and C10 wait for p
 - ZT-M6: DONE 2026-12-14 (PR pending): hostile-values test in CI; typed and imported numbers above 100 billion (counts above 100,000) are refused. C14 7 to 8. Open for 9: browser fuzz of `#/...` routes and `?lang=`, dependency audit note, E2 header decision (owner desk). Dead-code and duplicate-block count for C13 still to do.
 - ZT-M3: DONE 2026-12-14 (PR pending) as far as code can go: `scripts/verify_a11y_tree.py` in the proofs job, 240 checks, all pass. C2 holds at 9. The last point needs a person with VoiceOver on a phone (owner desk).
 - ZT-M9: DONE 2026-12-14 (PR pending): the calendar shows the month of the days just added; checked at 375 and 1440 px in `verify_interview.py`. Dead code count for C13 done (1 function removed).
+
+## Fable plan to 9 and 10 (2026-12-14, copied 2026-12-15)
+
+Written by Fable, 2026-12-14. Sources: `docs/SCORE-2026-12-14.md`, a Sonnet digest of `docs/PLAN.md` (327 lines) on `origin/main`, `status/ZimplyTax.md`, `OWNER-PLAN.md`.
+Every "to" value is ESTIMATED until measured on the real screen. Nothing from the current plan is removed: this file reorders and adds.
+Legal and tax-practice points are not answered here: they go to Omer Hanegbi or Omri Siri (G1) and to a paid tax professional (G2).
+Already merged this week (not planned again): ZT-M0, ZT-M1, ZT-M2, ZT-M3, ZT-M5, ZT-M6 (code part), ZT-M9.
+
+## 1. The 16 criteria
+
+| C | Today | Target | The one cause of the gap |
+|---|---|---|---|
+| C1 Speed | 10 | 10 | None |
+| C2 Accessibility | 9 | 10 | VoiceOver listening test on a phone is an owner step |
+| C3 Headers | 10 | 10 | None (HSTS setting to be saved by the owner) |
+| C4 Privacy and secrets | 8 | 9 | E2 header decision open |
+| C5 Updates, no data loss | 5 (6 after PR 81, ESTIMATED) | 9 | Old address `zimplytax.zimpost.com` has no notice or redirect; no phone proof |
+| C6 Layout 375 px | 9 | 9 | None after ZT-M2 |
+| C7 Content | 4 | 9 | Practice banner stays until G1 and G2; unlock, prior year and states not built |
+| C8 Translations | 4 | 9 | Hebrew is a draft with no native reader |
+| C9 Tests and guards | 7 to 8 | 9 | Some checks are not in CI; flaky browser proofs (ZT-A9) |
+| C10 Owner and legal | 2 | 9 | About 33 open items; G1, G2, G3 |
+| C11 Task flow | 6 | 9 | 29 questions and 65 taps to a result (ZT-M8) |
+| C12 Design vs leader | UNKNOWN | 9 | Never compared side by side (ZT-M4, being built) |
+| C13 Code quality | 8 | 9 | Eager imports (ZT-A17) |
+| C14 Security in depth | 8 | 9 | Route and `?lang` fuzz and dependency note not finished |
+| C15 Engagement | 6 | 9 | No reason to return, no reminder |
+| C16 Trust and honesty | 7 | 9 | Two ESTIMATED labels and two stale source pointers (ZT-A5) |
+
+## 2. Slices in build order
+
+Model: Sonnet medium unless the row says otherwise. Every slice is proven at 375 px and 1280 px.
+
+| # | Id | What it does | Moves (ESTIMATED) | Done when | Size | Owner |
+|---|---|---|---|---|---|---|
+| 1 | ZT-M4 (being built) | Screenshots next to FreeTaxUSA, 10 yes or no points, fix every miss | C12 UNKNOWN to 9 | Pairs at 375 px in `docs/`; 10 of 10 | M | no |
+| 2 | ZT-M8 | Zero-answer money questions on one screen with "all zero" | C11 6 to 8 | 375 px: result in 40 taps or fewer | M | no |
+| 3 | ZT-M10 (new, measuring) | After ZT-M8: taps, seconds, wrong input, Back, deep link; fix audit items J (money fields) and L (explain bubble) | C11 8 to 9 | `docs/MEASURE-<date>.md`; wrong input explains and keeps the value | S | no |
+| 4 | ZT-RETURN (new) | "Continue where you stopped" card for a saved return; "add the filing date to your calendar" file; "what changed since your last visit" line | C15 6 to 9 | 375 px: reopen shows the card; the calendar file opens in Calendar; dates carry 3 sources | M | no |
+| 5 | ZT-M7 with ZT-A5 | Find sources for `feie.defaultHousingDaily` and the stale `sourceStatus`; else label ESTIMATED (owner answer 2026-12-14) | C16 7 to 9 | Every figure shows its source count or ESTIMATED | S (Opus high review per plan) | no |
+| 6 | ZT-M6 rest, E3 | Fuzz `#/` routes and `?lang=`; dependency age note; unknown paths answer 404 | C14 8 to 9 | Fuzz test in CI; `curl` of a wrong path shows 404 | S | no |
+| 7 | ZT-HE (new id; owner decision 2026-12-14) | Hebrew goes live as a labelled draft translation (Haiku low for strings) | C8 4 to 6 | 375 px right-to-left: 0 overlaps; the "draft translation" label shows on every screen | M | reader later |
+| 8 | ZT-A17, ZT-A9, audit item D rest | Lazy imports; flaky proofs fixed; `check_form_maps` and `verify_*` in CI | C13 8 to 9, C9 8 to 9 | 5 local runs green in a row; CI lists the new checks | M | no |
+| 9 | ZT-A4 (P3b) | Notice on the old address and the DNS record prepared; the DNS write is the owner's | C5 6 to 8 | Old address shows the notice and leads to the new one | S | yes: DNS write with a fresh yes |
+| 10 | ZT-A11, E2 | `security.txt`; E2 header after the decision | C4 8 to 9 | `curl -I` shows the header | S | yes: E2 decision, mail forward |
+| 11 | ZT-PHONE (ZT-M3 rest, u15) | Phone update proof and a VoiceOver run | C5 8 to 9, C2 9 to 10 | Owner answers "worked" | S | yes |
+| 12 | ZT-A13 part 2 | Rollback and mirror restore drill | C5 | Drill log dated | S | yes |
+| 13 | ZT-WORDS (ZT-A3) | Approved plain-words texts into the app | C16, C10 | Text live matches the approved file | S | yes; responsibility line to counsel |
+| 14 | G2, G1, G3 | Tax professional review, legal review, then the practice banner comes off; u13 file name | C7 4 to 8, C10 2 to 9 | Signed review recorded with its date | owner and counsel | yes |
+| 15 | ZT-U0 to ZT-U6 | Passkey unlock (U2, U3: Opus high; U1 ships one release before U2) | C7 | Per slice; U6 on the live site | L | U0, U5, U6 |
+| 16 | ZT-PY2 to ZT-PY7 | Start from last year (PY4, PY7: Opus high) | C7 8 to 9, C15 | Per slice | L | PY7 choice |
+| 17 | ZT-HE2 (new id) | Native reader signs Hebrew | C8 6 to 9 | Signed one-page brief | S | yes: name the reader |
+| 18 | Audit backlog K, M, N, P, Q, G constants, H, F15; 2026-12-08 items P3, P5, P6, P8, P10 to P12 | Small fixes, each with its source | C13, C16 | Per item | S each | F15 needs a sourced rate |
+| 19 | ZT-12M follow-up, ZT-SPOUSE open items, ZT-A15, ZT-A16, u1, u7 | Engine follow-ups (10-source bar) | C7 | Per item | M | A16 waits for the IRS |
+| 20 | ZT-A10, `www.zimplytax.com`, Web Analytics off (P1) | Stale branches, custom domain, analytics off | C4, C10 | Owner approved each | S | yes |
+| 21 | Later: O3, Israeli Form 1301, state returns, 1040-NR | Kept | C7 | Not scheduled | L | owner |
+
+## 3. Design leader
+
+FreeTaxUSA (ZT-M4), with TurboTax as the second reference. Take: a section progress bar, one question per screen with "skip, all zero", a running summary of the result, and a clear "what you still owe us" list before the forms.
+
+## 4. Owner list
+
+1. Do the phone update check and the 10-minute VoiceOver run.
+2. Make the DNS change for the old address when the notice is ready (a fresh yes at that moment).
+3. Save the HSTS setting in Cloudflare; set up the `security@` mail forward; decide the E2 header.
+4. Name a native Hebrew reader.
+5. Approve the plain-words texts (ZT-WORDS).
+6. Choose and pay a tax professional (G2): the launch gate.
+7. Test Face ID on your devices (ZT-U0, ZT-U6); pick the auto-lock time.
+8. Approve the stale branch list; add `www.zimplytax.com`; turn Web Analytics off.
+9. For Omer Hanegbi or Omri Siri: G1 legal review, G3, the responsibility line.
+
+## 5. What cannot reach 9 without people
+
+- C7 and C10: need G1 and G2 (items 6 and 9). Until then the practice banner stays and C7 stays near 5.
+- C8: needs item 4; a labelled draft reaches about 6.
+- C5: needs items 1 and 2. C4: needs item 3. C2 last point: item 1.
+
+## 6. Build first (nothing needed from the owner)
+
+1. ZT-M8 (ZT-M4 is already being built)
+2. ZT-RETURN
+3. ZT-M7 with ZT-A5 (then ZT-M6 rest)
+
+Expected average (ESTIMATED): today 6.6 over 15 scored; code only: about 8.0; with every owner and counsel item done: 9.3.

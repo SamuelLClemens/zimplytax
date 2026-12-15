@@ -7,7 +7,7 @@ import { getAnswers, onAnswersChange } from "./answers.js";
 // Deleting in one tab must stop every other tab from writing its copy back: they hear it here and drop their key.
 const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("zimplytax-vault") : null;
 export const vault = createVault(idbBackend, undefined, () => { if (channel) channel.postMessage({ type: "wiped" }); });
-export const status = { lastSaved: null, failed: false, openedSavedAt: "" };   // openedSavedAt: shown once on the review screen after an unlock
+export const status = { lastSaved: null, failed: false, openedSavedAt: "" };   // openedSavedAt: shown on the review screen after an unlock (a render can run twice, so it is not cleared on show)
 
 let timer = null;
 if (channel) {

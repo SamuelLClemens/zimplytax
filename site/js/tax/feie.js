@@ -9,7 +9,10 @@
 
 import { fig } from './tax-function.js';
 
-const THOUSANDTHS = 1000;
+const THOUSANDTHS = 1000;   // rounding scale for a ratio, not a tax amount
+// Calendar facts (days in a year without and with a 29 February), not tax figures; they bound the day counts.
+const DAYS_COMMON_YEAR = 365;
+const DAYS_LEAP_YEAR = 366;
 // Levels only. The words for each flag live in data/i18n/<lang>.json under flag.<CODE>.
 const FLAG_LEVEL = {
   NO_FOREIGN_TAX_HOME: 'review',
@@ -66,7 +69,7 @@ export function computeForm2555(input, figures) {
   const flags = [];
   const yearDays = fig(figures, 'feie.daysInTaxYear');
   const wages = whole(input.wages, 'wages');
-  const totalWorkdays = days(input.totalWorkdays, 'totalWorkdays', 366);
+  const totalWorkdays = days(input.totalWorkdays, 'totalWorkdays', DAYS_LEAP_YEAR);
   const foreignWorkdays = days(input.foreignWorkdays, 'foreignWorkdays', totalWorkdays);
   if (totalWorkdays === 0 && wages > 0) throw new RangeError('totalWorkdays must be above 0 when there are wages');
   const foreignWages = totalWorkdays === 0 ? 0 : Math.floor((wages * foreignWorkdays) / totalWorkdays + 0.5);
@@ -79,7 +82,7 @@ export function computeForm2555(input, figures) {
     const period = whole(input.periodDays, 'periodDays');
     const abroad = whole(input.fullDaysAbroad, 'fullDaysAbroad');
     const inYear = input.qualifyingDays === undefined || input.qualifyingDays === null ? 0 : whole(input.qualifyingDays, 'qualifyingDays');
-    if ((period !== 365 && period !== 366) || abroad > period || inYear > period) {
+    if ((period !== DAYS_COMMON_YEAR && period !== DAYS_LEAP_YEAR) || abroad > period || inYear > period) {
       return notQualified(['PPT_PERIOD_INVALID'], flags, foreignWages, wages);
     }
     if (abroad < fig(figures, 'feie.physicalPresenceMinimumDays')) {

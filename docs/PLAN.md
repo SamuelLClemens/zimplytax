@@ -152,9 +152,9 @@ Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (P
 - L: "What does this mean?" is a plain link, not the "explain it to me" bubble of the brief.
 - M, N: desktop uses a 610 px column; grey radio buttons in dark mode; default file picker on the save screen; button sizes differ.
 - P: `verify_polish.py` uses fixed waits and crashed under heavy load (line 226); wait for the Lock button instead.
-- Q: `CLAUDE.md` still says to paste output "until GitHub Actions runs here"; the `verify_forms.py` docstring names a PDF it does not write.
+- Q (CLAUDE.md line already fixed; check the `verify_forms.py` docstring): `CLAUDE.md` said to paste output "until GitHub Actions runs here"; the `verify_forms.py` docstring names a PDF it does not write.
 - R (done in ZT-P6, PR pending): the version line shows the running release (read from the controlling worker's `?v=`), with a short note when a newer one is installing or failed its file check.
-- G: constants outside `tax-2026.json` (365, 366, `THOUSANDTHS`); none is a tax amount.
+- G: DONE (2026-12-15): 365 and 366 are named constants in `site/js/tax/feie.js` (calendar facts, not tax figures, so they stay out of `tax-2026.json`); `THOUSANDTHS` is labelled a rounding scale. Golden tests unchanged and passing.
 - E3: unknown paths answer 200 with the app page (see T3/P3 for the real 404).
 - E5 (done in ZT-P6, PR pending): the manifest holds the full SHA-256 of every file and of the PDF library; `sw.js` fetches every file, checks its hash and the release id, and stores nothing unless all match. A mismatch refuses the install and the previous copy keeps serving. Tests: `scripts/test_sw_install.js` (CI) and the tamper step in `scripts/verify_shell.py`. Not covered: the picture reader (`js/vendor/tesseract-*`) is cached on first use, not hash-checked.
 Open, needs the owner or a source (not built until then):

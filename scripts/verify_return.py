@@ -66,8 +66,8 @@ try:
         c.wait_for("location.hash === '#/save' && !!document.getElementById('restore-pass')", 20)
         ok(f"{tag}: the card leads to the unlock field", ev("!!document.getElementById('restore-pass')") is True)
         ev("(() => { const i = document.getElementById('restore-pass'); i.value = %s; i.form.requestSubmit(); })()" % json.dumps(PASS))
-        c.wait_for("location.hash === '#/review' && !!document.querySelector('#view .note[role=status]')", 30)
-        note = ev("(document.querySelector('#view .note[role=status]') || {}).textContent") or ""
+        c.wait_for("location.hash === '#/review' && !!document.getElementById('opened-note')", 30)
+        note = ev("(document.getElementById('opened-note') || {}).textContent") or ""
         ok(f"{tag}: review says when the answers were saved", "2026-12-10" in note, note)
         # result screen: the calendar file
         ev("location.hash = '#/result'")

@@ -1,5 +1,5 @@
 {
- "version": "acc9b3265c",
+ "version": "c0376832f5",
  "files": {
   "index.html": "69600490795973ca2b6165dc58ab129aae2a27a62ac752a81c675bca54f26f42",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -40,7 +40,7 @@
   "js/screens/w2.js": "3be04fafd31093ffff651aeb008aa680889c762cd65cf2fd721b3460c38856cc",
   "js/screens/welcome.js": "c402acb7aceaa01f8b5142b98c35457b0ac4ae3db4daa2a3a2237cf4cb012a4e",
   "js/tax/federal.js": "23f8e41fcb38e4bfd75e6d37f5c5dee977ad7fd6b4e1aaafa508aa24b9e4851d",
-  "js/tax/feie.js": "5ea88c2ad2ac229a4c365949dd443f32bf1a36dc6feb8ea706bbc76b54fb55d4",
+  "js/tax/feie.js": "3251b60802847bf39438ca5f43e17b41136fd931a1ea7cc2fbda4d85000da5fe",
   "js/tax/form8938.js": "31c9a2ca3b05967e7238c3e71dd35f329c1f2650ae763a106028d7cf4011489e",
   "js/tax/ftc.js": "ef63d27ddb7daf41ed3b2c1d5fa4cdef714cddfb838e7dbff7bba8c013353819",
   "js/tax/optimize.js": "21f90025431aa92ee33cc8b5b587ecb8baaa26052fbd24ad82bb07b680dc5cf4",

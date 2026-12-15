@@ -420,3 +420,6 @@ Expected average (ESTIMATED): today 6.6 over 15 scored; code only: about 8.0; wi
 ## ZT-M6 rest record (2026-12-15)
 - DONE: `scripts/verify_fuzz.py` (in `guards.yml`): 406 combinations of hostile `?lang=` values and `#/...` routes at 375 px, no script error, heading drawn, no sideways scroll, language only en or he, nothing from the address became markup. Unknown paths answer HTTP 404 live (measured with curl on /nope, /interview/wages, /js/nope.js, /data/x.json). Dependency age note: `docs/dependencies.md`. C14 8 to ESTIMATED 9 (E2 header decision still open for the owner).
 - Fixed: a flaky check in `verify_return.py` (the saved-date note was cleared when the review screen rendered twice; it now stays and has an id). It had turned the `main` run of PR 92 red.
+
+## ZT-M10 record (2026-12-15)
+- DONE (`docs/MEASURE-2026-12-15.md`): first screen cut from 74 to 58 words (limit 60, checked in CI by `verify_return.py`), welcome screen no longer waits for storage before drawing, audit items J (money fields show 120,000) and L (explain bubble) confirmed already shipped. C11 8 to ESTIMATED 9, C12 point 8 now yes (10 of 10 by the M4 rule).

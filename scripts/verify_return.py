@@ -49,6 +49,11 @@ try:
         c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
         load(""); wipe(); load("")
         ok(f"{tag}: no saved return, no welcome-back card", ev("!document.getElementById('back-card')") is True)
+        words = ev("""(() => { let n = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            while (w.nextNode()) { const t = w.currentNode.textContent.trim(); if (!t) continue; const pe = w.currentNode.parentElement;
+              const r = document.createRange(); r.selectNodeContents(w.currentNode); const b = r.getBoundingClientRect();
+              if (b.width > 0 && b.top < innerHeight && b.bottom > 0 && getComputedStyle(pe).visibility !== 'hidden') n += t.split(/\\s+/).length; } return n; })()""")
+        if w == 375: ok("375: first screen has 60 words or fewer (ZT-M10, same rule as scripts/measure_leader.py)", words <= 60, words)
         ok(f"{tag}: start button still shows", ev("!!document.querySelector('a[href=\"#/interview\"]')") is True)
         seed_save(); load("")
         c.wait_for("!!document.getElementById('back-card')", 20)

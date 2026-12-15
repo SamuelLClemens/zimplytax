@@ -64,7 +64,7 @@ def until(js, timeout=90):
     return c.wait_for(js, timeout)
 def settle(path_hash):
     c.value(f"location.hash={json.dumps(path_hash)}")
-    until(f"location.hash === {json.dumps(path_hash)} && {VIEW_READY}")
+    until(f"location.hash === {json.dumps(path_hash)} && document.getElementById('view').dataset.route === location.hash && {VIEW_READY}")
 def ev(js, wait=True):
     # Before a fill or a submit, wait until the control it needs is drawn: panels appear after an async look at the saved copy.
     import re

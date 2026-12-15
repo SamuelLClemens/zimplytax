@@ -78,6 +78,7 @@ def ok(name, cond, detail=""):
 
 def settle(h):
     c.value(f"location.hash={json.dumps(h)}"); c.sleep(150)
+    c.wait_for("document.getElementById('view').dataset.route === location.hash", 60)   # drawn FOR this address: screens load on demand
     for _ in range(60):
         if c.value("!!document.querySelector('#view h1, #view .w2')"): break
         c.sleep(150)

@@ -49,6 +49,7 @@ async function render() {
   }
   if (mine !== token) return; // a newer navigation won
   clear(view).append(node);
+  view.dataset.route = location.hash;   // the address this view was drawn for: lets a proof wait on state, not on a timer
   const heading = view.querySelector("h1");
   document.title = heading ? `${heading.textContent} | ${t("page.title")}` : t("page.title");
   window.scrollTo(0, 0);

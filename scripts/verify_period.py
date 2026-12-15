@@ -63,7 +63,7 @@ try:
         submit()
         ok(f"Next with the default goes to the calendar {w}", qid() == "usDays", hashid())
         # go back and choose other 12 months
-        c.value("location.hash='#/interview/periodChoice'"); c.sleep(400)
+        c.value("location.hash='#/interview/periodChoice'"); c.wait_for("document.getElementById('view').dataset.route === '#/interview/periodChoice'", 60); c.sleep(300)
         c.value("document.querySelector('input[value=custom]').click()"); submit()
         ok(f"other 12 months asks for the first day {w}", qid() == "periodStart", hashid())
         layout("periodStart")

@@ -259,7 +259,8 @@ try:
     def go(h, wait=None):
         # waits on state (the hash is the page's, a heading is drawn, two frames passed), not on a fixed time
         c.value(f"location.hash={json.dumps(h)}")
-        if not c.wait_for(f"location.hash === {json.dumps(h)} && {VIEW_READY}", 90):
+        # the view must be drawn FOR this address (screens load on demand, so the old screen can still be showing)
+        if not c.wait_for(f"location.hash === {json.dumps(h)} && document.getElementById('view').dataset.route === {json.dumps(h)} && {VIEW_READY}", 90):
             raise TimeoutError("screen not drawn: " + h)
         frame()
 

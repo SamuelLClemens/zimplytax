@@ -6,29 +6,25 @@ import { isDirty, watchInputs } from "./lib/dirty.js";
 import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
 import { welcome } from "./screens/welcome.js";
-import { interview } from "./screens/interview.js";
-import { review } from "./screens/review.js";
-import { result } from "./screens/result.js";
-import { forms } from "./screens/forms.js";
-import { w2 } from "./screens/w2.js";
-import { save } from "./screens/save.js";
 import "./lib/saved.js";
 import { privacy, notFound } from "./screens/privacy.js";
 import { failed } from "./screens/failed.js";
-import { disclaimer } from "./screens/disclaimer.js";
 
+// Screens load on first visit (dynamic import), so the first paint carries only the welcome screen. The service
+// worker still stores every file at install, so a screen opened offline later is served from the device.
+const lazy = (file, name) => async (route) => (await import(file))[name](route);
 const ROUTES = {
   "": welcome,
   "/": welcome,
-  "/start": interview,
-  "/interview": interview,
-  "/review": review,
-  "/result": result,
-  "/forms": forms,
-  "/w2": w2,
-  "/save": save,
+  "/start": lazy("./screens/interview.js", "interview"),
+  "/interview": lazy("./screens/interview.js", "interview"),
+  "/review": lazy("./screens/review.js", "review"),
+  "/result": lazy("./screens/result.js", "result"),
+  "/forms": lazy("./screens/forms.js", "forms"),
+  "/w2": lazy("./screens/w2.js", "w2"),
+  "/save": lazy("./screens/save.js", "save"),
   "/privacy": privacy,
-  "/disclaimer": disclaimer,
+  "/disclaimer": lazy("./screens/disclaimer.js", "disclaimer"),
 };
 
 const view = document.getElementById("view");

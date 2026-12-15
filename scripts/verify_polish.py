@@ -258,8 +258,9 @@ try:
 
     def go(h, wait=None):
         # waits on state (the hash is the page's, a heading is drawn, two frames passed), not on a fixed time
-        c.value(f"location.hash={json.dumps(h)}")
-        if not c.wait_for(f"location.hash === {json.dumps(h)} && {VIEW_READY}", 90):
+        # a screen is loaded on first visit (ZT-A17), so the old heading can still be on screen: wait for a NEW heading node
+        c.value(f"window.__oldH = location.hash === {json.dumps(h)} ? null : document.querySelector('#view h1'); location.hash={json.dumps(h)}")
+        if not c.wait_for(f"location.hash === {json.dumps(h)} && {VIEW_READY} && document.querySelector('#view h1') !== window.__oldH", 90):
             raise TimeoutError("screen not drawn: " + h)
         frame()
 

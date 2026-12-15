@@ -144,6 +144,12 @@ jobs:
       - name: Hostile address fuzz proof (ZT-M6)
         if: ${{ always() }}
         run: python3 -I scripts/verify_fuzz.py site "$RUNNER_TEMP/proof-fuzz"
+      - name: Language proof (ZT-A9)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_i18n.py site "$RUNNER_TEMP/proof-i18n"
+      - name: Filing period proof (ZT-A9)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_period.py site "$RUNNER_TEMP/proof-period"
       - name: Keep proof output
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

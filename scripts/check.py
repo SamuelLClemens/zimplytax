@@ -230,9 +230,20 @@ def check_i18n_parity():
     import check_i18n
     return check_i18n.check_i18n_parity()
 
+EAGER_OK = {"welcome", "privacy", "failed"}   # the first screen, the not-found page and the error page
+
+def check_lazy():
+    """ZT-A17: app.js loads every other screen on first visit (dynamic import), never at start."""
+    errs = []
+    src = (SITE / "js" / "app.js").read_text()
+    for m in re.finditer(r'^import\b[^\n]*from "\./screens/([a-z0-9]+)\.js"', src, re.M):
+        if m.group(1) not in EAGER_OK:
+            errs.append(f"js/app.js imports screens/{m.group(1)}.js at start; load it with lazy() instead")
+    return errs
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes), ("discovery", check_discovery),
-          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity)]
+          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity), ("lazy", check_lazy)]
 
 def main():
     failed = 0

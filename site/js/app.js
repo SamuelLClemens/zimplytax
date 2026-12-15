@@ -6,29 +6,24 @@ import { isDirty, watchInputs } from "./lib/dirty.js";
 import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
 import { welcome } from "./screens/welcome.js";
-import { interview } from "./screens/interview.js";
-import { review } from "./screens/review.js";
-import { result } from "./screens/result.js";
-import { forms } from "./screens/forms.js";
-import { w2 } from "./screens/w2.js";
-import { save } from "./screens/save.js";
 import "./lib/saved.js";
-import { privacy, notFound } from "./screens/privacy.js";
-import { failed } from "./screens/failed.js";
-import { disclaimer } from "./screens/disclaimer.js";
 
+// ZT-A17: only the welcome screen is loaded up front. Every other screen (and the tax engine behind result and
+// forms) is fetched by import() when its route is opened. The files are all in the service worker's install list
+// (asset-manifest.json), so offline use is unchanged.
+const lazy = (path, name) => (route) => import(path).then((m) => m[name](route));
 const ROUTES = {
   "": welcome,
   "/": welcome,
-  "/start": interview,
-  "/interview": interview,
-  "/review": review,
-  "/result": result,
-  "/forms": forms,
-  "/w2": w2,
-  "/save": save,
-  "/privacy": privacy,
-  "/disclaimer": disclaimer,
+  "/start": lazy("./screens/interview.js", "interview"),
+  "/interview": lazy("./screens/interview.js", "interview"),
+  "/review": lazy("./screens/review.js", "review"),
+  "/result": lazy("./screens/result.js", "result"),
+  "/forms": lazy("./screens/forms.js", "forms"),
+  "/w2": lazy("./screens/w2.js", "w2"),
+  "/save": lazy("./screens/save.js", "save"),
+  "/privacy": lazy("./screens/privacy.js", "privacy"),
+  "/disclaimer": lazy("./screens/disclaimer.js", "disclaimer"),
 };
 
 const view = document.getElementById("view");
@@ -43,14 +38,14 @@ function currentRoute() {
 let token = 0;
 async function render() {
   const route = currentRoute();
-  const screen = ROUTES[route.path] || notFound;
+  const screen = ROUTES[route.path] || lazy("./screens/privacy.js", "notFound");
   const mine = ++token;
   let node;
   try {
     node = await screen(route);
   } catch (err) {
     // A screen that threw is a failure, not a missing page: say so and offer a retry (answers stay in memory).
-    node = failed(err, undefined, { retry: () => render() });
+    node = (await import("./screens/failed.js")).failed(err, undefined, { retry: () => render() });
   }
   if (mine !== token) return; // a newer navigation won
   clear(view).append(node);

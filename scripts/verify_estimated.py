@@ -7,7 +7,7 @@ import json, sys, threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-sys.path.insert(0, "/Users/zim/Library/Caches/nomadic-audit")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
 
 ROOT, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2])

@@ -230,9 +230,18 @@ def check_i18n_parity():
     import check_i18n
     return check_i18n.check_i18n_parity()
 
+def check_lazy_screens():
+    """ZT-A17: app.js loads only the welcome screen up front; every other screen is a dynamic import()."""
+    src = (SITE / "js" / "app.js").read_text(encoding="utf-8")
+    errs = []
+    for m in re.finditer(r"""^import\s[^;]*?from\s+["'](\./[^"']+)["']""", src, re.M):
+        if m.group(1).startswith("./screens/") and m.group(1) != "./screens/welcome.js":
+            errs.append(f"site/js/app.js: static import of {m.group(1)} (use lazy(), ZT-A17)")
+    return errs
+
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes), ("discovery", check_discovery),
-          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity)]
+          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity), ("lazy-screens", check_lazy_screens)]
 
 def main():
     failed = 0

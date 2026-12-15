@@ -102,7 +102,7 @@ try:
         layout("review"); snap("review")
         text = c.value("document.getElementById('view').innerText")
         ok(f"review lists both pays {tag}", "$140,000" in text and "$60,000" in text)
-        c.value("location.hash='#/result'"); c.sleep(900)
+        c.value("location.hash='#/result'"); c.wait_for("document.getElementById('view').dataset.route === '#/result'", 60); c.sleep(600)
         text = c.value("document.getElementById('view').innerText")
         ok(f"result lists the four ways for a couple {tag}", all(x in text for x in ("no exclusion for either of you", "Exclusion for you", "Exclusion for your spouse", "Exclusion for both of you")), text[:400])
         ok(f"result has a best way and a headline {tag}", "Best for you" in text and ("back to you" in text or "to pay" in text), text[:300])

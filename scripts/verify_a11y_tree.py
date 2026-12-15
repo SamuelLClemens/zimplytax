@@ -32,7 +32,8 @@ CHOICE = {"status", "citizenship", "test", "testPpt", "lastState", "housingLocat
 VIEW = "!!document.querySelector('#view h1, #view h2')"
 CONTROLS = {"button", "link", "textbox", "radio", "checkbox", "combobox", "spinbutton", "searchbox", "switch", "slider"}
 def settle():
-    c.wait_for(VIEW, 30)
+    # drawn FOR the current address: screens load on demand, so the old screen can still be showing right after a hash change
+    c.wait_for(VIEW + " && document.getElementById('view').dataset.route === location.hash", 30)
     c.value("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))", wait=True)
 def audit(tag, focus_check=True):
     nodes = c.call("Accessibility.getFullAXTree")["nodes"]

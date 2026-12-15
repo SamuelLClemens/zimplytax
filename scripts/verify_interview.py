@@ -34,7 +34,7 @@ ANSWERS = {
 VIEW = "!!document.querySelector('#view h1, #view h2')"
 def settle():
     """After an action: a heading is drawn and two frames have passed (state, not a fixed time)."""
-    c.wait_for(VIEW, 30)
+    c.wait_for(VIEW + " && " + "document.getElementById('view').dataset.route === location.hash", 30)   # drawn FOR this address: screens load on demand
     c.value("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))", wait=True)
 try:
     c.call("Runtime.enable"); c.call("Log.enable"); c.call("Page.enable"); c.call("Network.enable")

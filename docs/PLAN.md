@@ -148,7 +148,7 @@ Fixed and merged: A (PR 33), C (PR 34), B (PR 37), D and E in part (PR 38), I (P
 - D rest: `check_form_maps.py` (needs pypdf) and the six `verify_*.py` browser proofs do not run in CI.
 - O: superseded by ZT-STAMP (2026-12-08): the stamp is removed and a test asserts it is absent from every page.
 - J: money fields show bare digits (120000); the review screen shows $120,000.
-- K: at 375 px the calendar is 4,711 px long and the review 4,141 px (28 rows, no groups).
+- K: measured again 2026-12-16 on `main` (55c17d1, `scripts/measure_flow.py`, one run, invented person): at 375 px the calendar is 1,447 px (was 4,711) and the review 2,100 px (was 4,141), no sideways scroll. The review still has 28 answer rows; whether they are grouped is not checked. Open only for the grouping.
 - L: "What does this mean?" is a plain link, not the "explain it to me" bubble of the brief.
 - M, N: desktop uses a 610 px column; grey radio buttons in dark mode; default file picker on the save screen; button sizes differ.
 - P: `verify_polish.py` uses fixed waits and crashed under heavy load (line 226); wait for the Lock button instead.

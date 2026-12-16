@@ -1,0 +1,51 @@
+{
+ "url": "https://cash.app/taxes",
+ "loadMs": 8476,
+ "requests": 68,
+ "hosts": {
+  "cash.app": 4,
+  "cash-f.squarecdn.com": 31,
+  "images.ctfassets.net": 14,
+  "edge.cofra.me": 1,
+  "sessions.bugsnag.com": 2,
+  "ac0700f577a3fc89862f3140c9ffd6b8.otlp.bugsnag.com": 2,
+  "cdn.cookielaw.org": 10,
+  "www.googletagmanager.com": 1,
+  "geolocation.onetrust.com": 1,
+  "ingest.app.coframe.com": 2
+ },
+ "thirdPartyHosts": [
+  "ac0700f577a3fc89862f3140c9ffd6b8.otlp.bugsnag.com",
+  "cash-f.squarecdn.com",
+  "cdn.cookielaw.org",
+  "edge.cofra.me",
+  "geolocation.onetrust.com",
+  "images.ctfassets.net",
+  "ingest.app.coframe.com",
+  "sessions.bugsnag.com",
+  "www.googletagmanager.com"
+ ],
+ "page": {
+  "vw": 375,
+  "vh": 812,
+  "scrollWidth": 375,
+  "scrollHeight": 7739,
+  "title": "Secure & Free Tax Filing Online | Cash App Taxes",
+  "h1": "File your federal and state taxes for free",
+  "h1FontPx": 34.865,
+  "bodyFontPx": 16,
+  "wordsFirstScreen": 54,
+  "clickablesFirstScreen": 3,
+  "smallTargets": 3,
+  "smallTargetLabels": [
+   "Cash App Logo",
+   "Sign up",
+   "Estimate your refund"
+  ],
+  "bodyContrast": 21,
+  "fontFamiliesFirstScreen": [
+   "Cash Sans"
+  ],
+  "botCheckSeen": false
+ }
+}

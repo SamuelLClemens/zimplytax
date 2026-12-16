@@ -9,11 +9,11 @@ Not repeated here (settled earlier): 640 layout checks, 240 accessibility-tree c
 | Dimension | Score 0 to 4 | Why, in one line (measured) |
 |---|---|---|
 | Accessibility | 3 | Contrast, labels, headings, landmarks and focus ring all pass on 33 screen states x 3 setups; two links are narrower than 44 px, motion kill is blanket |
-| Performance | 3 | Median cold load 516 ms, first paint 328 ms (5 runs); but every question change shifts the footer (layout shift 0.05 to 0.11 each) |
+| Performance | 4 | Median cold load 516 ms, first paint 328 ms (5 runs); layout shift 0.0002 over a full walk with real taps (see F3, retracted) |
 | Theming and tokens | 3 | Light and dark both hold (min contrast 4.98 and 6.12); 13 hard-coded colours outside `tokens.css`; browser-default file picker |
 | Responsive | 3 | 0 horizontal overflow at 375 and 1440; insets handled; 86 characters per line at 1440; two undersized targets |
 | Integrity and UX clarity | 3 | One voice, one guide, honest empty and error states, practice banner everywhere; first screen 80 words, save screen is long, prior-year view not built |
-| Total | 15 of 20 | "good" band (14 to 17) |
+| Total | 16 of 20 | "good" band (14 to 17) |
 
 ## 2. How it was measured
 
@@ -53,7 +53,7 @@ Tag: P0 blocks a task, P1 AA failure, P2 annoyance, P3 polish. No P0 and no P1 f
 |---|---|---|---|---|
 | F1 | P2 | Language link is narrower than a thumb | "עברית" link 37 x 48 px, in the footer of every screen (target minimum 44 px) | Give `.foot a` a `min-width: var(--tap)` and centre the text |
 | F2 | P2 | "Back" link on every question | 40 x 48 px (width below 44) on the 14 question pages | Same: `min-width: var(--tap)` or padding-inline |
-| F3 | P2 | Footer jumps on every question change | `FOOTER.foot` moves from y 0 to 701 to 727 px each time the next question draws: shifts of 0.112, 0.105, 0.072, 0.048, 0.099 (probe run, 375 px); cumulative 0.237 over one walk, 0.225 at 1440. Cause: `main:empty ~ .foot { visibility:hidden }` plus an emptied view during the lazy route load (`site/css/app.css:174`, `site/js/app.js` render) | Keep the old view until the new one is ready, or give `#view` a `min-height` so the footer holds its place. Re-measure with `cls_probe.py` |
+| F3 | RETRACTED 2026-12-16 | Footer "jump" on every question change was a measurement artifact. The first run submitted each question with `requestSubmit()`, which Chrome does not treat as user input, so the footer moving with the changing page height (it sits below the content) was counted: cumulative 0.237. Re-run with real mouse clicks over CDP (`Input.dispatchMouseEvent`), where Chrome discounts shifts that follow input: total layout shift 0.00018 for the whole interview. Frame sampling confirms the footer only moves with content height, `main` is never empty during a change. | None needed. Do not fix. |
 | F4 | P2 | Result headline reads as three lines with a lone "you" | "About $5,000 back to you" wraps to "you" on its own line at 375 px (`13-result` shot); the confetti also crosses the text for about 3 s | `text-wrap: balance` on the headline; start confetti after the first paint of text or shorten it; it is already hidden under reduced motion |
 | F5 | P2 | The save screen is five cards and 2,930 px long | 17 targets, 206 words, two near-identical cards ("Keep this file for next year" and "Download a backup file") (`04-save` shot) | Merge the two backup cards, collapse "Open a backup file" and "Delete everything" under a "More" list; own slice, needs owner view |
 | F6 | P3 | "Earlier" calendar button measures 2.09:1 | Disabled state on the first month (`10-q-usDays`); disabled controls are exempt from WCAG 1.4.3, so this is not a failure | Optional: raise the disabled tint to 3:1 so it still reads as a button |
@@ -112,10 +112,9 @@ What was taken, and what is still open:
 
 ## 8. Suggested order for the fix slice (for the owner to approve)
 
-1. F3 footer jump (cuts layout shift, helps every question).
-2. F1 and F2 target widths (two CSS lines).
-3. F7 colour tokens (no visible change, safer dark mode).
-4. F4 headline balance and confetti timing.
-5. F5 save screen restructure (needs owner view; do last).
+1. F1 and F2 target widths (two CSS lines).
+2. F7 colour tokens (no visible change, safer dark mode).
+3. F4 headline balance and confetti timing.
+4. F5 save screen restructure (needs owner view; do last).
 
 Any fix needs `python3 scripts/build-manifest.py` and a CSS-only PR. Tax wording was not touched or judged.

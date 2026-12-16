@@ -1,0 +1,2487 @@
+{
+ "_coldload": {
+  "load": 1594,
+  "dcl": 1593,
+  "fcp": 2780,
+  "reqs": 25
+ },
+ "01-welcome": {
+  "url": "",
+  "title": "Hi, I'm Zimberly! | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1382,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Hi, I'm Zimberly!"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 8,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 22,
+  "contrastMin": 6.64,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 80,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 8,
+  "cls": 0,
+  "errors": [
+   "log warning: <meta name=\"apple-mobile-web-app-capable\" content=\"yes\"> is deprecated. Please include <meta name=\"mobile-web-app-capabl http://127.0.0.1:58983/"
+  ]
+ },
+ "02-privacy": {
+  "url": "#/privacy",
+  "title": "Your answers stay with you | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 984,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Your answers stay with you"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 6,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 85,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 6,
+  "cls": 0,
+  "errors": []
+ },
+ "03-disclaimer": {
+  "url": "#/disclaimer",
+  "title": "Please read this first | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1079,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Please read this first"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 6,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 100,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 6,
+  "cls": 0,
+  "errors": []
+ },
+ "04-save": {
+  "url": "#/save",
+  "title": "Save my answers | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2930,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Save my answers"
+   ],
+   [
+    2,
+    "Save on this device"
+   ],
+   [
+    2,
+    "Keep this file for next year"
+   ],
+   [
+    2,
+    "Download a backup file"
+   ],
+   [
+    2,
+    "Open a backup file"
+   ],
+   [
+    2,
+    "Delete everything"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 17,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 31,
+  "contrastMin": 6.12,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 36,
+   "w": 307
+  },
+  "words": 206,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 10,
+  "cls": 0,
+  "errors": []
+ },
+ "05-w2": {
+  "url": "#/w2",
+  "title": "Fill in your W-2 numbers | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 815,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Fill in your W-2 numbers"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 9,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 13,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 49,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0,
+  "errors": []
+ },
+ "06-notfound": {
+  "url": "#/nope-xyz",
+  "title": "Oops, that page is not here | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 812,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Oops, that page is not here"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 6,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 9,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": null,
+  "words": 10,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 6,
+  "cls": 0,
+  "errors": []
+ },
+ "07-empty-review": {
+  "url": "#/review",
+  "title": "Nothing to check yet | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 812,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Nothing to check yet"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 6,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 10,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 14,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 6,
+  "cls": 0,
+  "errors": []
+ },
+ "08-empty-result": {
+  "url": "#/result",
+  "title": "A few answers are still missing | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 812,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "A few answers are still missing"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 6,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 10,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 19,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 6,
+  "cls": 0,
+  "errors": []
+ },
+ "09-empty-forms": {
+  "url": "#/forms",
+  "title": "A few answers are still missing | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 812,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "A few answers are still missing"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 6,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 9,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": null,
+  "words": 9,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 6,
+  "cls": 0.034403940886699506,
+  "errors": []
+ },
+ "10-q-status": {
+  "url": "#/interview/status",
+  "title": "How will you file? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1094,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "How will you file?"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 13,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 18,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 56,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.034403940886699506,
+  "errors": []
+ },
+ "10-q-taxpayerAge65": {
+  "url": "#/interview/taxpayerAge65",
+  "title": "A few quick things about you | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2106,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "A few quick things about you"
+   ],
+   [
+    2,
+    "Were you 65 or older at the end of 2026?"
+   ],
+   [
+    2,
+    "Are you blind?"
+   ],
+   [
+    2,
+    "Can someone else list you on their tax f"
+   ],
+   [
+    2,
+    "How many children under 17 do you take c"
+   ],
+   [
+    2,
+    "How many other people do you support who"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 20,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 35,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 119,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 8,
+  "cls": 0.034403940886699506,
+  "errors": []
+ },
+ "10-q-wages": {
+  "url": "#/interview/wages",
+  "title": "The numbers from your W-2 | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2109,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "The numbers from your W-2"
+   ],
+   [
+    2,
+    "How much pay does your W-2 show in box 1"
+   ],
+   [
+    2,
+    "How much US income tax did your employer"
+   ],
+   [
+    2,
+    "How much Social Security tax was taken f"
+   ],
+   [
+    2,
+    "How much Medicare tax was taken from you"
+   ],
+   [
+    2,
+    "How much pay was counted for Medicare (W"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 18,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 38,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 147,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.034403940886699506,
+  "errors": []
+ },
+ "11-error-wages": {
+  "url": "#/interview/wages",
+  "title": "The numbers from your W-2 | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2237,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "The numbers from your W-2"
+   ],
+   [
+    2,
+    "How much pay does your W-2 show in box 1"
+   ],
+   [
+    2,
+    "How much US income tax did your employer"
+   ],
+   [
+    2,
+    "How much Social Security tax was taken f"
+   ],
+   [
+    2,
+    "How much Medicare tax was taken from you"
+   ],
+   [
+    2,
+    "How much pay was counted for Medicare (W"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 18,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 43,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 207,
+  "cls": 0.034403940886699506,
+  "errors": []
+ },
+ "11-error-wages-empty": {
+  "url": "#/interview/wages",
+  "title": "The numbers from your W-2 | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2237,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "The numbers from your W-2"
+   ],
+   [
+    2,
+    "How much pay does your W-2 show in box 1"
+   ],
+   [
+    2,
+    "How much US income tax did your employer"
+   ],
+   [
+    2,
+    "How much Social Security tax was taken f"
+   ],
+   [
+    2,
+    "How much Medicare tax was taken from you"
+   ],
+   [
+    2,
+    "How much pay was counted for Medicare (W"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 18,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 43,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 207,
+  "cls": 0.034403940886699506,
+  "errors": []
+ },
+ "10-q-qualifiedTipsOrOvertime": {
+  "url": "#/interview/qualifiedTipsOrOvertime",
+  "title": "Other money in 2026 | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1545,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Other money in 2026"
+   ],
+   [
+    2,
+    "Did you get tips, or overtime pay above "
+   ],
+   [
+    2,
+    "How much interest did your US bank or sa"
+   ],
+   [
+    2,
+    "Did you send any tax payments to the IRS"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 14,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 27,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 102,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 10,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-taxHomeForeign": {
+  "url": "#/interview/taxHomeForeign",
+  "title": "Was your home base for work outside the US in 2026? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 872,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Was your home base for work outside the "
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 10,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 24,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-citizenship": {
+  "url": "#/interview/citizenship",
+  "title": "Which of these describes you? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1039,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Which of these describes you?"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 11,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 16,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 70,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-test": {
+  "url": "#/interview/test",
+  "title": "Which of these fits you best? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 988,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Which of these fits you best?"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 11,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 16,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 52,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-usDays": {
+  "url": "#/interview/usDays",
+  "title": "Tap each day of 2026 that you were in the United States. | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1400,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Tap each day of 2026 that you were in th"
+   ],
+   [
+    2,
+    "January 2026"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 45,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 59,
+  "contrastMin": 2.47,
+  "contrastFails": [
+   {
+    "text": "Earlier",
+    "ratio": 2.47,
+    "need": 4.5,
+    "px": 17,
+    "img": false
+   }
+  ],
+  "contrastFailCount": 1,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 81,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 14,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-usDays-filled": {
+  "url": "#/interview/usDays",
+  "title": "Tap each day of 2026 that you were in the United States. | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1447,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Tap each day of 2026 that you were in th"
+   ],
+   [
+    2,
+    "March 2026"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 45,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 59,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 81,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-travelDaysLost": {
+  "url": "#/interview/travelDaysLost",
+  "title": "Your days and workdays | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1779,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Your days and workdays"
+   ],
+   [
+    2,
+    "Besides the days you just tapped, on how"
+   ],
+   [
+    2,
+    "How many days of 2026 did you live in Is"
+   ],
+   [
+    2,
+    "On how many days did you work for your e"
+   ],
+   [
+    2,
+    "On how many of those days did you work w"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 15,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 28,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 123,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-claimHousing": {
+  "url": "#/interview/claimHousing",
+  "title": "Did you pay rent or other housing costs for your home in Israel in 2026? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 897,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Did you pay rent or other housing costs "
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 10,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 28,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-israeliTax": {
+  "url": "#/interview/israeliTax",
+  "title": "Tax paid to Israel | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1197,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Tax paid to Israel"
+   ],
+   [
+    2,
+    "How much income tax did you pay to Israe"
+   ],
+   [
+    2,
+    "Do you have unused foreign tax from earl"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 11,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 22,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 67,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-accounts": {
+  "url": "#/interview/accounts",
+  "title": "List your bank and savings accounts outside the US. | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 847,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "List your bank and savings accounts outs"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 9,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 32,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-accounts-filled": {
+  "url": "#/interview/accounts",
+  "title": "List your bank and savings accounts outside the US. | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 1267,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "List your bank and savings accounts outs"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 13,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 20,
+  "contrastMin": 6.12,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 41,
+  "cls": 0.03875501104127739,
+  "errors": []
+ },
+ "10-q-foreignTrust": {
+  "url": "#/interview/foreignTrust",
+  "title": "In 2026, did you get money from a foreign trust, or set one up or put money into one? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 897,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "In 2026, did you get money from a foreig"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 10,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 32,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.08641566409188527,
+  "errors": []
+ },
+ "10-q-lastState": {
+  "url": "#/interview/lastState",
+  "title": "Which US state did you live in last? | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 872,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Which US state did you live in last?"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 10,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 15,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 40,
+   "w": 343
+  },
+  "words": 27,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.08641566409188527,
+  "errors": []
+ },
+ "10-q-stateNote": {
+  "url": "#/interview/stateNote",
+  "title": "Your state may need its own return. | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 902,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Your state may need its own return."
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 8,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "Back",
+    "w": 40,
+    "h": 48,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 14,
+  "contrastMin": 7.06,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 31,
+   "w": 343
+  },
+  "words": 48,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 8,
+  "cls": 0.08641566409188527,
+  "errors": []
+ },
+ "12-review": {
+  "url": "#/review",
+  "title": "You answered everything! | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2100,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "You answered everything!"
+   ],
+   [
+    2,
+    "About you and your household"
+   ],
+   [
+    2,
+    "Your US pay"
+   ],
+   [
+    2,
+    "Your days in Israel and the US"
+   ],
+   [
+    2,
+    "Housing and Israeli tax"
+   ],
+   [
+    2,
+    "Accounts and other"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 36,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 103,
+  "contrastMin": 6.12,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [
+   {
+    "el": "DIV#.confetti",
+    "top": 0,
+    "bottom": 812,
+    "h": 812,
+    "padB": "0px",
+    "padT": "0px",
+    "txt": "DIV"
+   }
+  ],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 35,
+   "w": 260
+  },
+  "words": 224,
+  "focusSteps": 14,
+  "focusMissing": [],
+  "focusDistinct": 14,
+  "cls": 0.08641566409188527,
+  "errors": []
+ },
+ "13-result": {
+  "url": "#/result",
+  "title": "Here is what I found | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 2460,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Here is what I found"
+   ],
+   [
+    2,
+    "The ways I compared"
+   ],
+   [
+    2,
+    "In plain words"
+   ],
+   [
+    2,
+    "You also need an FBAR"
+   ],
+   [
+    2,
+    "Put the dates in your calendar"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 9,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 34,
+  "contrastMin": 6.15,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [
+   {
+    "el": "DIV#.confetti",
+    "top": 0,
+    "bottom": 812,
+    "h": 812,
+    "padB": "0px",
+    "padT": "0px",
+    "txt": "DIV"
+   },
+   {
+    "el": "DIV#.confetti",
+    "top": 0,
+    "bottom": 812,
+    "h": 812,
+    "padB": "0px",
+    "padT": "0px",
+    "txt": "DIV"
+   }
+  ],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 36,
+   "w": 307
+  },
+  "words": 261,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 9,
+  "cls": 0.08641566409188527,
+  "errors": []
+ },
+ "14-forms": {
+  "url": "#/forms",
+  "title": "Your forms | ZimplyTax",
+  "vw": 375,
+  "scrollW": 375,
+  "bodyScrollW": 375,
+  "docH": 4080,
+  "overflowX": false,
+  "wide": [],
+  "headings": [
+   [
+    1,
+    "Your forms"
+   ],
+   [
+    2,
+    "What is in the file"
+   ],
+   [
+    2,
+    "What I left blank for you"
+   ],
+   [
+    2,
+    "Sign and mail it"
+   ],
+   [
+    2,
+    "Where to mail it (no payment)"
+   ],
+   [
+    2,
+    "FBAR worksheet"
+   ],
+   [
+    2,
+    "Form 8938 check"
+   ],
+   [
+    2,
+    "Keep this file for next year"
+   ]
+  ],
+  "headingSkips": [],
+  "h1count": 1,
+  "landmarks": {
+   "main": 1,
+   "nav": 0,
+   "header": 1,
+   "footer": 1
+  },
+  "targets": 10,
+  "small44": [
+   {
+    "t": "a",
+    "text": "Skip to the main part",
+    "w": 158,
+    "h": 26,
+    "inline": false
+   },
+   {
+    "t": "a",
+    "text": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+    "w": 37,
+    "h": 48,
+    "inline": false
+   }
+  ],
+  "small44inline": 0,
+  "small24": 0,
+  "unlabelled": [],
+  "noAutocomplete": 0,
+  "imgNoAlt": 0,
+  "svgNoName": 0,
+  "contrastChecked": 55,
+  "contrastMin": 6.12,
+  "contrastFails": [],
+  "contrastFailCount": 0,
+  "minFont": 13,
+  "bodyFont": 17,
+  "families": [
+   "ui-rounded"
+  ],
+  "fixed": [
+   {
+    "el": "DIV#.confetti",
+    "top": 0,
+    "bottom": 812,
+    "h": 812,
+    "padB": "0px",
+    "padT": "0px",
+    "txt": "DIV"
+   }
+  ],
+  "insetTop": null,
+  "lineLen": {
+   "chars": 36,
+   "w": 307
+  },
+  "words": 598,
+  "focusSteps": 13,
+  "focusMissing": [],
+  "focusDistinct": 10,
+  "cls": 0.20291586226865893,
+  "errors": [
+   "warning: Removing XFA form data as pdf-lib does not support reading or writing XFA",
+   "warning: Removing XFA form data as pdf-lib does not support reading or writing XFA",
+   "warning: Removing XFA form data as pdf-lib does not support reading or writing XFA",
+   "warning: Removing XFA form data as pdf-lib does not support reading or writing XFA"
+  ]
+ },
+ "_walked": 15
+}

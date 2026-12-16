@@ -1,0 +1,58 @@
+{
+ "url": "https://www.irs.gov/filing/free-file-do-your-federal-taxes-for-free",
+ "loadMs": 16084,
+ "requests": 42,
+ "hosts": {
+  "www.irs.gov": 25,
+  "static.addtoany.com": 3,
+  "www.googletagmanager.com": 4,
+  "www.youtube.com": 4,
+  "resources.digital-cloud-gov.medallia.com": 2,
+  "dap.digitalgov.gov": 1,
+  "www.google-analytics.com": 2,
+  "znz446m0pt6ct85k5-irsresearch.gov1.siteintercept.qualtrics.com": 1
+ },
+ "thirdPartyHosts": [
+  "dap.digitalgov.gov",
+  "resources.digital-cloud-gov.medallia.com",
+  "static.addtoany.com",
+  "www.google-analytics.com",
+  "www.googletagmanager.com",
+  "www.youtube.com",
+  "znz446m0pt6ct85k5-irsresearch.gov1.siteintercept.qualtrics.com"
+ ],
+ "page": {
+  "vw": 375,
+  "vh": 812,
+  "scrollWidth": 375,
+  "scrollHeight": 3755,
+  "title": "E-file: Do your taxes for free | Internal Revenue Service",
+  "h1": "\n\n\n  \n  ",
+  "h1FontPx": 40,
+  "bodyFontPx": 16,
+  "wordsFirstScreen": 100,
+  "clickablesFirstScreen": 13,
+  "smallTargets": 13,
+  "smallTargetLabels": [
+   "Here's how you know",
+   "",
+   "",
+   "English",
+   "Espa\u00f1ol",
+   "\u4e2d\u6587 (\u7b80\u4f53)",
+   "\u4e2d\u6587 (\u7e41\u9ad4)",
+   "\ud55c\uad6d\uc5b4",
+   "\u0420\u0443\u0441\u0441\u043a\u0438\u0439",
+   "Ti\u1ebfng Vi\u1ec7t",
+   "Krey\u00f2l ayisyen",
+   "More In File",
+   "adjusted gross income (AGI)"
+  ],
+  "bodyContrast": 17.22,
+  "fontFamiliesFirstScreen": [
+   "Source Sans Pro",
+   "FontAwesome"
+  ],
+  "botCheckSeen": false
+ }
+}

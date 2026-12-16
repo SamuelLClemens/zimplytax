@@ -433,3 +433,17 @@ Expected average (ESTIMATED): today 6.6 over 15 scored; code only: about 8.0; wi
 - `verify_errors.py` (60 of 60) and `verify_estimated.py` (42 of 42) imported a helper from a personal folder on one machine and could not run anywhere else; fixed, and both now run in `guards.yml`. Every `verify_*.py` is now in CI.
 - `scripts/measure_modules.py`: script files loaded before the first screen, cold cache at 375 px: 41 on the old build, 14 on the new build (exact count). Quiet machine (load about 6), 5 cold loads, new build: median LCP 440 ms (ESTIMATED lab figure; not compared with the old build on the same quiet machine).
 - Not done: "20 CI runs in a row with 0 proof failures" is not measured; a soak needs a stated reason and minutes, held for the owner.
+
+## Design audit 2026-12-16 backlog (report: `docs/DESIGN-AUDIT-2026-12-16.md`, PR 100; no app code changed yet)
+Open, no owner needed except F5 (owner view). Each leaves only when it ships (note the PR) or the owner drops it. Suggested order is section 8 of the report.
+- F1, F2: the language link (37 x 48 px) and the "Back" link (40 x 48 px) are under 44 px wide; give them `min-width: var(--tap)`.
+- F7: 13 colours are hex in `app.css`, not tokens; move them to `tokens.css` (no visible change, safer dark mode).
+- F4: the result headline "About $5,000 back to you" leaves "you" alone on a line at 375 px; balance the wrap and time the confetti away from the text.
+- F5: the save screen is five cards and 2,930 px; merge the two near-identical cards ("Keep this file for next year", "Download a backup file"). Needs the owner's view; do last.
+- F6 (P3): the disabled "Earlier" calendar button is 2.09:1 (exempt from WCAG, optional lift).
+- F8 (P3): question lines are 86 characters wide at 1440 px; cap the line length.
+- F9 (P3): add `mobile-web-app-capable` next to the deprecated `apple-mobile-web-app-capable` in `site/index.html`.
+- F10 (P3): pdf-lib "Removing XFA form data" warnings on the forms screen; harmless, note only.
+- F11 (P3): the file picker on the save screen is the browser default; theme it (same area as backlog M, N).
+- F12 (P3): reduced motion is a blanket 0.01 ms kill with no calm alternative cue.
+- F3 was retracted (measurement artifact, PR 101).

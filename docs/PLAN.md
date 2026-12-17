@@ -285,6 +285,7 @@ Measured 2026-12-12 by the council: Lighthouse phone 99 and desktop 100 on all f
 - `guards.yml` now has a `concurrency` block: a new push cancels the older run of the same pull request.
 
 ## Later
+- ZT-START (found 2026-12-17, not built): measured by blocking one file: a lost start script leaves only the practice banner and the logo, and a lost `en.json` shows raw keys such as `welcome.hi`. Show plain words and a "Try again" button after a short wait, in both languages, with no inline script (CSP), plus a browser proof that blocks one file.
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.

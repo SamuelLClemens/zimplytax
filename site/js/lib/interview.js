@@ -2,7 +2,7 @@
 // graph = parsed data/interview.json. answers = { questionId: value } kept in memory only.
 
 import { checkPeriod, inPeriod } from "../tax/period.js";
-import { t, has } from "./i18n.js";
+import { t, has, longDate } from "./i18n.js";
 
 const DAYS_IN_YEAR = 365;
 const TAX_YEAR = 2026;
@@ -115,7 +115,7 @@ export function parseAmount(text) {
 export function validate(q, raw, answers, today) {
   if (q.type === "date") {
     const check = checkPeriod(String(raw).trim(), TAX_YEAR, today);
-    if (!check.ok) return t(check.key, check.params);
+    if (!check.ok) return t(check.key, check.params && check.params.end ? { ...check.params, end: longDate(check.params.end) } : check.params);
     if (String(raw).trim() === TAX_YEAR + "-01-01") return t("v.wholeYear", { year: TAX_YEAR });
     return null;
   }
@@ -290,7 +290,7 @@ export function describeAnswer(q, answers) {
   if (q.type === "choice") return (q.options.find((o) => o.value === v) || { label: String(v) }).label;
   if (q.type === "money") return "$" + v.toLocaleString("en-US");
   if (q.type === "count") return String(v);
-  if (q.type === "date") return String(v);
+  if (q.type === "date") return longDate(v);
   if (q.type === "calendar") return t("d.days", { n: usDayCount(v) });
   if (q.type === "accounts") {
     const s = fbarSummary(v);

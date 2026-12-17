@@ -175,6 +175,7 @@
   "cal.last": "Last day",
   "cal.dayLabel": "{month} {day}",
   "cal.monthLabel": "{month} {year}",
+  "cal.longDate": "{month} {day}, {year}",
   "cal.earlier": "Earlier",
   "cal.later": "Later",
   "keep.title": "Keep this file for next year",

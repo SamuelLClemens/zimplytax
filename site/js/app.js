@@ -111,20 +111,16 @@ function setLangLink() {
   }
 }
 
+// js/lang.js has already turned the page and hidden the English words, so nothing English shows first and nothing moves.
 function applyLanguage() {
-  if (getLang() === "en") return;
   const root = document.documentElement;
-  root.lang = getLang();
+  root.lang = getLang();   // "en" again when the Hebrew file did not load
   root.dir = isRtl() ? "rtl" : "ltr";
+  root.classList.remove("wait-words");
+  if (getLang() === "en") return;
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-content]")) el.setAttribute("content", t(el.dataset.i18nContent));
   document.title = t("page.title");
-  // A machine draft: say so on every Hebrew screen, right under the practice banner.
-  const note = document.createElement("div");
-  note.className = "practice draft-note";
-  note.setAttribute("role", "note");
-  note.textContent = t("page.hebrewDraft");
-  document.querySelector(".practice").after(note);
 }
 
 async function boot() {

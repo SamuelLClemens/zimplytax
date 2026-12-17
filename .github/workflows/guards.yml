@@ -152,6 +152,9 @@ jobs:
       - name: Honest screens proof (ZT-HONEST)
         if: ${{ always() }}
         run: python3 -I scripts/verify_honest.py site "$RUNNER_TEMP/proof-honest"
+      - name: Large text and Hebrew start proof (ZT-FIT)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_fit.py site "$RUNNER_TEMP/proof-fit"
       - name: Hostile address fuzz proof (ZT-M6)
         if: ${{ always() }}
         run: python3 -I scripts/verify_fuzz.py site "$RUNNER_TEMP/proof-fuzz"

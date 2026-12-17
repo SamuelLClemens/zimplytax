@@ -2,11 +2,18 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers } from "../lib/answers.js";
 import { guide, stage, celebrate, announce, take } from "../lib/ui.js";
-import { t } from "../lib/i18n.js";
+import { t, longDate } from "../lib/i18n.js";
 import { status } from "../lib/saved.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered } from "../lib/interview.js";
 
 const GROUPS = ["me", "pay", "days", "spouse", "tax", "other"];
+
+// The day on this person's own clock: a save made just after midnight in Israel is still "yesterday" in the stored UTC time.
+function savedDay(stamp) {
+  const d = new Date(stamp || "");
+  if (Number.isNaN(d.getTime())) return "";
+  return longDate([d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"));
+}
 
 function row(q, answers) {
   const answered = isAnswered(q, answers);
@@ -29,7 +36,7 @@ export async function review() {
   }
   const done = !open && take("finished");
   if (done) announce(t("review.allDone"));
-  const openedAt = /^\d{4}-\d{2}-\d{2}/.test(status.openedSavedAt) ? status.openedSavedAt.slice(0, 10) : "";
+  const openedAt = savedDay(status.openedSavedAt);
   const groups = GROUPS.map((g) => ({ g, qs: rows.filter((q) => (q.group || "other") === g) })).filter((x) => x.qs.length);
   return h("section", { class: "review" },
     done ? celebrate(stage(guide("cheer", 96, "pop"))) : null,

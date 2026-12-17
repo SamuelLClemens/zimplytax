@@ -469,9 +469,10 @@ SHIPPED 2026-12-17. Proof `scripts/verify_honest.py`, sources `docs/source-regis
 - Not in this slice: filing advice and refund wording (counsel, desk ZT17-4).
 
 ### ZT-FIT: large text and Hebrew fit (C2, C6, C8)
-- The calendar month row wraps: "Earlier" and "Later" fully visible at 200% text and 375 px.
-- Hebrew: week starts on Sunday, dates in Hebrew order and words, no flash of English on load. Register and wording wait for the reader.
-- Done when: a CI proof finds every calendar button inside the screen at 100 to 200% text in both languages, and the Hebrew start page keeps its layout shift under 0.1 (0.063 on 2026-12-17).
+SHIPPED 2026-12-17. Proof `scripts/verify_fit.py`; `check_i18n.py` fails on an English date in Hebrew text.
+- The month sits above "Earlier" and "Later" on a phone; every button stays on the screen at 100 to 200% text.
+- The week starts on Sunday in both languages (US and Israel). Dates are in words, in the order of the language.
+- `js/lang.js` turns the Hebrew page before the first paint: no English flash. Register and wording wait for the reader.
 
 ### Round two: fun 5, psychology 4, order ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY (`docs/ROUND-2.md`)
 

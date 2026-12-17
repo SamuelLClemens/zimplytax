@@ -4,7 +4,8 @@ import { t } from "./i18n.js";
 
 // Month and weekday names come from the strings file: cal.month.1 to cal.month.12, cal.wd.1 (Monday) to cal.wd.7.
 const MONTHS = Array.from({ length: 12 }, (_, i) => () => t("cal.month." + (i + 1)));
-const WEEK = Array.from({ length: 7 }, (_, i) => () => t("cal.wd." + (i + 1)));
+// The week starts on Sunday, as on calendars in the US and in Israel (ZT-FIT).
+const WEEK = [7, 1, 2, 3, 4, 5, 6].map((i) => () => t("cal.wd." + i));
 
 function iso(year, month, day) {
   return year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
@@ -54,7 +55,7 @@ export function buildCalendar(year, selected, onChange) {
 
   const months = MONTHS.map((monthName, m) => {
     const name = monthName();
-    const first = (new Date(Date.UTC(year, m, 1)).getUTCDay() + 6) % 7; // Monday first
+    const first = new Date(Date.UTC(year, m, 1)).getUTCDay(); // 0 is Sunday, the first column
     const n = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
     const cells = [];
     for (let i = 0; i < first; i++) cells.push(h("span", { class: "cal-pad" }));

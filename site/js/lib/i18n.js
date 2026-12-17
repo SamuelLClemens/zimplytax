@@ -35,5 +35,11 @@ export function t(key, params) {
   return text.replace(/\{(\w+)\}/g, (m, name) => (Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : m));
 }
 
+// "2026-06-30" gives "June 30, 2026" in English and the Hebrew order and month name in Hebrew. Anything else comes back as it is.
+export function longDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? t("cal.longDate", { year: m[1], month: t("cal.month." + Number(m[2])), day: Number(m[3]) }) : String(iso);
+}
+
 // Whether a key exists (for optional texts).
 export function has(key) { return Object.prototype.hasOwnProperty.call(strings, key); }

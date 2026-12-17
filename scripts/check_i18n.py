@@ -4,7 +4,7 @@ check_strings: no user-facing text sits in JavaScript. Words live in site/data/i
   A string literal in site/js that looks like prose (a capitalised word, or two or more words) is a failure,
   unless it is on the narrow allowlist below, each entry with its reason.
 check_i18n_parity: en.json and he.json have exactly the same keys, the same {placeholders} per key, no empty
-  value, no em dash; every key used by t("...") in the code exists.
+  value, no em dash, no English date in another language; every key used by t("...") in the code exists.
 Run through scripts/check.py (and alone: python3 scripts/check_i18n.py).
 """
 import json, re, sys
@@ -134,6 +134,9 @@ def check_i18n_parity():
                 errs.append(f"{lang}.json: {k}: em dash")
         if lang == "en":
             continue
+        for k, v in d.items():   # a date such as "June 15, 2027" inside Hebrew text reads backwards (ZT-FIT)
+            if re.search(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d", str(v)):
+                errs.append(f"{lang}.json: {k}: an English date; write the day, the month name and the year in this language")
         for k in sorted(set(en) - set(d)):
             errs.append(f"{lang}.json: missing key {k}")
         for k in sorted(set(d) - set(en)):

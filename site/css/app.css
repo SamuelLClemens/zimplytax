@@ -186,9 +186,12 @@ main:empty ~ .foot { visibility: hidden; }
 .guide.small { width: 56px; height: 56px; flex: none; }
 .guide.pop { animation: pop 0.6s ease-out 1; }
 @keyframes pop { 0% { transform: scale(0.8) rotate(-6deg); } 60% { transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
-.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+/* The band around the guide: paper falls behind the guide and is cut off at the edges of the band. */
+.stage { position: relative; overflow: hidden; padding: var(--sp-3) 0; }
+.stage .guide { position: relative; display: block; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i { position: absolute; top: -16px; width: 10px; height: 16px; border-radius: 3px; animation-name: fall; animation-timing-function: ease-in; animation-fill-mode: forwards; }
-@keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(540deg); opacity: 0.9; } }
+@keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(190px) rotate(540deg); opacity: 0.9; } }
 .confetti i:nth-child(1) { left: 6%; background: var(--coral); animation-delay: 0.12s; animation-duration: 2.15s; }
 .confetti i:nth-child(2) { left: 14%; background: var(--mint); animation-delay: 0.24s; animation-duration: 2.40s; }
 .confetti i:nth-child(3) { left: 22%; background: var(--sky); animation-delay: 0.36s; animation-duration: 2.65s; }
@@ -285,7 +288,8 @@ main:empty ~ .foot { visibility: hidden; }
 
 .result { text-align: start; }
 .result .guide, .review .guide, .save .guide { margin: 0 auto; }
-.result h1, .result .big { text-align: center; }
+.result h1, .result .big, .result .best-way { text-align: center; }
+.result .big, .result .best-way { text-wrap: balance; }
 .big { font-size: var(--fs-xl); font-weight: 800; margin: 0 0 var(--sp-2); }
 .big.good { color: #0B7A55; }
 .big.owe { color: #9A4A00; }
@@ -294,11 +298,15 @@ main:empty ~ .foot { visibility: hidden; }
 .opts { list-style: none; padding: 0; display: grid; gap: var(--sp-3); }
 .opt { background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-4); }
 .opt.best { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint); }
-.opt.off { opacity: 0.8; }
-.opt strong, .opt .amt { display: block; }
+.opt.off { border-style: dashed; }
+.opt.off strong + strong { margin-top: var(--sp-2); }
+.opt.off .why { margin-top: var(--sp-1); }
+.opt strong, .opt .amt, .opt .why { display: block; }
 .tag { display: inline-block; margin-inline-start: var(--sp-2); background: var(--mint); color: #0F2F25; border-radius: var(--r-pill); padding: 0 var(--sp-3); font-size: var(--fs-xs); }
-.alert-box { border: 2px solid var(--coral); border-radius: var(--r-m); padding: var(--sp-2) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); }
-.alert-box h2 { margin-top: var(--sp-2); }
+/* .alert-box (coral) is only for something the person must do or check. Everything else that needs a frame is .note-box. */
+.alert-box, .note-box { border: 2px solid var(--coral); border-radius: var(--r-m); padding: var(--sp-2) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); }
+.note-box { border-color: var(--sky); }
+.alert-box h2, .note-box h2 { margin-top: var(--sp-2); }
 .lost-note { font-weight: 700; padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); border: 2px solid var(--sky); border-radius: var(--r-m); }
 .trip label { display: grid; gap: var(--sp-2); font-weight: 700; }
 .trip input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }

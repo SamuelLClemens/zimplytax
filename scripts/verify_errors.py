@@ -33,6 +33,7 @@ class H(SimpleHTTPRequestHandler):
 
 port = free_port()
 BASE = f"http://127.0.0.1:{port}/"
+ThreadingHTTPServer.request_queue_size = 128   # the default of 5 can turn a file away on a busy machine, and one lost file is a blank page
 srv = ThreadingHTTPServer(("127.0.0.1", port), partial(H, directory=str(ROOT / "site")))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 wait_http(BASE)
@@ -54,7 +55,7 @@ SEED = """(async () => {
 })()"""
 STATE = """(() => { const v = document.querySelector('#view');
   const taps = [...v.querySelectorAll('a,button')].filter(e => e.offsetParent).map(e => [e.textContent.trim().slice(0,24), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 44);
-  return JSON.stringify({ kind: (v.querySelector('[data-failure]') || {dataset:{}}).dataset.failure || null, h1: (v.querySelector('h1') || {}).textContent,
+  return JSON.stringify({ kind: (v.querySelector('[data-failure]') || {dataset:{}}).dataset.failure || null, h1: (v.querySelector('h1') || { textContent: 'NO HEADING' }).textContent,
     text: v.innerText, focus: document.activeElement && document.activeElement.tagName, sw: document.documentElement.scrollWidth, taps }); })()"""
 KEYS = "(async () => JSON.stringify(Object.keys((await import('./js/lib/answers.js')).getAnswers()).length))()"
 
@@ -65,9 +66,22 @@ def go(h, wait=600):
         c.sleep(150)
     c.sleep(250)
 def state(): return json.loads(c.value(STATE))
+def unfinished():
+    """The requests of this page load that failed or never ended: the evidence when the app does not start."""
+    path, state = {}, {}
+    for e in c.events:
+        m, p = e.get("method"), e.get("params", {})
+        if m == "Network.requestWillBeSent": path[p["requestId"]] = p["request"]["url"].replace(BASE, "/"); state[p["requestId"]] = "no end"
+        elif m == "Network.loadingFinished": state.pop(p["requestId"], None)
+        elif m == "Network.loadingFailed": state[p["requestId"]] = p.get("errorText", "failed")
+    return [f"{path.get(i, '?')}: {why}" for i, why in state.items()]
 def fresh(blockers=None):
-    BREAK.clear(); BREAK.update(blockers or {})
+    BREAK.clear(); BREAK.update(blockers or {}); c.events.clear()
     c.call("Page.navigate", url=BASE); c.sleep(1200)
+    for _ in range(60):   # the app must have drawn its first screen before a proof starts (a busy machine needs more than 1.2 s)
+        if c.value("!!document.querySelector('#view h1') && 'route' in document.getElementById('view').dataset"): return
+        c.sleep(250)
+    ok("the app starts within 16 s", False, c.value("document.readyState + ' | ' + document.body.innerText.slice(0, 200)") + f" | requests: {unfinished()}")
 
 try:
     c.call("Runtime.enable"); c.call("Page.enable"); c.call("Network.enable")

@@ -14,5 +14,7 @@ export function explainText(e) {
   for (const [name, value] of Object.entries(e.params || {})) {
     params[name] = name === "label" ? t(value) : name === "amount" ? money(value) : value;
   }
-  return t(e.key, params);
+  // a way that ends up the same is "the same", not "$0 worse"
+  const same = e.key === "explain.worse" && params.amount === money(0);
+  return t(same ? "explain.same" : e.key, params);
 }

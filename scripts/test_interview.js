@@ -57,7 +57,16 @@ function check(name, cond, detail) {
   const me = pg.find((p) => p.name === 'me');
   check('pages: age, blind, dependent, children and other dependents share one page named after the first', !!me && me.id === 'taxpayerAge65' && me.members.map((m) => m.id).join() === 'taxpayerAge65,taxpayerBlind,canBeClaimedAsDependent,qualifyingChildren,otherDependents');
   check('pages: next from a later member goes to the page after', neighbour(graph, {}, 'otherDependents', 1).id === 'wages' && neighbour(graph, {}, 'medicareWages', 1).id === 'qualifiedTipsOrOvertime');
-  check('pages: progress counts screens, not questions', progress(graph, {}, 'wages').total === pg.length && pg.length < visibleQuestions(graph, {}).length);
+  // ZT-HONEST: the total is the same for every person on every screen, and the part and the bar never go back
+  const walkers = { start: {}, single: { status: 'single', taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', claimHousing: true, lastState: 'other' },
+    partYear: { status: 'single', taxHomeForeign: true, citizenship: 'citizen', test: 'ppt' }, joint: { status: 'mfj', spouseHasIncome: true, sp_hasWages: true, sp_taxHomeForeign: true, sp_test: 'ppt' }, stayed: { taxHomeForeign: false } };
+  for (const [name, a] of Object.entries(walkers)) {
+    const steps = pages(graph, a).map((p) => progress(graph, a, p.id));
+    const back = steps.findIndex((s, i) => i && (s.index < steps[i - 1].index || s.value <= steps[i - 1].value));
+    check('progress: ' + name + ' sees 5 parts on all ' + steps.length + ' screens, starts in part 1, ends in part 5, never goes back',
+      steps.every((s) => s.total === 5 && s.max === 500) && steps[0].index === 1 && steps[steps.length - 1].index === 5 && back === -1, JSON.stringify(steps[back] || steps[0]));
+    check('progress: ' + name + ' passes through every part', new Set(steps.map((s) => s.index)).size === 5, [...new Set(steps.map((s) => s.index))].join());
+  }
   check('pages: every member of a page has a prefill or is typed', pg.every((p) => p.members.length === 1 || p.members.every((m) => m.type !== 'info')));
   check('pages: the title and lead exist for every page name in en', [...new Set(graph.questions.filter((q) => q.page).map((q) => q.page))].every((n) => has('page.' + n + '.title') && has('page.' + n + '.lead')));
 }

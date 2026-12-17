@@ -86,7 +86,7 @@ export async function interview(params) {
   const members = page.members;
   q = members[0];                      // a shared page is named after its first member
   const shared = members.length > 1;
-  const { index, total } = progress(graph, answers, q.id);
+  const { index, total, value, max } = progress(graph, answers, q.id);
   const prev = neighbour(graph, answers, q.id, -1);
   // one entry per question on this page: its input, its error line and its title
   const rows = members.map((m, i) => {
@@ -154,7 +154,7 @@ export async function interview(params) {
   return h("section", { class: "interview" },
     h("div", { class: "progress-row" },
       mascot,
-      h("progress", { max: String(total), value: String(index), "aria-label": t("interview.progress"), "aria-valuetext": t("interview.progressText", { index, total }) }),
+      h("progress", { max: String(max), value: String(value), "aria-label": t("interview.progress"), "aria-valuetext": t("interview.progressText", { index, total }) }),
       h("span", {}, t("interview.progressText", { index, total }))),
     h("h1", { tabindex: "-1", id: shared ? "page-title" : "q-title" }, shared ? t("page." + page.name + ".title") : q.title),
     shared ? h("p", { class: "lead small" }, t("page." + page.name + ".lead")) : explainBlock(q, mascot),

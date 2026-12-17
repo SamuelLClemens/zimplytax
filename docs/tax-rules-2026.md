@@ -386,7 +386,7 @@ Method limit, stated plainly: the IRS PDFs of Rev. Proc. 2025-32, Notice 2026-25
 | 3a | Brackets, Single and MFJ thresholds (`brackets.single`, `.mfj`) | see section 2.1 | 10 | 1 | MEETS BAR |
 | 3b | Brackets, Head of household thresholds | see section 2.1 | 7 | 1 | ESTIMATED (7 of 10): only seven pages list the HoH table |
 | 3c | Brackets, MFS (top 37% over 384,350; lower rows equal Single) | see section 2.1 | 6 | 1 | ESTIMATED (6 of 10): six pages list the MFS table |
-| 3d | Brackets, QSS (same table as MFJ) | see section 2.1 | 1 | 1 | ESTIMATED (1): Rev. Proc. 2025-32 Table 1 names surviving spouses; no second publisher was checked for QSS |
+| 3d | Brackets, QSS (same table as MFJ) | see section 2.1 | 4 | 1 | ESTIMATED (4 of 10): the IRS and Thomson Reuters print the amounts for surviving spouses; Cornell (26 USC 1) and EveryCRSReport state that surviving spouses use the joint table. Read 2026-12-17 (section 10.2) |
 | 3e | Bracket bases (tax at the start of each band) | section 2.1 | derived | 1 | DERIVED, not a sourced claim. Recomputed 2026-12-09 for all five tables: each base equals the previous base plus band width times the previous rate (exact). Rests on rows 3a to 3d |
 | 4 | Tax Table rows below 100,000 (`taxTable`) | rows of 25 from 25 to 3,000; 50 from 3,000 to 100,000; rows under 25 look like 5, 10, 10 | 1 | 1 | ESTIMATED (1): only IRS Publication 1040 (2026) (draft stamp Dec 1, 2026) and the 2025 Form 1040 instructions print the table; both IRS. Row widths confirmed from both; rows under 25 only partly decoded |
 | 5 | Tax Table rule: row amount equals tax at the row midpoint | rule | 0 | 0 | ESTIMATED (0): no page states the rule in words. It is an inference checked by arithmetic: 3,000 to 3,050 single shows 303 (302.5 rounded), MFJ 25,300 to 25,350 shows 2,543, MFJ 99,950 to 100,000 shows 11,501, and 2,062 rows were matched in ZT-P7 |
@@ -397,11 +397,11 @@ Method limit, stated plainly: the IRS PDFs of Rev. Proc. 2025-32, Notice 2026-25
 | 7a | Additional child tax credit per child (`additionalChildTaxCredit.perChild`) | 1,700 | 11 | 1 | MEETS BAR |
 | 7b | Earned income floor | 2,500 | 4 | 2 | ESTIMATED (4) |
 | 7c | ACTC rate | 15 percent | 3 | 1 | ESTIMATED (3) |
-| 7d | Part II-B threshold (3 times 1,700) | 5,100 | 1 | 1 | ESTIMATED (1): Schedule 8812 (2026) only, read line by line in ZT-12M; not re-checked here |
+| 7d | Part II-B threshold (3 times 1,700) | 5,100 | derived | 1 | DERIVED: 3 times row 7a (1,700 for each child), as Schedule 8812 (2026) prints it. Guarded in section 10.2 |
 | 8 | FEIE maximum (`feie.maximumExclusion`) | 132,900 | 16 seen, 10 listed | 1 | MEETS BAR |
 | 9a | Base housing amount (`feie.baseHousingAmount`) | 21,264 | 12 or more | 1 | MEETS BAR |
 | 9b | Default housing limit (`feie.defaultHousingLimit`) | 39,870 | 12 or more | 1 | MEETS BAR |
-| 9c | Default daily limit (`feie.defaultHousingDaily`) | 109.23 | 2 | 1 | ESTIMATED (2): IRS Form 2555 instructions and one expat tax firm. It is 39,870 divided by 365 |
+| 9c | Default daily limit (`feie.defaultHousingDaily`) | 109.23 | 3 | 1 | ESTIMATED (3 of 10): IRS Form 2555 instructions, Greenback and Tax Expert Today, read 2026-12-17. It is 39,870 divided by 365 |
 | 9d | Base daily amount (`feie.baseHousingDaily`) | 58.26 | 3 | 1 | ESTIMATED (3): Form 2555 (2026) line 32 (read in ZT-P7), Greenback, Wikipedia. It is 21,264 divided by 365 |
 | 10a | Israel city limits, yearly (`feie.housingLimitIsrael`) | Tel Aviv 50,800; Jerusalem and West Bank 49,000; Beer Sheva 61,800 | 1 | 1 | ESTIMATED (1): Notice 2026-25 is the only document. KPMG, CPA Practice Advisor, Bloomberg Tax and others do not show the Israel rows. Haifa and every other Israeli city are not listed |
 | 10b | Israel city limits, daily (`feie.housingDailyIsrael`) | 139.18; 134.25; 169.32 | 1 | 1 | ESTIMATED (1): same notice |
@@ -444,6 +444,27 @@ Totals: 39 lines. Row 3e is derived and row 17 is a calendar fact, so 37 lines a
 4. Pages that print a wrong number, found and not counted: Debt.org (age 65 add-on 1,025 per spouse; HoH 24% ending at 201,775; MFS 35% to 640,600; MFJ 12% ending at 100,000), Becker (puts HoH in the 1,650 group; counted for other values only), Capital Group (HoH 24% ends at 201,775), Money.com (MFJ 24% starts at 201,401), U.S. Bank (credit ends at 240,000 and 440,000 where the formula gives 244,000 and 444,000 for one child), Thomson Reuters Checkpoint (shows 2,200 only as the refundable cap), and two 2025 pages (myexpattaxes, taxesforexpats intro) that still show 130,000, 20,800 and 39,000. The code values equal the IRS tables, so these pages are the errors.
 5. The Tax Table rule (row 5) is not stated in words by any page found; it stays an inference, as in sections 4.1a and 10.
 6. HoH bracket thresholds differ from Single (201,750 and 256,200 against 201,775 and 256,225) and the IRS table agrees with the code; pages with the Single numbers for HoH are wrong.
+
+### 10.2 Three publishers or the word ESTIMATED: the guarded register (slice ZT-HONEST, read 2026-12-17)
+
+`docs/source-register.json` holds one row for every figure in `site/data/tax-2026.json` and every amount, date and period the screens print. `scripts/check_sources.py` runs in CI and fails when a row has fewer than 3 publishers and no text that starts with ESTIMATED in English and Hebrew, or when a figure has no row. A publisher counts once, by web host. This is the owner's rule of 2026-12-04 (3 sources); the older bar of 10 in section 10.1 is unchanged.
+
+Method limit: the pages were read on 2026-12-17 through a page-summary tool, so a count rests on that summary. No second person has reviewed the counts.
+
+Rows with links that were not in this file before:
+
+| What | Publishers |
+|---|---|
+| Tax brackets, qualifying surviving spouse (same table as joint) | [IRS](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill), [Cornell Legal Information Institute](https://www.law.cornell.edu/uscode/text/26/1), [Thomson Reuters](https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets.html), [EveryCRSReport](https://www.everycrsreport.com/reports/IF13143.html) |
+| Return due April 15, June 15 for people abroad with interest from April 15, October 15 with Form 4868 | [IRS](https://www.irs.gov/publications/p54), [Cornell Legal Information Institute](https://www.law.cornell.edu/cfr/text/26/1.6081-5), [Greenback](https://www.greenbacktaxservices.com/knowledge-center/tax-deadlines/) |
+| Five years before the exclusion can be used again | [IRS](https://www.irs.gov/individuals/international-taxpayers/revoking-your-choice-to-exclude-foreign-earned-income), [Cornell Legal Information Institute](https://www.law.cornell.edu/cfr/text/26/1.911-7), [Bright!Tax](https://brighttax.com/blog/the-foreign-earned-income-exclusion-for-us-expats-instructions-for-form-2555/) |
+| Unused foreign tax: back 1 year, forward 10 | [IRS](https://www.irs.gov/instructions/i1116), [Cornell Legal Information Institute](https://www.law.cornell.edu/uscode/text/26/904), [Taxes for Expats](https://www.taxesforexpats.com/articles/expat-tax-rules/foreign-tax-credit-carryover.html) |
+| Banks send Form 1099-INT from 10 dollars | [IRS](https://www.irs.gov/instructions/i1099int), [Cornell Legal Information Institute](https://www.law.cornell.edu/uscode/text/26/6049), [Credit Karma](https://www.creditkarma.com/tax/library/irs-forms/what-is-1099-int/) |
+| Foreign trusts are reported on Form 3520 | [IRS](https://www.irs.gov/forms-pubs/about-form-3520), [Cornell Legal Information Institute](https://www.law.cornell.edu/uscode/text/26/6048), [Thomson Reuters](https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/filing/filing-requirements-for-forms-3520-3520a.html) |
+| IRS mailing addresses for returns from abroad | [IRS](https://www.irs.gov/individuals/international-taxpayers/us-citizens-and-resident-aliens-abroad-where-and-when-to-file-and-pay), [Taxes for Expats](https://www.taxesforexpats.com/articles/expat-tax-rules/irs-mailing-addresses-for-expats.html), [Intuit TurboTax](https://ttlc.intuit.com/community/taxes/discussion/per-the-irs-website-international-filing-addresses-for-f/01/232519/highlight/true) |
+| Safari may delete saved data after 7 days without a visit | [WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/), [iTnews](https://www.itnews.com.au/news/apple-cops-flak-for-deleting-local-browser-storage-after-7-days-539833), [Ionic](https://ionic.io/blog/is-apple-trying-to-kill-pwas) |
+
+Still below 3 publishers, so labelled ESTIMATED on the screen: the Tax Table rows for 2026 (one source, Publication 1040 (2026); all 2,062 rows agree with the rule), the housing limits of the Israeli cities (one source, Notice 2026-25) and the 3.451 shekel rate.
 
 ## Married couples: each spouse asked (slice ZT-SPOUSE, 2026-12-08)
 Decision, 2026-12-08 (owner, form 12, L9): "Ask each person". Owner decision, not reviewed by a lawyer or a tax professional. Applies to a joint return (married filing jointly) where the spouse also has a W-2.

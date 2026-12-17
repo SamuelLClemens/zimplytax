@@ -232,8 +232,9 @@ main:empty ~ .foot { visibility: hidden; }
 .progress-row progress::-webkit-progress-value { background: var(--mint); border-radius: var(--r-pill); }
 .progress-row progress::-moz-progress-bar { background: var(--mint); }
 /* Trail: the guide stands on the bar and walks from the place of the page before (--from) to this one (--at), in percent.
-   transform only, so nothing else moves. The bar is inset by half a guide, so the guide stands exactly on its end. */
-.trail { --w: 48px; flex: 1; min-width: 150px; position: relative; padding-top: 46px; }
+   transform only, so nothing else moves. The bar is inset by half a guide, so the guide stands exactly on its end.
+   The walker is as wide as the bar, so its empty end would make the page scroll sideways: overflow-x clip cuts it. */
+.trail { --w: 48px; flex: 1; min-width: 150px; position: relative; padding-top: 46px; overflow-x: clip; }
 .trail progress { display: block; width: calc(100% - var(--w)); margin: 0 calc(var(--w) / 2); }
 .walker { --dir: 1; position: absolute; top: 0; inset-inline-start: 0; width: calc(100% - var(--w)); pointer-events: none; transform: translateX(calc(var(--at) * var(--dir) * 1%)); }
 [dir="rtl"] .walker { --dir: -1; }

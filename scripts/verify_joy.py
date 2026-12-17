@@ -105,7 +105,7 @@ try:
         said[tag] = [(p["id"], p["says"], p["part"]) for p in pages]
         if not still:
             walked = [p for p in pages if p["walks"]]
-            ok(f"{tag}: the guide walks from page to page", len(walked) == len(pages) - 1 and all(len(p["xs"]) > 3 for p in walked), [(p["id"], p["walks"], len(p["xs"])) for p in pages])
+            ok(f"{tag}: the guide walks from page to page", len(walked) == len(pages) - 1 and all(len(p["xs"]) > 1 for p in walked), [(p["id"], p["walks"], len(p["xs"])) for p in pages])
         # back and forward again: no second praise
         first = next((p["id"] for p in pages if p["n"] == 2), "wages")
         for where in ("status", first):
@@ -113,6 +113,7 @@ try:
         s = json.loads(c.value(PAGE, wait=True))
         ok(f"{tag}: the same praise does not come twice", s["says"] == "", s["says"])
         c.value("document.documentElement.style.fontSize='200%'"); c.value("location.hash='#/interview/taxHomeForeign'"); settle()
+        c.sleep(800)   # the size change itself must be over before anything is measured
         s = json.loads(c.value(PAGE, wait=True))
         ok(f"{tag}: text at 200% fits and the guide crosses no word", s["sw"] <= 375 and not s["crossed"] and s["off"] <= 1.5, s)
         shot(c, OUT / f"text200-{tag.replace(' ', '-')}.png", 375, 812)

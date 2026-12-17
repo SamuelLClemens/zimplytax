@@ -452,7 +452,7 @@ Open, no owner needed except F5 (owner view). Each leaves only when it ships (no
 Build in this order. None needs the owner, except where a line says so.
 
 ### ZT-KEEP: nobody loses answers without a warning (C5, C11, C14, C15)
-Built on branch `feat/zt-keep-answers`, proof `scripts/verify_keep.py`, rules in `docs/storage.md`.
+SHIPPED 2026-12-17. Proof `scripts/verify_keep.py`, rules in `docs/storage.md`.
 - The browser asks before a reload or a closed tab when answers exist and are not saved.
 - "Save and continue later" on every question page, to `#/save` and back to the same question.
 - After a reload with nothing saved, one plain sentence says the answers were not kept and why (privacy).

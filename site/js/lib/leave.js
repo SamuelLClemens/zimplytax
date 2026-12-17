@@ -21,7 +21,8 @@ function ask(e) {
 export function syncLeave() {
   const risk = atRisk();
   if (risk) window.addEventListener("beforeunload", ask); else window.removeEventListener("beforeunload", ask);
-  if (readMark() !== risk) history.replaceState({ ...history.state, [KEY]: risk }, "");
+  const lost = hasUnsaved();   // answers only: a passcode typed and dropped is not "your earlier answers"
+  if (readMark() !== lost) history.replaceState({ ...history.state, [KEY]: lost }, "");
 }
 
 // The person already said yes in the app (Update now, change language): do not ask the same thing twice.

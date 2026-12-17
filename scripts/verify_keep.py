@@ -106,6 +106,10 @@ try:
     ok("a second reload with nothing to lose: no question, no sentence", d == [] and new and not note(), (d, note()))
     ok("nothing was stored to do this", ev("sessionStorage.length + localStorage.length") == 0 and ev("indexedDB.databases().then(d => d.length)") == 0)
 
+    fresh("#/save"); tap("h1"); typed("save-pass", PASS)
+    d, new = try_reload()
+    ok("a typed passcode and no answers: the browser asks, but nothing claims that answers were lost", d == ["beforeunload"] and new and not note(), (d, new, note()))
+
     # 3. The link is on every question page, keeps what was typed, and leads back to the same question.
     c.go(BASE + "#/interview/status", ready=VIEW); settle()
     pages, missing, wrong = [], [], []

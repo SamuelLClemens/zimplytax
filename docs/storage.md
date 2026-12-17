@@ -30,7 +30,7 @@ Saving is opt-in. Nothing is written until the person chooses a passcode on `#/s
   holds text that was not sent (`js/lib/leave.js`). It only asks after the person has touched the page, and Safari on a
   phone may not ask at all. The listener is attached only while something is at risk.
 - To say "your earlier answers were not kept" after such a reload, the tab's own history entry holds one yes or no
-  (`history.state.ztUnsaved`). Never an answer, and nothing in `sessionStorage` or `localStorage`.
+  (`history.state.ztUnsaved`), yes only when answers were unsaved. Never an answer, and nothing in `sessionStorage` or `localStorage`.
 - "Save and continue later" keeps the valid values typed on the page in memory and opens `#/save?back=<question id>`.
   The save screen accepts only an id that exists in the question graph.
 - "Delete everything" deletes the whole database, empties the answers on screen and drops the key.

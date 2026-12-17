@@ -57,7 +57,7 @@ async function render() {
   syncLeave();    // a new address is a new history entry: give it its own mark
   if (sayLost) {
     sayLost = false;
-    view.prepend(h("p", { class: "alert-box lost-note", id: "lost-note" }, t("page.lost")));
+    view.prepend(h("p", { class: "lost-note", id: "lost-note" }, t("page.lost")));
     announce(t("page.lost"));
   }
   view.dataset.route = location.hash;   // the address this view was drawn for: lets a proof wait on state, not on a timer

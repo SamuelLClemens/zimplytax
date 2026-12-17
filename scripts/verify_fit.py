@@ -5,7 +5,7 @@
    English page is measured the same way. When the Hebrew file does not load, the page goes back to English, left to right.
 3. Dates are written in words, in the order of the language.
 Usage: python3 -I scripts/verify_fit.py <site_dir> <out_dir>   (needs the tool sandbox off)"""
-import json, subprocess, sys
+import base64, json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cdp import start_chrome, stop_chrome, shot, free_port, wait_http
@@ -59,8 +59,9 @@ try:
                 if size == 100 and month == 0:
                     ok(f"{lang}: the week starts on Sunday and January 1, 2026 is a Thursday", s["first"] == w["cal.wd.7"] and s["pads"] == 4, s)
                 if month == 8 and size in (100, 200):
-                    c.value("document.querySelector('.cal-nav').scrollIntoView()")
-                    shot(c, OUT / f"calendar-{lang}-{size}.png", 375, 812)
+                    top = c.value("(document.querySelector('.cal-nav').scrollIntoView(), window.scrollY)")   # the clip counts from the top of the page
+                    png = c.call("Page.captureScreenshot", format="png", clip={"x": 0, "y": top, "width": 375, "height": 812, "scale": 1})["data"]
+                    (OUT / f"calendar-{lang}-{size}.png").write_bytes(base64.b64decode(png))
                 c.value("document.querySelectorAll('.cal-nav button')[1].click()")
             ok(f"{lang} {size}%: every calendar button is whole and on the screen in 12 months", seen > 365 and s["title"] == w["cal.monthLabel"].replace("{month}", w["cal.month.12"]).replace("{year}", "2026") and not bad, bad[:5])
         c.value("document.documentElement.style.fontSize=''")

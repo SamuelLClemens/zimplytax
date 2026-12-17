@@ -40,10 +40,19 @@ export function announce(text) {
 }
 
 // A short burst of paper. aria-hidden, no pointer events, removes itself.
-export function confetti() {
+function confetti() {
   const box = h("div", { class: "confetti", "aria-hidden": "true" });
   for (let i = 0; i < 18; i++) box.append(h("i"));
-  document.body.append(box);
   setTimeout(() => box.remove(), 3200);
   return box;
+}
+
+// The band around the guide where a celebration happens. The paper falls behind the guide and stays inside the band,
+// so it never crosses a number or a word, and it leaves with the screen.
+export function stage(img) {
+  return h("div", { class: "stage" }, img);
+}
+export function celebrate(band) {
+  band.prepend(confetti());
+  return band;
 }

@@ -1,0 +1,520 @@
+{
+ "note": "Every figure the engine uses and every tax figure the words of the app print, with the publishers that print it. One publisher counts once, whatever number of its pages agree. Fewer than 3 publishers: the app must say ESTIMATED on the screen. Checked by scripts/check_sources.py. Read dates and details: docs/tax-rules-2026.md section 10.2. Research input, not tax or legal advice.",
+ "minimumPublishers": 3,
+ "rows": [
+  {
+   "id": "standard-deduction",
+   "what": "Standard deduction 2026",
+   "figures": [
+    "standardDeduction.single",
+    "standardDeduction.mfj",
+    "standardDeduction.qss",
+    "standardDeduction.mfs",
+    "standardDeduction.hoh"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/",
+    "Thomson Reuters": "https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets.html",
+    "National Taxpayers Union Foundation": "https://www.ntu.org/foundation/detail/what-are-federal-income-tax-rates-for-2026-and-2027"
+   }
+  },
+  {
+   "id": "extra-deduction",
+   "what": "Extra standard deduction, age 65 or blind",
+   "figures": [
+    "additionalStandardDeduction.perConditionMarried",
+    "additionalStandardDeduction.perConditionUnmarried"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/taxtopics/tc551",
+    "TaxAct": "https://support.taxact.com/support/1379",
+    "Credit Karma": "https://www.creditkarma.com/tax/library/tax-filing-basics/how-does-the-standard-deduction-work/",
+    "Fidelity": "https://www.fidelity.com/learning-center/smart-money/standard-deduction"
+   }
+  },
+  {
+   "id": "brackets",
+   "what": "Tax brackets, single and joint",
+   "figures": [
+    "brackets.single",
+    "brackets.mfj"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/",
+    "Thomson Reuters": "https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets.html",
+    "National Taxpayers Union Foundation": "https://www.ntu.org/foundation/detail/what-are-federal-income-tax-rates-for-2026-and-2027"
+   }
+  },
+  {
+   "id": "brackets-hoh",
+   "what": "Tax brackets, head of household",
+   "figures": [
+    "brackets.hoh"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/",
+    "Thomson Reuters": "https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets.html",
+    "National Taxpayers Union Foundation": "https://www.ntu.org/foundation/detail/what-are-federal-income-tax-rates-for-2026-and-2027",
+    "LPL": "https://if.lpl.com/tools/tax-resources/tax-rates"
+   }
+  },
+  {
+   "id": "brackets-mfs",
+   "what": "Tax brackets, married filing separately",
+   "figures": [
+    "brackets.mfs"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Thomson Reuters": "https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets.html",
+    "National Taxpayers Union Foundation": "https://www.ntu.org/foundation/detail/what-are-federal-income-tax-rates-for-2026-and-2027",
+    "LPL": "https://if.lpl.com/tools/tax-resources/tax-rates"
+   }
+  },
+  {
+   "id": "brackets-qss",
+   "what": "Tax brackets, qualifying surviving spouse (same table as joint)",
+   "figures": [
+    "brackets.qss"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/1",
+    "Thomson Reuters": "https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets.html",
+    "EveryCRSReport": "https://www.everycrsreport.com/reports/IF13143.html"
+   }
+  },
+  {
+   "id": "tax-table",
+   "what": "Tax Table rows below 100,000 (midpoint rule)",
+   "figures": [
+    "taxTable.upperLimit",
+    "taxTable.bands"
+   ],
+   "tokens": [
+    "$100,000"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf"
+   },
+   "label": "flag.TAX_TABLE_2026_INFERRED",
+   "reason": "Only IRS Publication 1040 (2026) prints the 2026 table. All 2,062 rows agree with the rule."
+  },
+  {
+   "id": "ctc",
+   "what": "Child tax credit per child, under 17 at the end of 2026",
+   "figures": [
+    "childTaxCredit.perChild"
+   ],
+   "tokens": [
+    "December 31, 2026"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/24",
+    "Credit Karma": "https://www.creditkarma.com/tax/library/tax-credits/how-much-is-the-child-tax-credit/",
+    "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/"
+   }
+  },
+  {
+   "id": "ctc-rules",
+   "what": "Credit for other dependents and the phase-out",
+   "figures": [
+    "childTaxCredit.perOtherDependent",
+    "childTaxCredit.phaseOutThresholdMfj",
+    "childTaxCredit.phaseOutThresholdOther",
+    "childTaxCredit.phaseOutRatePct",
+    "childTaxCredit.phaseOutStep"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/credits-deductions/individuals/child-tax-credit",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/24",
+    "Credit Karma": "https://www.creditkarma.com/tax/library/tax-credits/how-much-is-the-child-tax-credit/"
+   }
+  },
+  {
+   "id": "actc",
+   "what": "Additional child tax credit per child",
+   "figures": [
+    "additionalChildTaxCredit.perChild"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/24",
+    "Credit Karma": "https://www.creditkarma.com/tax/library/tax-credits/how-much-is-the-child-tax-credit/",
+    "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/"
+   }
+  },
+  {
+   "id": "actc-rules",
+   "what": "Additional child tax credit, 15 percent of pay over 2,500",
+   "figures": [
+    "additionalChildTaxCredit.earnedIncomeFloor",
+    "additionalChildTaxCredit.ratePct"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/instructions/i1040s8",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/24",
+    "Credit Karma": "https://www.creditkarma.com/tax/library/tax-credits/how-much-is-the-child-tax-credit/"
+   }
+  },
+  {
+   "id": "actc-iib",
+   "what": "Part II-B threshold: three children",
+   "figures": [
+    "additionalChildTaxCredit.partIIBThreshold"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/instructions/i1040s8"
+   },
+   "derived": {
+    "from": "additionalChildTaxCredit.perChild",
+    "times": 3
+   },
+   "reason": "Not a figure of its own: three or more children (26 U.S.C. 24) times the credit per child. The 2025 instructions print 5,100 for the same 1,700."
+  },
+  {
+   "id": "feie",
+   "what": "Foreign earned income exclusion, yearly limit",
+   "figures": [
+    "feie.maximumExclusion"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf",
+    "KPMG": "https://kpmg.com/us/en/taxnewsflash/news/2026/04/notice-2026-25-housing-expense-limit-adjustments-foreign-locations-2026.html",
+    "CPA Practice Advisor": "https://www.cpapracticeadvisor.com/2026/04/29/irs-increases-foreign-earned-income-tax-breaks/182444/",
+    "Greenback": "https://www.greenbacktaxservices.com/blog/foreign-housing-exclusion-expat-guide/"
+   }
+  },
+  {
+   "id": "housing-base",
+   "what": "Housing base and default limit, yearly",
+   "figures": [
+    "feie.baseHousingAmount",
+    "feie.defaultHousingLimit"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf",
+    "KPMG": "https://kpmg.com/us/en/taxnewsflash/news/2026/04/notice-2026-25-housing-expense-limit-adjustments-foreign-locations-2026.html",
+    "CPA Practice Advisor": "https://www.cpapracticeadvisor.com/2026/04/29/irs-increases-foreign-earned-income-tax-breaks/182444/",
+    "Greenback": "https://www.greenbacktaxservices.com/blog/foreign-housing-exclusion-expat-guide/"
+   }
+  },
+  {
+   "id": "housing-daily",
+   "what": "Housing base and default limit, per day",
+   "figures": [
+    "feie.baseHousingDaily",
+    "feie.defaultHousingDaily"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/instructions/i2555",
+    "Greenback": "https://www.greenbacktaxservices.com/blog/foreign-housing-exclusion-expat-guide/",
+    "Tax Expert Today": "https://taxexperttoday.com/form-2555/"
+   }
+  },
+  {
+   "id": "housing-israel",
+   "what": "Housing limits of Israeli cities",
+   "figures": [
+    "feie.housingLimitIsrael",
+    "feie.housingDailyIsrael"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf"
+   },
+   "label": "flag.HOUSING_CITY_LIMIT_ESTIMATED",
+   "reason": "Notice 2026-25 is the only document found that lists the Israeli cities."
+  },
+  {
+   "id": "presence-test",
+   "what": "330 full days in any 12 months",
+   "figures": [
+    "feie.physicalPresenceMinimumDays"
+   ],
+   "tokens": [
+    "330 days",
+    "12 months"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/individuals/international-taxpayers/foreign-earned-income-exclusion-physical-presence-test",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/911",
+    "Bright!Tax": "https://brighttax.com/blog/the-foreign-earned-income-exclusion-for-us-expats-instructions-for-form-2555/",
+    "Taxes for Expats": "https://www.taxesforexpats.com/articles/expat-tax-rules/foreign-earned-income-exclusion.html"
+   }
+  },
+  {
+   "id": "days-in-year",
+   "what": "Days in 2026",
+   "figures": [
+    "feie.daysInTaxYear"
+   ],
+   "tokens": [
+    "366 days",
+    "January 1",
+    "December 31"
+   ],
+   "calendar": true,
+   "reason": "A calendar fact: 2026 has 365 days; 12 months that hold a February 29 have 366. Not a tax figure."
+  },
+  {
+   "id": "schedule-b",
+   "what": "Interest above 1,500 needs Schedule B Part I",
+   "figures": [
+    "scheduleB.partIThreshold"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/instructions/i1040sb",
+    "Fidelity": "https://fidelity.com/learning-center/smart-money/schedule-b",
+    "Intuit TurboTax": "https://turbotax.intuit.com/tax-tips/investments-and-taxes/what-is-a-schedule-b-irs-form/L9G2RijlF",
+    "Taxes for Expats": "https://www.taxesforexpats.com/articles/expat-tax-rules/form-1040-schedule-b.html"
+   }
+  },
+  {
+   "id": "additional-medicare",
+   "what": "Additional Medicare Tax: rate and pay levels",
+   "figures": [
+    "additionalMedicareThreshold.mfj",
+    "additionalMedicareThreshold.mfs",
+    "additionalMedicareThreshold.other",
+    "additionalMedicare.ratePerMille",
+    "additionalMedicare.employerWithholdingThreshold"
+   ],
+   "tokens": [
+    "$200,000",
+    "$250,000"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/ADMTfaqs",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/3101",
+    "Paychex": "https://www.paychex.com/glossary/what-is-the-additional-medicare-tax",
+    "PeopleKeep": "https://www.peoplekeep.com/blog/what-is-the-additional-medicare-tax-for-high-earners"
+   }
+  },
+  {
+   "id": "medicare-rate",
+   "what": "Regular Medicare rate, 1.45 percent",
+   "figures": [
+    "additionalMedicare.regularMedicareRatePer10000"
+   ],
+   "tokens": [
+    "1.45%"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/node/68461",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/3101",
+    "MedicareFAQ": "https://www.medicarefaq.com/faqs/medicare-tax-rate/"
+   }
+  },
+  {
+   "id": "senior",
+   "what": "Senior deduction: amount and income levels",
+   "figures": [
+    "seniorDeduction.maximumPerPerson",
+    "seniorDeduction.magiThresholdMfj",
+    "seniorDeduction.magiThresholdOther"
+   ],
+   "sources": {
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/151",
+    "IRS": "https://www.irs.gov/newsroom/check-your-eligibility-for-the-new-enhanced-deduction-for-seniors",
+    "Fidelity": "https://www.fidelity.com/learning-center/personal-finance/6000-senior-deduction",
+    "TaxAct": "https://support.taxact.com/support/45384/",
+    "Tax Training Academy": "https://taxtrainingacademy.com/tax-blog/schedule-1-a-instructions/"
+   }
+  },
+  {
+   "id": "senior-rate",
+   "what": "Senior deduction: 6 percent reduction",
+   "figures": [
+    "seniorDeduction.reductionRatePercent"
+   ],
+   "sources": {
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/151",
+    "Tax Training Academy": "https://taxtrainingacademy.com/tax-blog/schedule-1-a-instructions/",
+    "Fidelity": "https://www.fidelity.com/learning-center/personal-finance/6000-senior-deduction"
+   },
+   "note": "Fidelity prints it as 60 dollars per 1,000, which is 6 percent."
+  },
+  {
+   "id": "filing-dates",
+   "what": "Return due April 15, June 15 for people abroad with interest from April 15, October 15 with Form 4868",
+   "figures": [
+    "filingDates.returnDue",
+    "filingDates.abroadExtensionDate",
+    "filingDates.extendedDate"
+   ],
+   "tokens": [
+    "April 15",
+    "April 15, 2027",
+    "June 15",
+    "June 15, 2027",
+    "October 15, 2027"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/publications/p54",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/cfr/text/26/1.6081-5",
+    "Greenback": "https://www.greenbacktaxservices.com/knowledge-center/tax-deadlines/"
+   },
+   "note": "The six months of Form 4868: 26 CFR 1.6081-4. The weekdays in 2027 (Thursday, Tuesday, Friday) are arithmetic."
+  },
+  {
+   "id": "fbar",
+   "what": "FBAR: over 10,000 at any time, due April 15, automatic extension to October 15",
+   "figures": [
+    "fbar.aggregateThreshold",
+    "fbar.dueDate",
+    "fbar.automaticExtensionDate"
+   ],
+   "tokens": [
+    "$10,000"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar",
+    "Greenback": "https://www.greenbacktaxservices.com/knowledge-center/fbar-form-fincen-114/",
+    "Taxes for Expats": "https://www.taxesforexpats.com/articles/fbar-fatca/fincen-form-114.html",
+    "FinCEN": "https://www.fincen.gov/news/news-releases/new-due-date-fbars-0"
+   },
+   "note": "FinCEN shows the dates only; the other three show the amount too."
+  },
+  {
+   "id": "form-8938",
+   "what": "Form 8938 thresholds, living abroad and in the US",
+   "figures": [
+    "form8938Abroad.unmarriedYearEnd",
+    "form8938Abroad.unmarriedAnyTime",
+    "form8938Abroad.mfjYearEnd",
+    "form8938Abroad.mfjAnyTime",
+    "form8938Abroad.mfsYearEnd",
+    "form8938Abroad.mfsAnyTime",
+    "form8938US.unmarriedYearEnd",
+    "form8938US.unmarriedAnyTime",
+    "form8938US.mfjYearEnd",
+    "form8938US.mfjAnyTime",
+    "form8938US.mfsYearEnd",
+    "form8938US.mfsAnyTime"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/businesses/comparison-of-form-8938-and-fbar-requirements",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/cfr/text/26/1.6038D-2",
+    "Journal of Accountancy": "https://www.journalofaccountancy.com/issues/2015/mar/foreign-financial-asset-reporting/",
+    "1040 Abroad": "https://1040abroad.com/blog/form8938/"
+   }
+  },
+  {
+   "id": "revoke",
+   "what": "Five years before the exclusion can be used again",
+   "tokens": [
+    "5 years"
+   ],
+   "strings": [
+    "explain.revoke",
+    "explain.revokeCouple"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/individuals/international-taxpayers/revoking-your-choice-to-exclude-foreign-earned-income",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/cfr/text/26/1.911-7",
+    "Bright!Tax": "https://brighttax.com/blog/the-foreign-earned-income-exclusion-for-us-expats-instructions-for-form-2555/"
+   }
+  },
+  {
+   "id": "carryover",
+   "what": "Unused foreign tax: back 1 year, forward 10",
+   "tokens": [
+    "10 years"
+   ],
+   "strings": [
+    "explain.carryover"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/instructions/i1116",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/904",
+    "Taxes for Expats": "https://www.taxesforexpats.com/articles/expat-tax-rules/foreign-tax-credit-carryover.html"
+   }
+  },
+  {
+   "id": "form-1099-int",
+   "what": "Banks send Form 1099-INT from 10 dollars",
+   "tokens": [
+    "$10"
+   ],
+   "strings": [
+    "q.taxableInterest.explain"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/instructions/i1099int",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/6049",
+    "Credit Karma": "https://www.creditkarma.com/tax/library/irs-forms/what-is-1099-int/"
+   }
+  },
+  {
+   "id": "form-3520",
+   "what": "Foreign trusts are reported on Form 3520",
+   "strings": [
+    "q.foreignTrust.explain"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/forms-pubs/about-form-3520",
+    "Cornell Legal Information Institute": "https://www.law.cornell.edu/uscode/text/26/6048",
+    "Thomson Reuters": "https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/filing/filing-requirements-for-forms-3520-3520a.html"
+   }
+  },
+  {
+   "id": "shekel-rate",
+   "what": "IRS yearly average for 2025: 3.451 shekels per dollar",
+   "tokens": [
+    "3.451"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates"
+   },
+   "labelInText": true,
+   "reason": "Only the IRS page prints this rate. Market averages for 2025 are close (about 3.45) but are not the same figure."
+  },
+  {
+   "id": "mail-addresses",
+   "what": "IRS mailing addresses for returns from abroad",
+   "tokens": [
+    "73301-0215",
+    "28201-1303"
+   ],
+   "strings": [
+    "forms.addr.austin.3",
+    "forms.addr.charlotte.2",
+    "forms.addr.charlotte.3"
+   ],
+   "sources": {
+    "IRS": "https://www.irs.gov/individuals/international-taxpayers/us-citizens-and-resident-aliens-abroad-where-and-when-to-file-and-pay",
+    "Taxes for Expats": "https://www.taxesforexpats.com/articles/expat-tax-rules/irs-mailing-addresses-for-expats.html",
+    "Intuit TurboTax": "https://ttlc.intuit.com/community/taxes/discussion/per-the-irs-website-international-filing-addresses-for-f/01/232519/highlight/true"
+   },
+   "note": "The TurboTax answer is from 2019 and agrees."
+  },
+  {
+   "id": "safari",
+   "what": "Safari may delete saved data after 7 days without a visit",
+   "tokens": [
+    "7 days"
+   ],
+   "strings": [
+    "keep.safari"
+   ],
+   "sources": {
+    "WebKit": "https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/",
+    "iTnews": "https://www.itnews.com.au/news/apple-cops-flak-for-deleting-local-browser-storage-after-7-days-539833",
+    "Ionic": "https://ionic.io/blog/is-apple-trying-to-kill-pwas"
+   }
+  },
+  {
+   "id": "workdays",
+   "what": "About 250 workdays in a year",
+   "tokens": [
+    "250 days"
+   ],
+   "calendar": true,
+   "reason": "Arithmetic, and the text says \"about\": 52 weeks of 5 days less about 10 holidays. A hint, never used in a calculation."
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary, isVisible } from "../lib/interview.js";
-import { guide, confetti, once, announce } from "../lib/ui.js";
+import { guide, stage, celebrate, once, announce } from "../lib/ui.js";
 import { failed } from "./failed.js";
 import { optimize } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
@@ -16,11 +16,26 @@ function headline(winner) {
 }
 
 function optionCard(o, isWinner) {
-  return h("li", { class: "opt" + (isWinner ? " best" : "") + (o.available ? "" : " off") },
+  return h("li", { class: "opt" + (isWinner ? " best" : "") },
     h("strong", {}, optionLabel(o), isWinner ? h("span", { class: "tag" }, t("result.best")) : null),
-    o.available
-      ? h("span", { class: "amt" }, t(o.net >= 0 ? "result.optBack" : "result.optOwe", { amount: money(Math.abs(o.net)) }))
-      : h("span", {}, optionReason(o)));
+    h("span", { class: "amt" }, t(o.net >= 0 ? "result.optBack" : "result.optOwe", { amount: money(Math.abs(o.net)) })));
+}
+
+// Ways that are not possible for the same reason share one card, so the reason is said once. When the person can
+// count another 12 months, the card links to that question (it names the question and gives no advice).
+function offCard(options, graph, answers) {
+  const id = options[0].reasonKey === "reason.testsNotMetSpouse" ? "sp_periodChoice" : "periodChoice";
+  const q = graph.questions.find((x) => x.id === id);
+  return h("li", { class: "opt off" },
+    options.map((o) => h("strong", {}, optionLabel(o))),
+    h("span", { class: "why" }, optionReason(options[0])),
+    q && isVisible(q, answers) ? h("a", { class: "link", href: "#/interview/" + id + "?edit=1" }, t("review.change", { name: q.short || q.title })) : null);
+}
+
+function optionCards(r, graph, answers) {
+  const reasons = [...new Set(r.options.filter((o) => !o.available).map((o) => o.reasonKey))];
+  return [...r.options.filter((o) => o.available).map((o) => optionCard(o, o.id === r.winner)),
+    ...reasons.map((key) => offCard(r.options.filter((o) => !o.available && o.reasonKey === key), graph, answers))];
 }
 
 function calendarEvents(figures) {
@@ -61,26 +76,27 @@ export async function result() {
   const fbar = fbarSummary(answers.accounts);
   const stateQ = graph.questions.find((q) => q.id === "stateNote");
   const first = once("result");
-  if (first) { confetti(); announce(t("result.ready")); }
+  const band = stage(guide(win.net >= 0 ? "cheer" : "calm", 120, first ? "pop" : "bob"));
+  if (first) { celebrate(band); announce(t("result.ready")); }
   return h("section", { class: "result" },
-    guide(win.net >= 0 ? "cheer" : "calm", 120, first ? "pop" : "bob"),
+    band,
     h("h1", { tabindex: "-1" }, t("result.title")),
     headline(win),
-    h("p", { class: "lead" }, t("result.bestWay", { label: optionLabel(win) })),
+    h("p", { class: "lead best-way" }, t("result.bestWay", { label: optionLabel(win) })),
     h("p", { class: "practice-note" }, t("result.practice")),
     h("h2", {}, t("result.compared")),
-    h("ul", { class: "opts" }, r.options.map((o) => optionCard(o, o.id === r.winner))),
+    h("ul", { class: "opts" }, optionCards(r, graph, answers)),
     h("h2", {}, t("result.plain")),
     h("ul", { class: "list" }, r.explanation.map((e) => h("li", {}, explainText(e)))),
     flags.length ? h("div", { class: "alert-box" }, h("h2", {}, t("result.look")),
       h("ul", { class: "list" }, flags.map((f) => h("li", {}, flagText(f))))) : null,
-    estimated.length ? h("div", { class: "alert-box estimated" }, h("h2", {}, t("result.estimated")),
+    estimated.length ? h("div", { class: "note-box estimated" }, h("h2", {}, t("result.estimated")),
       h("p", {}, t("result.estimatedNote")),
       h("ul", { class: "list" }, estimated.map((f) => h("li", {}, flagText(f))))) : null,
     fbar.required ? h("div", { class: "alert-box" }, h("h2", {}, t("result.fbarTitle")),
       h("p", {}, t("result.fbarText", { amount: money(fbar.total) }))) : null,
-    stateQ && isVisible(stateQ, answers) ? h("div", { class: "alert-box" }, h("p", {}, stateQ.body)) : null,
-    h("div", { class: "alert-box", id: "dates-box" }, h("h2", {}, t("result.calTitle")), h("p", {}, t("result.calText")),
+    stateQ && isVisible(stateQ, answers) ? h("div", { class: "note-box" }, h("p", {}, stateQ.body)) : null,
+    h("div", { class: "note-box", id: "dates-box" }, h("h2", {}, t("result.calTitle")), h("p", {}, t("result.calText")),
       h("button", { type: "button", class: "btn small", id: "dates-btn", onclick: () => downloadDates(figures) }, t("result.calBtn"))),
     h("div", { class: "actions" },
       h("a", { class: "btn wide", href: "#/forms" }, t("result.makeForms")),

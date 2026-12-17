@@ -75,8 +75,8 @@ try:
             fill_page(c, ANSWERS)   # the other questions of a shared page (ZT-M8)
         # first question: validation, explain bubble, progress
         c.value("location.hash='#/interview/status'"); settle()
-        prog = c.value("document.querySelector('progress').value + '/' + document.querySelector('progress').max")
-        ok(f"progress starts at 1 {w}", str(prog).startswith("1/"), prog)
+        prog = c.value("document.querySelector('.progress-row span').textContent")
+        ok(f"progress starts at 1 {w}", str(prog) == "Part 1 of 5", prog)
         submit()
         ok(f"empty answer shows an error {w}", bool(c.value("document.getElementById('answer-error').textContent")))
         c.value("document.querySelector('.link-btn').click()"); settle()

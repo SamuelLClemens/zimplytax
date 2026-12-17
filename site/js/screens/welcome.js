@@ -12,7 +12,7 @@ function card(dotClass, symbol, titleKey, textKey) {
 // A saved return exists on this device (locked): offer to go on where the person stopped. Reading only whether a save
 // exists opens nothing and needs no passcode; a storage error just hides the card.
 function savedCard() {
-  return h("div", { class: "alert-box back-card", id: "back-card" },
+  return h("div", { class: "note-box back-card", id: "back-card" },
     h("h2", {}, t("welcome.back.title")), h("p", {}, t("welcome.back.text")),
     h("a", { class: "btn wide", href: "#/save" }, t("welcome.back.btn")));
 }

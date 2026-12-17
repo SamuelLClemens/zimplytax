@@ -1,7 +1,7 @@
 // "Check your answers": every visible question with its answer, in groups. A whole row is the Change link.
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers } from "../lib/answers.js";
-import { guide, confetti, announce, take } from "../lib/ui.js";
+import { guide, stage, celebrate, announce, take } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import { status } from "../lib/saved.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered } from "../lib/interview.js";
@@ -28,12 +28,13 @@ export async function review() {
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/interview" }, t("review.empty.start"))));
   }
   const done = !open && take("finished");
-  if (done) { confetti(); announce(t("review.allDone")); }
+  if (done) announce(t("review.allDone"));
   const openedAt = /^\d{4}-\d{2}-\d{2}/.test(status.openedSavedAt) ? status.openedSavedAt.slice(0, 10) : "";
   const groups = GROUPS.map((g) => ({ g, qs: rows.filter((q) => (q.group || "other") === g) })).filter((x) => x.qs.length);
   return h("section", { class: "review" },
+    done ? celebrate(stage(guide("cheer", 96, "pop"))) : null,
     h("div", { class: "review-head" },
-      guide(done ? "cheer" : open ? "think" : "happy", 64, done ? "pop" : ""),
+      done ? null : guide(open ? "think" : "happy", 64, ""),
       h("div", {},
         h("h1", { tabindex: "-1" }, done ? t("review.doneTitle") : t("review.checkTitle")),
         h("p", { class: "lead" }, t("review.tap")))),

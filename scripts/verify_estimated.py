@@ -43,7 +43,7 @@ SEED = """(async (extra) => {
   return 'ok';
 })"""
 STATE = """(() => { const v = document.querySelector('#view');
-  const box = v.querySelector('.alert-box.estimated');
+  const box = v.querySelector('.note-box.estimated');
   const taps = [...v.querySelectorAll('a,button')].filter(e => e.offsetParent).map(e => [e.textContent.trim().slice(0,24), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 44);
   return JSON.stringify({ h1: (v.querySelector('h1') || {}).textContent, box: box ? box.innerText : null, sw: document.documentElement.scrollWidth, taps }); })()"""
 

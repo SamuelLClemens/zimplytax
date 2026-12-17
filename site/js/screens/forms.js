@@ -5,7 +5,7 @@ import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary, effectiveTest } from "../lib/interview.js";
 import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { optimize } from "../tax/optimize.js";
-import { guide, setMood, confetti } from "../lib/ui.js";
+import { guide, setMood, stage, celebrate } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import { buildPdfs } from "../forms/fill.js";
 import { keepTitle, keepFormsIntro, keepFormsButton } from "../lib/keep.js";
@@ -40,7 +40,7 @@ function addressBlock(lines) {
 function fbarWorksheet(answers) {
   const s = fbarSummary(answers.accounts);
   const rows = (answers.accounts || []).map((a) => h("tr", {}, h("td", {}, a.name), h("td", {}, a.country), h("td", { class: "num" }, money(a.maxBalance))));
-  return h("section", { class: "alert-box" },
+  return h("section", { class: s.required ? "alert-box" : "note-box" },
     h("h2", {}, t("forms.fbar.title")),
     s.count === 0 ? h("p", {}, t("forms.fbar.none")) : [
       h("table", { class: "grid" }, h("thead", {}, h("tr", {}, h("th", {}, t("forms.fbar.bank")), h("th", {}, t("forms.fbar.country")), h("th", { class: "num" }, t("forms.fbar.high")))), h("tbody", {}, rows),
@@ -54,7 +54,7 @@ function form8938Worksheet(answers, figures) {
   const c = form8938Check(answers.accounts, answers.status, livesAbroad(answers.taxHomeForeign, effectiveTest(answers)), figures);
   const usd = (n) => "$" + n.toLocaleString("en-US");
   const need = c.verdict === "check";
-  return h("section", { class: "alert-box" },
+  return h("section", { class: need ? "alert-box" : "note-box" },
     h("h2", {}, t("forms.f8938.title")),
     h("p", {}, t("forms.f8938.intro")),
     h("p", {}, t(c.abroad ? "forms.f8938.limitAbroad" : "forms.f8938.limitUs", { yearEnd: usd(c.yearEnd), anyTime: usd(c.anyTime) })),
@@ -83,6 +83,7 @@ export async function forms() {
   const status = h("p", { role: "status", class: "cal-count" }, t("forms.filling"));
   const out = h("div", {});
   const mascot = guide("think", 96, "bob");
+  const band = stage(mascot);
   const fbar = fbarSummary(answers.accounts);
   const blank = h("ul", { class: "list" }, blankItems([]).map((b) => h("li", {}, b)));
   (async () => {
@@ -90,7 +91,7 @@ export async function forms() {
       const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures,
         maps: await (await fetch("data/form-maps.json")).json() });
       const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
-      setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); confetti();
+      setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); celebrate(band);
       blank.replaceChildren(...blankItems(res.forms.map((f) => f.id)).map((b) => h("li", {}, b)));
       status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
       out.append(
@@ -103,7 +104,7 @@ export async function forms() {
     }
   })();
   return h("section", { class: "result" },
-    mascot,
+    band,
     h("h1", { tabindex: "-1" }, t("forms.title")),
     h("p", { class: "practice-note" }, t("forms.practice")),
     status, out,

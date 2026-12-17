@@ -85,10 +85,19 @@ export function neighbour(graph, answers, id, step) {
   return p ? p.members[0] : null;
 }
 
+// Progress (slice ZT-HONEST): five parts for every person. The number of questions changes with the answers, so a
+// question count would move while someone types; the parts never do. The spouse's questions count inside part 3.
+// The part and the bar come from the fixed order of the question graph, so neither can go back on the way forward.
+const PART_OF_GROUP = { me: 1, pay: 2, days: 3, spouse: 3, tax: 4, other: 5 };
+export const PARTS = 5;
 export function progress(graph, answers, id) {
-  const list = pages(graph, answers);
-  const i = list.findIndex((p) => p.members.some((m) => m.id === id));
-  return { index: i + 1, total: list.length };
+  let part = 1;
+  const parts = graph.questions.map((q) => (part = Math.max(part, PART_OF_GROUP[q.group] || part)));
+  const page = pageOf(graph, answers, id);
+  const at = graph.questions.findIndex((q) => q.id === (page ? page.members[page.members.length - 1].id : id));
+  const index = parts[at];
+  const done = (at - parts.indexOf(index) + 1) / parts.filter((n) => n === index).length;
+  return { index, total: PARTS, value: Math.round((index - 1 + done) * 100), max: PARTS * 100 };
 }
 
 // Typed text to a number. Accepts 85,000 and $85000.50. Returns null when it is not a number.

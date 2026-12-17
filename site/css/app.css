@@ -261,8 +261,12 @@ main:empty ~ .foot { visibility: hidden; }
 .cal-count { font-weight: 700; margin: var(--sp-2) 0; }
 .cal-months { display: grid; gap: var(--sp-4); }
 .cal-month[hidden] { display: none; }
-.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin: var(--sp-2) 0 var(--sp-3); }
-.cal-nav h2 { margin: 0; font-size: var(--fs-m); text-align: center; flex: 1; }
+/* The month sits above its two buttons; one row only where all three fit. The width is counted in letters (rem), so
+   large text moves the buttons under the month and, when it must, under each other, never out of the screen. */
+.calendar { container-type: inline-size; }
+.cal-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0 var(--sp-3); }
+.cal-nav h2 { margin: 0; font-size: var(--fs-m); text-align: center; flex: 1 0 100%; order: -1; }
+@container (min-width: 27rem) { .cal-nav h2 { flex: 1 1 auto; order: 0; } }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .cal-wd { text-align: center; font-size: var(--fs-xs); color: var(--ink-soft); }
 .cal-day { font: inherit; font-size: var(--fs-s); min-height: 44px; border-radius: var(--r-s); border: 2px solid var(--line); background: var(--bg-2); color: var(--ink); cursor: pointer; padding: 0; }
@@ -352,4 +356,6 @@ main:empty ~ .foot { visibility: hidden; }
 .question .member { margin: 0 0 var(--sp-5); min-width: 0; }
 .member-title { font-size: var(--fs-m); margin: 0 0 var(--sp-2); line-height: 1.3; }
 .lead.small { font-size: var(--fs-m); margin-top: 0; }
-.draft-note { padding-top: var(--sp-2); border-top: 1px solid var(--sun-ink); } /* second banner: the top inset is already taken by the first */
+.draft-note { display: none; padding-top: var(--sp-2); border-top: 1px solid var(--sun-ink); } /* second banner: the top inset is already taken by the first */
+html[lang="he"] .draft-note { display: block; }
+html.wait-words [data-i18n] { visibility: hidden; } /* js/lang.js: Hebrew page whose words are still on the way; the space is kept */

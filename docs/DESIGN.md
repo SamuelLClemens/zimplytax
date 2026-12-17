@@ -48,7 +48,7 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 | Hero and guide (`.hero`, `.guide`, `.bob`, `.pop`) | `app.css:64-67, 186-188` | One guide, never a second mascot |
 | Speech bubble and "explain" bubble | `app.css:126-135, 236-237` | |
 | Question screen: progress row, choices (radio cards), fields `.field`, `.text-in`, `.field-error` | `app.css:225-257`, `js/screens/interview.js`, `js/lib/interview.js` | Native inputs, restyled |
-| Day calendar `.cal-*` | `app.css:258-285`, `js/lib/calendar.js` | 44 px days, native buttons |
+| Day calendar `.cal-*` | `app.css` "Calendar", `js/lib/calendar.js` | 44 px days, native buttons. Week starts on Sunday. The month is above its two buttons, in one row only from 27 rem, so 200% text fits at 375 px |
 | Frames `.alert-box` (coral) and `.note-box` (sky) | `app.css`, below the result rules | Coral only for what the person must do or check (FBAR, "Please look at these"). Everything else that needs a frame is `.note-box` |
 | Ways `.opt`, `.opt.best`, `.opt.off` | `app.css`, `js/screens/result.js` | Ways that cannot be used share one dashed card per reason, with full-strength text (no opacity) |
 | Result headline `.big.good/.owe`, `.best-way`, guide band `.stage`, confetti, `.cheer-note` | `app.css:189-210, 286-292`, `js/screens/result.js` | Confetti hidden under reduced motion |

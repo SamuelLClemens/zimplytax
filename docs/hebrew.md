@@ -40,3 +40,8 @@ A footer link ("עברית" in English, "English" in Hebrew) switches language a
 ## Proof (`scripts/verify_i18n.py`)
 Records every screen at 375 and 1440 px in English and Hebrew: words, no sideways scroll, no element outside the window. Compares
 the English words before and after this slice (`--compare`). Figures are in `docs/proof-zt-a2.md`.
+
+## First paint and dates (ZT-FIT, 2026-12-17)
+- `site/js/lang.js` is a plain script in the head. For `?lang=he` it sets `lang` and `dir` and hides the English words of `index.html` (their space stays) until `app.js` has the Hebrew file; after 4 seconds they show anyway. If the file fails, the page returns to English.
+- The draft banner sits in `index.html`, in Hebrew, shown only for `lang="he"`. Change it together with `page.hebrewDraft` (`verify_fit.py` compares them).
+- Dates: `longDate("2026-06-30")` in `js/lib/i18n.js`. The date a person types stays `2025-07-01` in every language.

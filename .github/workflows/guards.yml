@@ -155,6 +155,9 @@ jobs:
       - name: Large text and Hebrew start proof (ZT-FIT)
         if: ${{ always() }}
         run: python3 -I scripts/verify_fit.py site "$RUNNER_TEMP/proof-fit"
+      - name: Trail, praise and motion proof (ZT-JOY)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_joy.py site "$RUNNER_TEMP/proof-joy"
       - name: Hostile address fuzz proof (ZT-M6)
         if: ${{ always() }}
         run: python3 -I scripts/verify_fuzz.py site "$RUNNER_TEMP/proof-fuzz"

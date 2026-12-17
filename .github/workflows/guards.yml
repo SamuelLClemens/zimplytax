@@ -141,6 +141,9 @@ jobs:
       - name: Return visit and filing dates proof (ZT-RETURN)
         if: ${{ always() }}
         run: python3 -I scripts/verify_return.py site "$RUNNER_TEMP/proof-return"
+      - name: Answers are not lost without a word proof (ZT-KEEP)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_keep.py site "$RUNNER_TEMP/proof-keep"
       - name: Hostile address fuzz proof (ZT-M6)
         if: ${{ always() }}
         run: python3 -I scripts/verify_fuzz.py site "$RUNNER_TEMP/proof-fuzz"

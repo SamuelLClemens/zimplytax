@@ -207,6 +207,28 @@ if (!(globalThis.crypto && globalThis.crypto.subtle)) {
     check('change: key derivation unchanged', JSON.parse(b._dump())[0][1].iter === KDF_ITERATIONS);
     await ov.resave({ ...many, wages: 1 });
     check('change: autosave uses the new key', (await createVault(b).unlock(NEWPASS)).answers.wages === 1);
+    // ZT-KEEP: an autosave that starts while the passcode change is still running must use the new key.
+    {
+      const rb = memoryBackend();
+      await rb.put('answers', await seal(await newSession(SHORT), { schema: SCHEMA, savedAt: 'old', answers: many }));
+      const rv = createVault(rb);
+      await rv.unlock(SHORT);
+      const change = rv.changePasscode(NEWPASS, NEWPASS);      // not awaited on purpose
+      const auto = rv.resave({ ...many, wages: 2 });
+      await change; await auto;
+      check('change with an autosave running: the old passcode no longer opens it', (await code(createVault(rb).unlock(SHORT))) === 'bad');
+      check('change with an autosave running: the new passcode opens the newest answers',
+        (await createVault(rb).unlock(NEWPASS).then((c) => c.answers.wages, () => 'failed')) === 2);
+      const before = rb._dump();
+      const late = rv.resave({ ...many, wages: 3 });
+      rv.lock();
+      check('lock: a write still waiting in the queue stores nothing', (await late) === false && rb._dump() === before);
+      await rv.unlock(NEWPASS);
+      const queued = rv.resave({ ...many, wages: 4 });
+      const gone = rv.deleteAll();
+      await Promise.all([queued, gone, rv.resave({ ...many, wages: 5 })]);
+      check('delete with an autosave running: nothing comes back', !(await rv.hasSaved()) && !rv.isUnlocked());
+    }
     const x12 = createVault(b); await x12.unlock(NEWPASS);
     check('a 12-character unlock offers no change', !x12.needsStrongerPasscode());
     // A failed write puts the old copy back, intact.

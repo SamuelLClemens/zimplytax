@@ -1,12 +1,14 @@
 // ZimplyTax entry: hash router, strings, update delivery and the version line.
 // Nothing here talks to any host other than this site (CSP connect-src 'self').
-import { clear } from "./lib/dom.js";
+import { clear, h } from "./lib/dom.js";
 import { loadStrings, t, pickLang, getLang, isRtl } from "./lib/i18n.js";
-import { isDirty, watchInputs } from "./lib/dirty.js";
+import { isDirty, markClean, watchInputs } from "./lib/dirty.js";
 import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
 import { welcome } from "./screens/welcome.js";
-import "./lib/saved.js";
+import { vault } from "./lib/saved.js";
+import { lostAnswers, syncLeave, watchLeave, leaveOnPurpose } from "./lib/leave.js";
+import { announce } from "./lib/ui.js";
 import { privacy, notFound } from "./screens/privacy.js";
 import { failed } from "./screens/failed.js";
 
@@ -37,6 +39,7 @@ function currentRoute() {
 }
 
 let token = 0;
+let sayLost = false;   // the first screen after a reload that dropped unsaved answers says so, once
 async function render() {
   const route = currentRoute();
   const screen = ROUTES[route.path] || notFound;
@@ -50,6 +53,13 @@ async function render() {
   }
   if (mine !== token) return; // a newer navigation won
   clear(view).append(node);
+  markClean();    // text typed on the screen that just went away is gone with it
+  syncLeave();    // a new address is a new history entry: give it its own mark
+  if (sayLost) {
+    sayLost = false;
+    view.prepend(h("p", { class: "lost-note", id: "lost-note" }, t("page.lost")));
+    announce(t("page.lost"));
+  }
   view.dataset.route = location.hash;   // the address this view was drawn for: lets a proof wait on state, not on a timer
   const heading = view.querySelector("h1");
   document.title = heading ? `${heading.textContent} | ${t("page.title")}` : t("page.title");
@@ -94,7 +104,10 @@ function setLangLink() {
   a.lang = he ? "en" : "he";
   if (!a.dataset.guard) {
     a.dataset.guard = "1";   // answers typed and not saved are lost by a page load: ask first
-    a.addEventListener("click", (e) => { if (hasWorkInProgress() && !window.confirm(t("page.langLeave"))) e.preventDefault(); });
+    a.addEventListener("click", (e) => {
+      if (!hasWorkInProgress()) return;
+      if (window.confirm(t("page.langLeave"))) leaveOnPurpose(); else e.preventDefault();
+    });
   }
 }
 
@@ -124,6 +137,8 @@ async function boot() {
   applyLanguage();
   setLangLink();
   watchInputs(view);
+  watchLeave();
+  if (lostAnswers) sayLost = !(await vault.hasSaved().catch(() => true));   // with a saved copy, "Welcome back" is the message
   window.addEventListener("hashchange", () => { setLangLink(); render(); });
   render();
   initUpdates({ onVersion: showVersion, onReady: showUpdateReady, isDirty: hasWorkInProgress });

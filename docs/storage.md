@@ -24,10 +24,21 @@ Saving is opt-in. Nothing is written until the person chooses a passcode on `#/s
   refused, never guessed at.
 - Opening a backup file never starts saving: it does not unlock the vault, so autosave stays off.
 - Autosave (`js/lib/saved.js`) runs only after a save or unlock in this visit.
+- A queued write uses the key that is open when its turn comes. An autosave during a passcode change therefore uses
+  the new key, and one that waits behind a lock or a delete stores nothing.
+- The browser asks before a reload or a closed tab while answers on screen are not in the saved copy, or while a field
+  holds text that was not sent (`js/lib/leave.js`). It only asks after the person has touched the page, and Safari on a
+  phone may not ask at all. The listener is attached only while something is at risk.
+- To say "your earlier answers were not kept" after such a reload, the tab's own history entry holds one yes or no
+  (`history.state.ztUnsaved`), yes only when answers were unsaved. Never an answer, and nothing in `sessionStorage` or `localStorage`.
+- "Save and continue later" keeps the valid values typed on the page in memory and opens `#/save?back=<question id>`.
+  The save screen accepts only an id that exists in the question graph.
 - "Delete everything" deletes the whole database, empties the answers on screen and drops the key.
 - Looking for a save never creates the database (`idb.js` checks `indexedDB.databases()` first).
 
 ## Tests
+- `python3 -I scripts/verify_keep.py site OUT` (CI, 375 px): the reload question, the sentence after it, the save link
+  on every question page, and the passcode change with an autosave running.
 - `node scripts/test_store.js` (CI): round trip, wrong passcode, every envelope field tampered,
   hostile files, export and import on a fresh store, delete. Plain `jsc -m` has no WebCrypto and runs
   only the pure cases.

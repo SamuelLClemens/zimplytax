@@ -1,5 +1,7 @@
 // Update delivery: check on return to the app, never reload over unsaved input.
 // The service worker URL carries the version, so a new manifest means a new worker.
+import { leaveOnPurpose } from "./leave.js";
+
 const MANIFEST_URL = "asset-manifest.json";
 
 async function latestVersion() {
@@ -40,6 +42,7 @@ export function initUpdates({ onVersion, onReady, isDirty }) {
   const reload = () => {
     if (reloading) return;
     reloading = true;
+    leaveOnPurpose();
     location.reload();
   };
 

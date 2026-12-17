@@ -46,6 +46,10 @@ class CDP:
             raise RuntimeError(head.decode(errors="replace"))
         self.next_id = 0
         self.events = []
+        # How a page dialog is answered, by type; True accepts it. Page.reload and Page.navigate wait for that answer, so
+        # without it a proof that tapped for real and then reloads with unsaved answers would hang (ZT-KEEP). Every
+        # dialog is still in self.events. A type that is missing here is left open for the proof to answer itself.
+        self.dialogs = {"beforeunload": True}
 
     def _read(self, n):
         while len(self.buf) < n:
@@ -99,7 +103,14 @@ class CDP:
                 if "error" in message:
                     raise RuntimeError(f"{method}: {message['error']}")
                 return message.get("result", {})
+            entry = message.get("params", {}).get("entry", {}) if message.get("method") == "Log.entryAdded" else {}
+            if entry.get("source") == "intervention" and "'beforeunload' confirmation panel" in entry.get("text", ""):
+                continue   # Chrome's own note that a script, not a tap, left a page with unsaved answers; not a page error
             self.events.append(message)
+            if message.get("method") == "Page.javascriptDialogOpening" and message["params"].get("type") in self.dialogs:
+                self.next_id += 1   # its reply has another id, so the loop above files it with the events
+                self._send(json.dumps({"id": self.next_id, "method": "Page.handleJavaScriptDialog",
+                                       "params": {"accept": self.dialogs[message["params"]["type"]]}}).encode())
 
     def value(self, expression, wait=False):
         result = self.call("Runtime.evaluate", expression=expression, returnByValue=True, awaitPromise=wait)

@@ -452,6 +452,7 @@ Open, no owner needed except F5 (owner view). Each leaves only when it ships (no
 Build in this order. None needs the owner, except where a line says so.
 
 ### ZT-KEEP: nobody loses answers without a warning (C5, C11, C14, C15)
+SHIPPED 2026-12-17. Proof `scripts/verify_keep.py`, rules in `docs/storage.md`.
 - The browser asks before a reload or a closed tab when answers exist and are not saved.
 - "Save and continue later" on every question page, to `#/save` and back to the same question.
 - After a reload with nothing saved, one plain sentence says the answers were not kept and why (privacy).
@@ -471,6 +472,8 @@ Build in this order. None needs the owner, except where a line says so.
 - The calendar month row wraps: "Earlier" and "Later" fully visible at 200% text and 375 px.
 - Hebrew: week starts on Sunday, dates in Hebrew order and words, no flash of English on load. Register and wording wait for the reader.
 - Done when: a CI proof finds every calendar button inside the screen at 100 to 200% text in both languages, and the Hebrew start page keeps its layout shift under 0.1 (0.063 on 2026-12-17).
+
+### Round two: fun 5, psychology 4, order ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY (`docs/ROUND-2.md`)
 
 ### Backlog from this audit
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.

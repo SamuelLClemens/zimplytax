@@ -114,7 +114,7 @@ function setLangLink() {
 // js/lang.js has already turned the page and hidden the English words, so nothing English shows first and nothing moves.
 function applyLanguage() {
   const root = document.documentElement;
-  root.lang = getLang();   // "en" again when the Hebrew file did not load
+  root.lang = getLang();
   root.dir = isRtl() ? "rtl" : "ltr";
   root.classList.remove("wait-words");
   if (getLang() === "en") return;
@@ -128,7 +128,10 @@ async function boot() {
   try {
     await loadStrings(want);
   } catch (err) {
-    // Strings missing (first visit while offline): screens show their keys.
+    // No words, no screens: main stays empty and css/app.css shows the "Try again" box of index.html, in the language asked for.
+    document.documentElement.classList.remove("wait-words");
+    document.documentElement.classList.add("start-failed");
+    return;
   }
   applyLanguage();
   setLangLink();

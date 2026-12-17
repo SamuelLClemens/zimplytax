@@ -172,6 +172,16 @@ p { margin: 0 0 var(--sp-3); }
 /* Until the first screen is drawn, main is empty and the footer would sit at the bottom of the window, then jump
    below the content (layout shift, CLS 0.051 measured). Hidden, it still holds its place but counts as no shift. */
 main:empty ~ .foot { visibility: hidden; }
+/* A start file that never arrives leaves main empty (ZT-START). After 8 seconds the page says so and offers "Try again";
+   js/app.js adds start-failed when it already knows. The first screen fills main, and that hides the box by itself.
+   The box is "hidden" in index.html, so it also stays away when this stylesheet is the file that is missing. */
+main:empty { flex: none; padding-block: 0; }
+main:empty + .start-help { display: block; flex: 1; width: 100%; max-width: var(--max); margin: 0 auto; padding: var(--sp-5) var(--sp-4); text-align: center; text-wrap: balance; visibility: hidden; animation: start-help 0.01s 8s forwards; }
+html.start-failed main:empty + .start-help { animation-delay: 0s; }
+.start-help [lang="he"], html[lang="he"] .start-help [lang="en"] { display: none; }
+html[lang="he"] .start-help [lang="he"] { display: block; }
+@keyframes start-help { to { visibility: visible; } }
+@media (scripting: none) { main:empty + .start-help { display: none; } } /* the noscript line says it */
 .foot a { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
 .noscript { padding: var(--sp-4); }
 

@@ -299,6 +299,7 @@ main:empty ~ .foot { visibility: hidden; }
 .tag { display: inline-block; margin-inline-start: var(--sp-2); background: var(--mint); color: #0F2F25; border-radius: var(--r-pill); padding: 0 var(--sp-3); font-size: var(--fs-xs); }
 .alert-box { border: 2px solid var(--coral); border-radius: var(--r-m); padding: var(--sp-2) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); }
 .alert-box h2 { margin-top: var(--sp-2); }
+.lost-note { font-weight: 700; padding: var(--sp-3) var(--sp-4); }
 .trip label { display: grid; gap: var(--sp-2); font-weight: 700; }
 .trip input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
 

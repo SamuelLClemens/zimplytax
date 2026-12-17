@@ -72,11 +72,18 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
   let shortPasscode = false;       // the open save is protected by a passcode below the current minimum
   let chain = Promise.resolve();   // writes run one after another, so the last call is always the stored copy
 
-  function write(sess, answers) {
+  // Stores the answers under `next` (a new key, which then becomes the open one) or under the key that is open when
+  // the write's turn comes, not when it was asked for: a passcode change or a lock may have run in between.
+  // Resolves to false when there is no open key any more, and stores nothing.
+  function write(next, answers) {
     const run = chain.then(async () => {
+      const sess = next || session;
+      if (!sess) return false;
       const env = await seal(sess, { schema: SCHEMA, savedAt: now(), answers: cleanAnswers(answers) });
+      if (!next && session !== sess) return false;   // locked or deleted while sealing
       await backend.put(SLOT, env);
-      return env;
+      if (next) { session = next; shortPasscode = false; }
+      return true;
     });
     chain = run.catch(() => {});
     return run;
@@ -92,17 +99,10 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
     // First save: derive a key from the new passcode and store.
     async save(passcode, confirm, answers) {
       checkPasscode(passcode, confirm);
-      const next = await newSession(passcode);
-      await write(next, answers);
-      session = next;
-      shortPasscode = false;
+      await write(await newSession(passcode), answers);
     },
-    // Save again with the key already in memory (after save or unlock). No-op when locked.
-    async resave(answers) {
-      if (!session) return false;
-      await write(session, answers);
-      return true;
-    },
+    // Save again with the key already in memory (after save or unlock). Returns false, and stores nothing, when locked.
+    resave: (answers) => write(null, answers),
     // Open the saved copy. Throws "bad" for a wrong passcode, "none" when nothing is saved.
     async unlock(passcode) {
       const env = await backend.get(SLOT);
@@ -162,6 +162,7 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
     async deleteAll() {
       session = null; shortPasscode = false;
       await chain;              // let a write in flight finish first, so it cannot land after the delete
+      session = null; shortPasscode = false;   // a first save that was in flight has just opened its key: drop it too
       await backend.wipe();
       onWipe();                 // tells other tabs to drop their key (see saved.js)
     },

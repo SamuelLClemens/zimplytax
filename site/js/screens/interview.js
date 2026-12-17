@@ -1,7 +1,7 @@
 // One question per screen: progress, explain bubble, example, back and next.
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers, setAnswer } from "../lib/answers.js";
-import { markClean } from "../lib/dirty.js";
+import { markClean, markDirty } from "../lib/dirty.js";
 import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible, pageOf } from "../lib/interview.js";
 import { buildCalendar } from "../lib/calendar.js";
 import { buildAccounts } from "../lib/accounts.js";
@@ -64,7 +64,7 @@ function buildInput(q, current, sfx = "", shared = false) {
   }
   if (q.type === "calendar") {
     const selected = new Set(Array.isArray(current) ? current : []);
-    return { el: buildCalendar(YEAR, selected, () => {}), read: () => [...selected].sort(), store: (raw) => raw };
+    return { el: buildCalendar(YEAR, selected, markDirty), read: () => [...selected].sort(), store: (raw) => raw };
   }
   if (q.type === "accounts") {
     const rows = (Array.isArray(current) ? current : []).map((a) => ({ ...a }));
@@ -101,8 +101,10 @@ export async function interview(params) {
     if (!next && !editing) raise("finished");
     location.hash = next ? "#/interview/" + next.id + (editing ? "?edit=1" : "") : "#/review";
   };
-  const onsubmit = (e) => {
-    e.preventDefault();
+  const asShown = rows.map((r) => JSON.stringify(r.field.read()));   // what each field held when the page was drawn
+  // Stores what is on the page. Returns false, with the errors shown, when something is not valid.
+  // onlyTyped: leave out a usual answer the person has not touched, and a field they emptied.
+  const store = (onlyTyped) => {
     // check every question of the page; a later one may depend on an earlier one typed on the same page
     const pending = {};
     const values = [];
@@ -111,6 +113,7 @@ export async function interview(params) {
       r.error.textContent = "";
       if (r.m.type === "info") continue;
       const raw = r.field.read();
+      if (onlyTyped && (raw === "" || JSON.stringify(raw) === asShown[rows.indexOf(r)])) continue;
       const msg = validate(r.m, raw, { ...getAnswers(), ...pending }, new Date().toISOString().slice(0, 10));
       if (msg) {
         r.error.textContent = msg;
@@ -123,11 +126,14 @@ export async function interview(params) {
       pending[r.m.id] = stored;
       values.push([r.m.id, stored]);
     }
-    if (firstBad) { firstBad.focus(); return; }
+    if (firstBad) { firstBad.focus(); return false; }
     for (const [id, v] of values) setAnswer(id, v);
     markClean();
-    goNext();
+    return true;
   };
+  const onsubmit = (e) => { e.preventDefault(); if (store(false)) goNext(); };
+  const saveLater = h("a", { class: "link", id: "save-later", href: "#/save?back=" + q.id + (editing ? "&edit=1" : ""),
+    onclick: (e) => { if (!store(true)) e.preventDefault(); } }, t("interview.saveLater"));
   const body = shared
     ? rows.map((r) => h("div", { class: "member" },
         h("h2", { class: "member-title", id: "q-title" + r.sfx }, r.m.title),
@@ -137,9 +143,11 @@ export async function interview(params) {
     ...body,
     h("div", { class: "nav" },
       h("button", { type: "submit", class: "btn" }, t("interview.next")),
-      editing ? h("a", { class: "link", href: "#/review" }, t("interview.cancel"))
-        : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, t("interview.back"))
-        : h("a", { class: "link", href: "#/" }, t("interview.backStart"))));
+      h("div", { class: "link-row" },
+        editing ? h("a", { class: "link", href: "#/review" }, t("interview.cancel"))
+          : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, t("interview.back"))
+          : h("a", { class: "link", href: "#/" }, t("interview.backStart")),
+        saveLater)));
 
   const photo = members.some((m) => m.id === "wages")
     ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, t("interview.photo"))) : null;

@@ -1,8 +1,8 @@
 // "Save my answers": opt-in save on this device (passcode-locked), restore, backup file, delete everything.
 import { h } from "../lib/dom.js";
-import { getAnswers, replaceAnswers } from "../lib/answers.js";
+import { getAnswers, replaceAnswers, loadGraph } from "../lib/answers.js";
 import { markClean } from "../lib/dirty.js";
-import { vault, status } from "../lib/saved.js";
+import { vault, status, revision, markSaved, saveNow } from "../lib/saved.js";
 import { guide } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import { failed } from "./failed.js";
@@ -53,7 +53,17 @@ function download(name, text) {
 
 const standalone = () => { try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch (e) { return false; } };
 
-export async function save() {
+// "#/save?back=wages" comes from a question page: offer the way back to it. Only a question that exists is accepted.
+async function backLink(query) {
+  const id = query.get("back");
+  if (!id) return null;
+  const graph = await loadGraph().catch(() => null);
+  if (!graph || !graph.questions.some((q) => q.id === id)) return null;
+  return h("div", { class: "link-row" }, h("a", { class: "link", id: "back-question",
+    href: "#/interview/" + id + (query.get("edit") === "1" ? "?edit=1" : "") }, t("save.backQuestion")));
+}
+
+export async function save(route) {
   let saved;
   try { saved = await vault.hasSaved(); }
   catch (e) {
@@ -66,8 +76,9 @@ export async function save() {
   if (vault.isUnlocked()) {
     const lockNote = h("p", { class: "note" }, t("save.lockNote"));
     const lockBtn = h("button", { type: "button", class: "btn small ghost", id: "lock-btn", onclick: async () => {
+      await saveNow();   // the last change first, then forget the key
       vault.lock();
-      const fresh = await save();
+      const fresh = await save(route);
       root.replaceWith(fresh);
       fresh.querySelector("h1").focus({ preventScroll: true });
       setTimeout(() => { fresh.querySelector("[data-live]").textContent = t("save.lockedMsg"); }, 60);
@@ -81,6 +92,7 @@ export async function save() {
       async (pass) => {
         const content = await vault.unlock(pass.value);
         replaceAnswers(content.answers);
+        markSaved();
         status.openedSavedAt = content.savedAt || "";
         location.hash = "#/review";
       }));
@@ -95,7 +107,6 @@ export async function save() {
       [n1, n2], t("save.changeBtn"), async (p, q) => {
         await vault.changePasscode(p.value, q.value);
         p.value = ""; q.value = "";
-        status.lastSaved = new Date();
         return t("save.changed");
       }));
   }
@@ -107,8 +118,9 @@ export async function save() {
   if (mayReplace) blocks.push(panel(saved ? t("save.saveAgain") : t("save.saveTitle"),
     t("save.saveIntro"),
     [a, b], t("save.saveBtn"), async (p, q) => {
+      const at = revision();
       await vault.save(p.value, q.value, getAnswers());
-      status.lastSaved = new Date();
+      markSaved(at);
       requestPersist(navigator.storage);   // asks the browser to keep the copy; the answer is not shown as a promise
       p.value = ""; q.value = "";
       return t("save.savedOk");
@@ -176,6 +188,7 @@ export async function save() {
     h("h1", { tabindex: "-1" }, t("save.title")),
     h("p", { class: "lead" }, t("save.lead")),
     h("p", { class: "note", role: "status", "data-live": "1" }),
+    await backLink(route.query),
     blocks,
     h("div", { class: "actions" }, h("a", { class: "link", href: "#/" }, t("save.backStart"))));
   return root;

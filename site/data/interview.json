@@ -176,6 +176,7 @@
     },
     {
       "id": "taxHomeForeign",
+      "hard": true,
       "group": "days",
       "type": "yesno"
     },
@@ -203,6 +204,7 @@
     },
     {
       "id": "test",
+      "hard": true,
       "group": "days",
       "type": "choice",
       "showIf": [
@@ -233,6 +235,7 @@
     },
     {
       "id": "testPpt",
+      "hard": true,
       "group": "days",
       "type": "choice",
       "showIf": [
@@ -510,6 +513,7 @@
     },
     {
       "id": "sp_taxHomeForeign",
+      "hard": true,
       "group": "spouse",
       "type": "yesno",
       "person": "spouse",
@@ -564,6 +568,7 @@
     },
     {
       "id": "sp_test",
+      "hard": true,
       "group": "spouse",
       "type": "choice",
       "person": "spouse",
@@ -605,6 +610,7 @@
     },
     {
       "id": "sp_testPpt",
+      "hard": true,
       "group": "spouse",
       "type": "choice",
       "person": "spouse",
@@ -887,6 +893,7 @@
     },
     {
       "id": "sp_israeliTax",
+      "hard": true,
       "group": "spouse",
       "type": "money",
       "person": "spouse",
@@ -973,6 +980,7 @@
     },
     {
       "id": "israeliTax",
+      "hard": true,
       "page": "israel",
       "prefill": 0,
       "group": "tax",

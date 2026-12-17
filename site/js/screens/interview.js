@@ -5,12 +5,13 @@ import { markClean, markDirty } from "../lib/dirty.js";
 import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible, pageOf } from "../lib/interview.js";
 import { buildCalendar } from "../lib/calendar.js";
 import { buildAccounts } from "../lib/accounts.js";
-import { guide, setMood, raise } from "../lib/ui.js";
+import { guide, setMood, raise, announce } from "../lib/ui.js";
+import { trail, praise } from "../lib/trail.js";
 import { t } from "../lib/i18n.js";
 
 const YEAR = 2026;
 
-function explainBlock(q, mascot, sfx = "") {
+function explainBlock(q, onToggle, sfx = "") {
   const panel = h("div", { class: "bubble explain", id: "explain-panel" + sfx, hidden: true },
     h("p", {}, q.explain), q.example ? h("p", { class: "example" }, t("interview.example", { text: q.example })) : null);
   const btn = h("button", { type: "button", class: "link-btn explain-btn", "aria-expanded": "false", "aria-controls": "explain-panel" + sfx,
@@ -18,9 +19,16 @@ function explainBlock(q, mascot, sfx = "") {
       const open = panel.hidden;
       panel.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
-      setMood(mascot, open ? "think" : "happy");
+      onToggle(open);
     } }, h("span", { class: "explain-mark", "aria-hidden": "true" }, "?"), t("interview.explain"));
   return h("div", { class: "explain-wrap" }, btn, panel);
+}
+
+// A picked answer settles once. Only after a tap or a key, never when the page is drawn with an old answer.
+function settle(card) {
+  card.classList.remove("settle");
+  void card.offsetWidth;      // restarts the animation when the same answer is picked again
+  card.classList.add("settle");
 }
 
 function choiceOptions(q, current, sfx = "") {
@@ -28,7 +36,8 @@ function choiceOptions(q, current, sfx = "") {
   const cur = q.type === "yesno" ? (current === true ? "yes" : current === false ? "no" : undefined) : current;
   return h("fieldset", { class: "choices", "aria-labelledby": "q-title" + sfx, "aria-describedby": "answer-error" + sfx }, opts.map((o, i) =>
     h("label", { class: "choice" },
-      h("input", { type: "radio", name: "answer" + sfx, value: o.value, checked: cur === o.value, "data-first": i === 0 ? "1" : null }),
+      h("input", { type: "radio", name: "answer" + sfx, value: o.value, checked: cur === o.value, "data-first": i === 0 ? "1" : null,
+        onchange: (e) => settle(e.target.closest(".choice")) }),
       h("span", {}, o.label))));
 }
 
@@ -86,7 +95,7 @@ export async function interview(params) {
   const members = page.members;
   q = members[0];                      // a shared page is named after its first member
   const shared = members.length > 1;
-  const { index, total, value, max } = progress(graph, answers, q.id);
+  const where = progress(graph, answers, q.id);
   const prev = neighbour(graph, answers, q.id, -1);
   // one entry per question on this page: its input, its error line and its title
   const rows = members.map((m, i) => {
@@ -94,7 +103,18 @@ export async function interview(params) {
     return { m, sfx, field: buildInput(m, answers[m.id], sfx, members.length > 1),
       error: h("p", { class: "field-error", id: "answer-error" + sfx, role: "alert" }) };
   });
-  const mascot = guide("happy", 56, "small");
+  // What the guide says: praise for a finished part, and a hand on the pages that are hard to understand.
+  const hard = members.some((m) => m.hard);
+  const rest = hard ? "calm" : "happy";
+  const mascot = guide(rest, 56, "small");
+  const praised = editing ? "" : praise(graph, answers, where.index);
+  const help = hard ? h("span", {}, t("joy.hard")) : null;
+  const says = praised || hard ? h("p", { class: "says" }, praised ? h("b", {}, praised + " ") : null, help) : null;
+  if (praised) announce(praised);
+  const onToggle = (open) => {
+    setMood(mascot, open ? "think" : rest);
+    if (help) help.textContent = t(open ? "joy.hardOpen" : "joy.hard");
+  };
 
   const goNext = () => {
     const next = editing ? firstUnanswered(graph, answers) : neighbour(graph, answers, q.id, 1);
@@ -137,7 +157,7 @@ export async function interview(params) {
   const body = shared
     ? rows.map((r) => h("div", { class: "member" },
         h("h2", { class: "member-title", id: "q-title" + r.sfx }, r.m.title),
-        explainBlock(r.m, mascot, r.sfx), r.field.el, r.error))
+        explainBlock(r.m, onToggle, r.sfx), r.field.el, r.error))
     : [rows[0].field.el, rows[0].error];
   const form = h("form", { class: "question", novalidate: true, onsubmit },
     ...body,
@@ -152,12 +172,10 @@ export async function interview(params) {
   const photo = members.some((m) => m.id === "wages")
     ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, t("interview.photo"))) : null;
   return h("section", { class: "interview" },
-    h("div", { class: "progress-row" },
-      mascot,
-      h("progress", { max: String(max), value: String(value), "aria-label": t("interview.progress"), "aria-valuetext": t("interview.progressText", { index, total }) }),
-      h("span", {}, t("interview.progressText", { index, total }))),
+    trail(mascot, where),
+    says,
     h("h1", { tabindex: "-1", id: shared ? "page-title" : "q-title" }, shared ? t("page." + page.name + ".title") : q.title),
-    shared ? h("p", { class: "lead small" }, t("page." + page.name + ".lead")) : explainBlock(q, mascot),
+    shared ? h("p", { class: "lead small" }, t("page." + page.name + ".lead")) : explainBlock(q, onToggle),
     photo,
     form);
 }

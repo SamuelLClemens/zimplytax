@@ -1,5 +1,5 @@
 """Probe, 2026-12-17 (read-only on the app): the keyboard run at 375 px with real key input, plus layout shift per page with its source,
-a picture of the focused date fields and the place of the "?" in its circle at 200% text. Invented person only. Usage: keyboard_driver.py SITE OUT.json"""
+a picture of the focused date fields and the place of the "?" in its circle at 200% text. Invented person only. Usage: probe_driver.py SITE OUT.json"""
 import base64, json, subprocess, sys
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]

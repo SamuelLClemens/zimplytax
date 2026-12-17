@@ -30,6 +30,7 @@ if (channel) {
 // Writes the newest answers now. Used by the autosave timer and before a lock, so the last change is never left behind.
 export async function saveNow() {
   clearTimeout(timer);
+  if (rev === savedRev) return;   // the saved copy is already the newest one
   const at = rev;
   try { if (await vault.resave(getAnswers())) markSaved(at); }
   catch (e) { status.failed = true; }

@@ -103,6 +103,9 @@ class CDP:
                 if "error" in message:
                     raise RuntimeError(f"{method}: {message['error']}")
                 return message.get("result", {})
+            entry = message.get("params", {}).get("entry", {}) if message.get("method") == "Log.entryAdded" else {}
+            if entry.get("source") == "intervention" and "'beforeunload' confirmation panel" in entry.get("text", ""):
+                continue   # Chrome's own note that a script, not a tap, left a page with unsaved answers; not a page error
             self.events.append(message)
             if message.get("method") == "Page.javascriptDialogOpening" and message["params"].get("type") in self.dialogs:
                 self.next_id += 1   # its reply has another id, so the loop above files it with the events

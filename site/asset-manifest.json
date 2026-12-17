@@ -1,5 +1,5 @@
 {
- "version": "a21247bf5d",
+ "version": "3834dd6f9a",
  "files": {
   "index.html": "69600490795973ca2b6165dc58ab129aae2a27a62ac752a81c675bca54f26f42",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -25,7 +25,7 @@
   "js/lib/leave.js": "2625bcce3ca01dc132bf07d63a18d0c9f334e6213b4d3f26efb8655b7e54c393",
   "js/lib/ocr.js": "7f08aa918a4b04df8fb4e8f44c66a1ea5746b2cf3155c97fd880a887f9b01020",
   "js/lib/passhint.js": "d77f8122e0a42b8ec024c46ebdc69fb4d1d3da7615a9186810f37e95d3d5e5d7",
-  "js/lib/saved.js": "b5caf4436f866edccab6de5294afacc755e6b25dff60e5498ed534cad26a7835",
+  "js/lib/saved.js": "7818d8964f2e70a083bcfa911b10dc9766885746af37ef2747d8f206890c0f5d",
   "js/lib/ui.js": "bff35656167ed2ef65f0407474738b514ec2e3f35710333fc62ae24d2b8692ff",
   "js/lib/update.js": "50c4aa4910411c0b2989fb990fd4155e6ccd00436b87ba3bd24d3aa31585129d",
   "js/lib/vault.js": "c3601da7771be7f1e54aff1d50cb7a4311e5b9191894978f0c047fe36c6de38e",

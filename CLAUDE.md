@@ -4,6 +4,7 @@ Single source of truth for this repo. Global rules in `~/.claude/CLAUDE.md` also
 Plan and slice roadmap: `docs/PLAN.md`. Last session: `docs/HANDOFF.md`.
 Outage and recovery: `docs/rollback-and-backup.md` (hourly uptime check `.github/workflows/uptime.yml`, rollback steps, repository backup).
 Sourced tax figures and rules: `docs/tax-rules-2026.md` (every number has a source link).
+Design brief for agents (tokens, parts, do and do not, gaps): `docs/DESIGN.md`. Read it before any design slice.
 
 ## What it is
 A free, private, offline tax app at https://zimplytax.com/ (its own build and Cloudflare Pages

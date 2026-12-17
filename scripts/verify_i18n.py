@@ -106,7 +106,7 @@ for lang in ("en", "he"):
     for w, hgt, mobile in ((1440, 900, False), (375, 812, True)):
         c.call("Emulation.setDeviceMetricsOverride", width=w, height=hgt, deviceScaleFactor=1, mobile=mobile)
         c.call("Page.navigate", url=BASE + f"?lang={lang}"); c.sleep(1500)
-        ok(f"{lang}|{w}: html dir", c.value("document.documentElement.dir") == ("rtl" if lang == "he" else ""), c.value("document.documentElement.dir"))
+        ok(f"{lang}|{w}: html dir", c.value("document.documentElement.dir") == ("rtl" if lang == "he" else "ltr"), c.value("document.documentElement.dir"))
         for name, hsh in (("welcome", "#/"), ("privacy", "#/privacy"), ("disclaimer", "#/disclaimer"), ("notfound", "#/nowhere")):
             settle(hsh); record(lang, w, hgt, name, True)
         # question screens, all of them: every showIf is switched off on the shared graph so each one renders

@@ -226,7 +226,7 @@ main:empty ~ .foot { visibility: hidden; }
 
 /* Interview */
 .interview h1 { font-size: var(--fs-l); margin-top: var(--sp-4); }
-.progress-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); font-size: var(--fs-s); color: var(--ink-soft); }
+.progress-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); font-size: var(--fs-s); color: var(--ink-soft); }
 .progress-row progress { flex: 1; height: 12px; border-radius: var(--r-pill); appearance: none; -webkit-appearance: none; overflow: hidden; background: var(--line); border: 0; }
 .progress-row progress::-webkit-progress-bar { background: var(--line); }
 .progress-row progress::-webkit-progress-value { background: var(--mint); border-radius: var(--r-pill); }
@@ -234,6 +234,7 @@ main:empty ~ .foot { visibility: hidden; }
 /* Trail: the guide stands on the bar and walks from the place of the page before (--from) to this one (--at), in percent.
    transform only, so nothing else moves. The bar is inset by half a guide, so the guide stands exactly on its end.
    The walker is as wide as the bar, so its empty end would make the page scroll sideways: overflow-x clip cuts it. */
+.trail, .trail ~ .part { align-self: flex-end; }
 .trail { --w: 48px; flex: 1; min-width: 150px; position: relative; padding-top: 46px; overflow-x: clip; }
 .trail progress { display: block; width: calc(100% - var(--w)); margin: 0 calc(var(--w) / 2); }
 .walker { --dir: 1; position: absolute; top: 0; inset-inline-start: 0; width: calc(100% - var(--w)); pointer-events: none; transform: translateX(calc(var(--at) * var(--dir) * 1%)); }

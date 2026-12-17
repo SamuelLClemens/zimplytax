@@ -6,6 +6,10 @@ Scored from the 2026-12-17 walk of both invented persons at 375 px (evidence in 
 | Fun and delight | 5 | The bear changes mood in 3 places (explain bubble, forms ready, forms problem) and confetti plays on 3 screens, all at the end. 15 question pages in a row have no reward. The confetti falls over the result text and follows the person to the next screen | ZT-JOY |
 | Psychology: motivation, friction, trust, habit | 4 | Trust is strong (no outside request, practice banner). Motivation is weak: the total moves from "1 of 9" to "6 of 13" to "15 of 15", so the end moves away. Friction: a page with five fields under "One at a time". Habit: saving was offered on 2 screens only, and a reload lost everything in silence (fixed by ZT-KEEP) | ZT-HONEST, then ZT-JOY |
 
+**Scored again after the four slices (`docs/AUDIT-2026-12-17-b.md`): fun 7, psychology 6.**
+- Fun 5 to 7: a walking bear, five stops and true praise on the way, and the confetti no longer covers text. Not higher: nobody has tried it yet.
+- Psychology 4 to 6: the end no longer moves away, and people are warned before a loss. Not higher: confetti falls on an amount to pay, the W-2 page asks five amounts at once, and the last screens disagree about filing (counsel).
+
 Order, lowest scores first among those that need no owner step: ZT-KEEP (C5, 4), ZT-HONEST (C11, C12, C16 and psychology), ZT-FIT (C2, C6, C8), ZT-JOY, then audit again. C10 (2) needs people, not code.
 
 ## ZT-JOY: small rewards along the way, never over the text (fun, psychology, C15). SHIPPED 2026-12-17

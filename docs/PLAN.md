@@ -477,10 +477,13 @@ SHIPPED 2026-12-17. Proof `scripts/verify_fit.py`; `check_i18n.py` fails on an E
 ### Round two: fun 5, psychology 4, order ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY (`docs/ROUND-2.md`)
 ZT-JOY SHIPPED 2026-12-17: the bear walks a trail of five named stops, with true praise and help on hard pages. Proof `scripts/verify_joy.py`.
 
+Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7, psychology 6. Next: ZT-START, ZT-CALM, ZT-ONE.
+
 ### Backlog from this audit
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
-- Keyboard-only run from the start page to finished forms.
+- **ZT-CALM** (second audit): no confetti on an amount to pay (`result.js:80`); the Explain "?" fits its circle at 200% text; the forms page keeps room for the download box (shift 0.109); plus the delete button and footer date below.
+- **ZT-ONE** (second audit): the W-2 page asks one amount at a time.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
 - `/.well-known/security.txt` (contact address: owner).
 - `scripts/cdp.py`: stop Chrome when it does not answer in time.

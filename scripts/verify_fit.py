@@ -2,7 +2,7 @@
 1. Calendar, English and Hebrew, 375 px, text at 100, 125, 150, 175 and 200 percent: in all 12 months every button lies
    inside the screen, is 44 px tall or more and is not cut, nothing scrolls sideways, the week starts on Sunday.
 2. Hebrew start page on a slow line, 5 loads: no frame shows an English word of index.html, layout shift under 0.1. The
-   English page is measured the same way. When the Hebrew file does not load, the page goes back to English, left to right.
+   English page is measured the same way. A Hebrew file that does not load is checked in verify_start.py.
 3. Dates are written in words, in the order of the language.
 Usage: python3 -I scripts/verify_fit.py <site_dir> <out_dir>   (needs the tool sandbox off)"""
 import base64, json, subprocess, sys
@@ -92,11 +92,6 @@ try:
     ok("he: the draft note in index.html is the text of the strings file", WORDS["he"]["page.hebrewDraft"] in (SITE / "index.html").read_text(encoding="utf-8"))
     bad = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown" or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]
     ok("no console errors", not bad, str(bad)[:300])
-    c.call("Network.setBlockedURLs", urls=["*data/i18n/he.json*"])
-    c.go(BASE + "?lang=he&p=blocked", ready=READY)
-    c.wait_for("!document.documentElement.classList.contains('wait-words')", 10)
-    s = json.loads(c.value("JSON.stringify([document.documentElement.lang, document.documentElement.dir, getComputedStyle(document.querySelector('.practice')).visibility, getComputedStyle(document.querySelector('.draft-note')).display])"))
-    ok("Hebrew file missing: the page is English again, left to right, banner visible", s == ["en", "ltr", "visible", "none"], s)
 finally:
     stop_chrome(chrome, prof, own)
     server.terminate()

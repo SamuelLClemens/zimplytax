@@ -285,7 +285,7 @@ Measured 2026-12-12 by the council: Lighthouse phone 99 and desktop 100 on all f
 - `guards.yml` now has a `concurrency` block: a new push cancels the older run of the same pull request.
 
 ## Later
-- ZT-START (found 2026-12-17, not built): measured by blocking one file: a lost start script leaves only the practice banner and the logo, and a lost `en.json` shows raw keys such as `welcome.hi`. Show plain words and a "Try again" button after a short wait, in both languages, with no inline script (CSP), plus a browser proof that blocks one file.
+- ZT-START SHIPPED 2026-12-17: when a start file is lost, the page says so in plain words with a "Try again" button, in both languages, after 8 seconds or at once when only the words are lost. No script and no CSP change. Proof `scripts/verify_start.py`.
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.
@@ -477,7 +477,7 @@ SHIPPED 2026-12-17. Proof `scripts/verify_fit.py`; `check_i18n.py` fails on an E
 ### Round two: fun 5, psychology 4, order ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY (`docs/ROUND-2.md`)
 ZT-JOY SHIPPED 2026-12-17: the bear walks a trail of five named stops, with true praise and help on hard pages. Proof `scripts/verify_joy.py`.
 
-Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7, psychology 6. Next: ZT-START, ZT-CALM, ZT-ONE.
+Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7, psychology 6. Next: ZT-CALM, ZT-ONE.
 
 ### Backlog from this audit
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.

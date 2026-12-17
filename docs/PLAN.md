@@ -447,3 +447,40 @@ Open, no owner needed except F5 (owner view). Each leaves only when it ships (no
 - F11 (P3): the file picker on the save screen is the browser default; theme it (same area as backlog M, N).
 - F12 (P3): reduced motion is a blanket 0.01 ms kill with no calm alternative cue.
 - F3 was retracted (measurement artifact, PR 101).
+
+## Audit 2026-12-17: first three slices and backlog (report: `docs/AUDIT-2026-12-17.md`, 5.9 of 10)
+Build in this order. None needs the owner, except where a line says so.
+
+### ZT-KEEP: nobody loses answers without a warning (C5, C11, C14, C15)
+- The browser asks before a reload or a closed tab when answers exist and are not saved.
+- "Save and continue later" on every question page, to `#/save` and back to the same question.
+- After a reload with nothing saved, one plain sentence says the answers were not kept and why (privacy).
+- `resave()` in `site/js/lib/vault.js` reads the session inside the queued write, so an autosave during a passcode change uses the new key.
+- Done when: at 375 px a CDP proof in CI shows the warning after 1 answer, none after a save, the save link on all 15 screens, the sentence after a reload, and the old passcode failing after a change with an autosave running.
+- Not in this slice: an automatic draft without a passcode. It touches the privacy promise, so the owner decides (desk ZT17-5).
+
+### ZT-HONEST: progress, result and sources say what is true (C11, C12, C16)
+- A progress total that never grows, and no "One at a time" promise while a page has five fields (change the words or split `wages`).
+- Result: plain words for a tie, the headline does not leave "you" alone, confetti stays off text and stops on leaving the screen, the coral border is for duties only.
+- Part-year person: the "tests are not met" line appears once and points to the `periodChoice` question.
+- ESTIMATED label, or 3 publishers, for each unlabelled row of the sources table in the report. Fix the stale `taxTable.note`. Add the missing `sourceStatus` entries.
+- Done when: the walk of both persons shows a constant total, screenshots at 375 and 1440 px show the result, and a guard fails when a figure has fewer than 3 publishers and no label.
+- Not in this slice: filing advice and refund wording (counsel, desk ZT17-4).
+
+### ZT-FIT: large text and Hebrew fit (C2, C6, C8)
+- The calendar month row wraps: "Earlier" and "Later" fully visible at 200% text and 375 px.
+- Hebrew: week starts on Sunday, dates in Hebrew order and words, no flash of English on load. Register and wording wait for the reader.
+- Done when: a CI proof finds every calendar button inside the screen at 100 to 200% text in both languages, and the Hebrew start page keeps its layout shift under 0.1 (0.063 on 2026-12-17).
+
+### Backlog from this audit
+- **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
+- axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
+- Keyboard-only run from the start page to finished forms.
+- `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
+- `/.well-known/security.txt` (contact address: owner).
+- `scripts/cdp.py`: stop Chrome when it does not answer in time.
+- Remove the test-only exports `unmappedLines`, `setStrings`, `readBack`, `memoryBackend`, and the duplicate block in `site/js/tax/optimize.js`.
+- `uptime.yml` is hourly on a private repository, runs about twice a day, and stops when the Actions budget is used up: daily, or an outside monitor (desk ZT17-3).
+- pdf-lib has had no release since 2021: name a replacement or a fork before the 2027 season.
+- Save screen: "Delete everything" looks like an ordinary button. Footer: show a date instead of the hash version.
+- `docs/SCORE-2026-12-14.md` adds up wrong: the rows give 112 (7.0), not 108.

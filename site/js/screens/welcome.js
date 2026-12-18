@@ -3,9 +3,9 @@ import { t } from "../lib/i18n.js";
 import { guide } from "../lib/ui.js";
 import { vault } from "../lib/saved.js";
 
-function card(dotClass, symbol, titleKey, textKey) {
+// Start cards carry words only: a title and one line (register B, no coloured symbols).
+function card(titleKey, textKey) {
   return h("li", { class: "card" },
-    h("span", { class: `dot ${dotClass}`, "aria-hidden": "true" }, symbol),
     h("div", {}, h("strong", {}, t(titleKey)), h("span", {}, t(textKey))));
 }
 
@@ -33,9 +33,9 @@ export function welcome() {
           h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
           h("a", { class: "link", href: "#/save" }, t("welcome.saved"))))),
     h("ul", { class: "cards" },
-      card("sun", "?", "welcome.card1.title", "welcome.card1.text"),
-      card("mint", "✓", "welcome.card2.title", "welcome.card2.text"),
-      card("sky", "✎", "welcome.card3.title", "welcome.card3.text")),
+      card("welcome.card1.title", "welcome.card1.text"),
+      card("welcome.card2.title", "welcome.card2.text"),
+      card("welcome.card3.title", "welcome.card3.text")),
     h("p", {}, t("welcome.who")),
     h("div", { class: "actions" },
       h("a", { class: "link", href: "#/privacy" }, t("welcome.privacy"))));

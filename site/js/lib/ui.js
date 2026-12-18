@@ -39,20 +39,8 @@ export function announce(text) {
   setTimeout(() => { live.textContent = text; }, 50);
 }
 
-// A short burst of paper. aria-hidden, no pointer events, removes itself.
-function confetti() {
-  const box = h("div", { class: "confetti", "aria-hidden": "true" });
-  for (let i = 0; i < 18; i++) box.append(h("i"));
-  setTimeout(() => box.remove(), 3200);
-  return box;
-}
-
-// The band around the guide where a celebration happens. The paper falls behind the guide and stays inside the band,
-// so it never crosses a number or a word, and it leaves with the screen.
+// The band around the guide on the review, result and forms screens. These are money screens, so the band is calm:
+// no paper and no bounce (owner decision, register B, 2026-12-18). Play stays on the welcome and help screens.
 export function stage(img) {
   return h("div", { class: "stage" }, img);
-}
-export function celebrate(band) {
-  band.prepend(confetti());
-  return band;
 }

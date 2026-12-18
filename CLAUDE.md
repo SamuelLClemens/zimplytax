@@ -17,7 +17,8 @@ then filled official IRS forms to print, sign and mail. Version 1 user: a US cit
 holder who lives in Israel and has W-2 wages from a US employer (working from Israel, partly in
 the US, or both). Tax year 2026. Federal only in v1 (first state is Florida: no income tax).
 Interview language is simple enough for a 5-year-old, with an "explain it to me" bubble on every
-question. Bright and playful look with a guide character, light and dark mode. Until legal (G1)
+question. Register B (owner, 2026-12-18): calm on money and tax screens, playful only on the welcome
+and help screens; one guide character, light and dark mode. Until legal (G1)
 and a tax professional (G2) sign off, every screen shows "Practice version, not for filing yet".
 
 ## Privacy promise (the product, not a feature)

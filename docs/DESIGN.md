@@ -15,7 +15,6 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 | The one action colour | `--primary` #5B3CF0, `--primary-ink` #FFF, `--primary-press` #4729D6 | #A898FF, #160F3A, #C2B7FF | 10-12, 52-54 |
 | Accents (decoration, progress, highlights) | `--sun` #FFC93C, `--mint` #2BBF8E, `--sky` #4CC9F0, `--coral` #FF7A59 | sun #FFD166 | 13-17, 55 |
 | Focus ring | `--focus` #0A84FF | #8CC8FF | 18, 57 |
-| Card shadow (hard offset, no blur) | `--card-shadow` 0 6px 0 #EADFC8 | 0 6px 0 #120E2A | 19, 58 |
 
 - Type: one family, `--font` (ui-rounded, system stack, no web font), line 21. Scale `--fs-xs` 0.8125rem, `--fs-s` 0.9375rem, `--fs-m` 1.0625rem (body, 17 px), `--fs-l` 1.375rem, `--fs-xl` clamp(1.75rem, 6vw, 2.5rem), lines 22-26. Body line height 1.5 (`app.css:12`).
 - Spacing: `--sp-1..7` = 4, 8, 12, 16, 24, 32, 48 px (lines 28-34). Column width `--max` 760 px (line 42).
@@ -28,7 +27,7 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 
 ## 2. Brand non-negotiables (from CLAUDE.md)
 
-- Bright and playful, with one guide character, light and dark both complete.
+- Register B (owner decision 2026-12-18): calm on money and tax screens (questions, review, result, forms, save): flat surfaces, one accent (primary), mint only for a good amount, tabular numerals, no confetti, the guide stands still. Playful only on the welcome and help screens (`.hero`): the guide bobs, the main button keeps its pressable edge. One guide character, light and dark both complete.
 - Every screen shows "Practice version, not for filing yet" until G1 (legal) and G2 (tax professional) sign off (`.practice`, `app.css:24`).
 - Privacy is the product: no outside host, no script, font or analytics from elsewhere, CSP `connect-src 'self'`, no inline scripts. Design may not add a request to another origin (`scripts/check.py` fails on it).
 - Interview language readable by a 5-year-old; no jargon without the bubble.

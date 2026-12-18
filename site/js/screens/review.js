@@ -1,7 +1,7 @@
 // "Check your answers": every visible question with its answer, in groups. A whole row is the Change link.
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers } from "../lib/answers.js";
-import { guide, stage, celebrate, announce, take } from "../lib/ui.js";
+import { guide, stage, announce, take } from "../lib/ui.js";
 import { t, longDate } from "../lib/i18n.js";
 import { status } from "../lib/saved.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered } from "../lib/interview.js";
@@ -39,7 +39,7 @@ export async function review() {
   const openedAt = savedDay(status.openedSavedAt);
   const groups = GROUPS.map((g) => ({ g, qs: rows.filter((q) => (q.group || "other") === g) })).filter((x) => x.qs.length);
   return h("section", { class: "review" },
-    done ? celebrate(stage(guide("cheer", 96, "pop"))) : null,
+    done ? stage(guide("cheer", 96, "")) : null,
     h("div", { class: "review-head" },
       done ? null : guide(open ? "think" : "happy", 64, ""),
       h("div", {},

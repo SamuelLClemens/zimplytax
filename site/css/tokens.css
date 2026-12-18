@@ -1,4 +1,4 @@
-/* Design tokens: bright and playful. Light first, dark under prefers-color-scheme.
+/* Design tokens: calm on money and tax screens, playful on the welcome and help screens (register B). Light first, dark under prefers-color-scheme.
    Text contrast 4.5:1 or better on its background; buttons 44 px tall or more. */
 :root {
   color-scheme: light dark;
@@ -18,7 +18,6 @@
   --sky: #4CC9F0;
   --coral: #FF7A59;
   --focus: #0A84FF;
-  --card-shadow: 0 6px 0 #EADFC8;
 
   --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fs-xs: 0.8125rem;
@@ -59,6 +58,5 @@
     --sun: #FFD166;
     --sun-ink: #2A1E00;
     --focus: #8CC8FF;
-    --card-shadow: 0 6px 0 #120E2A;
   }
 }

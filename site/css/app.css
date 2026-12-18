@@ -290,6 +290,13 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .field-error { color: var(--error); font-weight: 700; min-height: 1.5em; margin: 0 0 var(--sp-2); }
 .nav { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
 .nav .btn { width: 100%; max-width: 360px; }
+/* On a phone the Next button stays in reach on a long page: it sticks to the bottom edge of the form (ZT-D2). */
+@media (max-width: 40rem) {
+  html { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .question .nav { display: contents; }
+  .question .nav .btn { display: flex; position: sticky; z-index: 3; bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); margin: var(--sp-4) auto var(--sp-3); }
+  .question .link-row { justify-content: center; margin: 0 auto; }
+}
 .trip { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .trip-actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
 .cal-count { font-weight: 700; margin: var(--sp-2) 0; }

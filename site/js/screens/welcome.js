@@ -26,6 +26,7 @@ export function welcome() {
     h("h1", { tabindex: "-1" }, t("welcome.hi")),
     h("p", { class: "lead" }, t("welcome.lead")),
     slot,
+    h("p", {}, t("welcome.steps")),
     h("div", { class: "actions" },
       h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
       h("a", { class: "link", href: "#/save" }, t("welcome.saved"))),

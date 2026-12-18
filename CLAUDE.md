@@ -70,8 +70,8 @@ and a tax professional (G2) sign off, every screen shows "Practice version, not 
   address must answer again (notice, then redirect) before anyone is told to move; never change DNS
   without the owner's yes.
 - No em dashes anywhere (use a comma, colon, period or " - ").
-- Legal, disclaimer, liability, refund-promise and trademark questions go to Omer Hanegbi or
-  Omri Siri, never answered here. The practice banner stays until they sign off.
+- Legal, disclaimer, liability, refund-promise and trademark questions: the owner decides; Claude gives
+  no legal advice, presents neutral options. The practice banner stays until the owner signs off gates G1 and G2.
 - Owner steps (GitHub, Cloudflare, domain) are done by the owner, one tiny step per message with
   the exact link and field values. Claude never types or sees passwords or keys.
 

@@ -400,3 +400,41 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .draft-note { display: none; padding-top: var(--sp-2); border-top: 1px solid var(--sun-ink); } /* second banner: the top inset is already taken by the first */
 html[lang="he"] .draft-note { display: block; }
 html.wait-words [data-i18n] { visibility: hidden; } /* js/lang.js: Hebrew page whose words are still on the way; the space is kept */
+
+/* Wide screens (ZT-D3). From 1100 px the page uses more of the window; below it nothing here applies, and the wrapper
+   elements (.cols, .col, .groups, .hero-top, .q-main) are plain blocks, so the phone layout is the one it was.
+   Text lines stay near 65 characters (a column or a max-width in ch), never the whole wide area. */
+.sofar { display: none; }
+@media (min-width: 1100px) {
+  body:has(main .cols), body:has(main .groups) { --max: 1080px; }
+  body:has(main .hero-top), body:has(main .interview) { --max: 1040px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); align-items: start; }
+  .cols > .col > :first-child, .cols > .col > h2:first-child { margin-top: 0; }
+  .result .actions { margin-top: var(--sp-6); }
+
+  .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); align-items: start; }
+  .groups .answer-group:first-child h2 { margin-top: var(--sp-3); }
+
+  .hero-top { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--sp-6); align-items: center; text-align: start; }
+  .hero-top .guide { margin: 0; width: 220px; }
+  .hero-top .lead { max-width: 34em; }
+  .hero-top .actions { align-items: flex-start; }
+  .hero-top .btn.wide { max-width: 360px; }
+  .cards { margin-top: var(--sp-6); }
+
+  .interview { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: var(--sp-6); align-items: start; }
+  .interview .q-main { min-width: 0; }
+  .interview .q-main h1, .interview .q-main .lead, .interview .q-main .bubble.explain p, .interview .q-main .says { max-width: 36em; }
+  .interview .q-main .nav { align-items: flex-start; }
+  .interview .q-main .link-row { justify-content: flex-start; }
+  .sofar { display: block; position: sticky; top: var(--sp-4); max-height: calc(100dvh - 2 * var(--sp-4)); overflow-y: auto; margin-top: var(--sp-4);
+    background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+  .sofar h2 { font-size: var(--fs-m); margin: 0 0 var(--sp-2); }
+  .sofar-list { list-style: none; margin: 0; padding: 0; }
+  .sofar-list li + li { box-shadow: inset 0 1px 0 var(--line); }
+  .sofar-list a { display: grid; gap: 2px; min-height: 44px; padding: var(--sp-2) 0; color: var(--ink); text-decoration: none; }
+  .sofar-list strong { font-size: var(--fs-s); overflow-wrap: anywhere; }
+  .sofar-list span { color: var(--ink-soft); font-size: var(--fs-s); overflow-wrap: anywhere; }
+  .sofar-list a:hover strong { text-decoration: underline; }
+  .sofar .keys { font-size: var(--fs-xs); margin: var(--sp-3) 0 0; }
+}

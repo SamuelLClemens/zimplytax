@@ -106,6 +106,8 @@ export async function forms() {
   return h("section", { class: "result" },
     band,
     h("h1", { tabindex: "-1" }, t("forms.title")),
+    h("div", { class: "cols" },
+    h("div", { class: "col" },
     h("p", { class: "practice-note" }, t("forms.practice")),
     status, out,
     h("h2", {}, t("forms.blankTitle")),
@@ -116,7 +118,8 @@ export async function forms() {
       h("li", {}, t("forms.step2")),
       h("li", {}, t("forms.step3")),
       h("li", {}, t("forms.step4")),
-      h("li", {}, t("forms.step5"))),
+      h("li", {}, t("forms.step5")))),
+    h("div", { class: "col" },
     h("h2", {}, owed > 0 ? t("forms.whereOwe", { amount: money(owed) }) : t("forms.whereNone")),
     owed > 0 ? h("p", {}, t("forms.check_money")) : null,
     addressBlock(address(owed > 0 ? "charlotte" : "austin")),
@@ -125,6 +128,7 @@ export async function forms() {
     form8938Worksheet(answers, figures),
     h("section", { class: "panel", id: "keep-forms" },
       h("h2", {}, keepTitle()), h("p", {}, keepFormsIntro()),
-      h("a", { class: "btn", id: "keep-forms-go", href: "#/save" }, keepFormsButton())),
+      h("a", { class: "btn", id: "keep-forms-go", href: "#/save" }, keepFormsButton()))),
+    ),
     h("div", { class: "actions" }, h("a", { class: "link", href: "#/result" }, t("forms.back"))));
 }

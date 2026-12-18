@@ -47,9 +47,9 @@ export async function review() {
         h("p", { class: "lead" }, t("review.tap")))),
     openedAt ? h("p", { class: "note", role: "status", id: "opened-note" }, t("review.opened", { date: openedAt })) : null,
     done ? h("p", { class: "cheer-note" }, t("review.great")) : null,
-    groups.map(({ g, qs }) => h("section", { class: "answer-group" },
+    h("div", { class: "groups" }, groups.map(({ g, qs }) => h("section", { class: "answer-group" },
       h("h2", {}, t("review.group." + g)),
-      h("ul", { class: "answers" }, qs.map((q) => row(q, answers))))),
+      h("ul", { class: "answers" }, qs.map((q) => row(q, answers)))))),
     h("div", { class: "actions" },
       open ? h("a", { class: "btn wide", href: "#/interview/" + open.id + "?edit=1" }, t("review.open"))
         : h("a", { class: "btn wide", href: "#/result" }, t("review.show")),

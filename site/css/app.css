@@ -17,6 +17,7 @@ body {
 img { max-width: 100%; display: block; }
 a { color: var(--primary); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.text-in:focus-visible, .field input[type="date"]:focus-visible, .trip input[type="date"]:focus-visible, .cal-day:focus-visible { border-radius: var(--r-m); }
 
 .skip { position: absolute; inset-inline-start: -9999px; top: 0; }
 .skip:focus { inset-inline-start: var(--sp-4); top: var(--sp-4); background: var(--bg-2); padding: var(--sp-2) var(--sp-3); z-index: 10; }
@@ -224,7 +225,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 .choice:has(input:focus-visible) input { outline: none; }
 .cal-month h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-m); }
-.text-in[aria-invalid="true"] { border-color: var(--coral); }
+.text-in[aria-invalid="true"] { border-color: var(--error); }
 .update, .practice, .foot { padding-left: max(var(--sp-4), env(safe-area-inset-left)); padding-right: max(var(--sp-4), env(safe-area-inset-right)); }
 .update { width: calc(100% - 2 * var(--sp-4) - env(safe-area-inset-left) - env(safe-area-inset-right)); }
 @media (forced-colors: active) { .btn { border: 2px solid ButtonText; } .choice:has(input:checked) { outline: 3px solid Highlight; } }
@@ -274,7 +275,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .bubble.explain[hidden] { display: none; }
 .example { color: var(--ink-soft); font-style: italic; margin-bottom: 0; }
 .choices { border: 0; padding: 0; margin: 0 0 var(--sp-4); display: grid; gap: var(--sp-3); }
-.choice { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding: var(--sp-3) var(--sp-4); background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); cursor: pointer; }
+.choice { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding: var(--sp-3) var(--sp-4); background: var(--bg-2); border: 2px solid var(--control-border); border-radius: var(--r-m); cursor: pointer; }
 .choice:has(input:checked) { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 .choice input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; flex: none; margin: 0; border-radius: 50%; border: 3px solid var(--ink-soft); background: var(--bg); display: grid; place-content: center; cursor: pointer; }
 .choice input::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform 0.1s ease; }
@@ -282,12 +283,11 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .choice input:checked::before { transform: scale(1); }
 @media (forced-colors: active) { .choice input { border-color: ButtonText; } .choice input::before { background: Highlight; } }
 .field { display: grid; gap: var(--sp-2); font-weight: 700; margin-bottom: var(--sp-3); }
-.text-in, .field input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
+.text-in, .field input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--control-border); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
 .money-box { position: relative; display: block; }
 .money-sign { position: absolute; inset-inline-start: var(--sp-4); top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--ink-soft); pointer-events: none; }
 .money-box .text-in { padding-inline-start: calc(var(--sp-4) + 1.4em); }
-.field-error { color: #B3261E; font-weight: 700; min-height: 1.5em; margin: 0 0 var(--sp-2); }
-@media (prefers-color-scheme: dark) { .field-error { color: #FFB4A9; } }
+.field-error { color: var(--error); font-weight: 700; min-height: 1.5em; margin: 0 0 var(--sp-2); }
 .nav { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
 .nav .btn { width: 100%; max-width: 360px; }
 .trip { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-3); }
@@ -303,7 +303,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 @container (min-width: 27rem) { .cal-nav h2 { flex: 1 1 auto; order: 0; } }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .cal-wd { text-align: center; font-size: var(--fs-xs); color: var(--ink-soft); }
-.cal-day { font: inherit; font-size: var(--fs-s); min-height: 44px; border-radius: var(--r-s); border: 2px solid var(--line); background: var(--bg-2); color: var(--ink); cursor: pointer; padding: 0; }
+.cal-day { font: inherit; font-size: var(--fs-s); min-height: 44px; border-radius: var(--r-s); border: 2px solid var(--control-border); background: var(--bg-2); color: var(--ink); cursor: pointer; padding: 0; }
 .cal-day[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 800; }
 .acct { border: 2px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); background: var(--bg-2); }
 .acct legend { font-weight: 800; padding: 0 var(--sp-2); }
@@ -347,7 +347,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .alert-box h2, .note-box h2 { margin-top: var(--sp-2); }
 .lost-note { font-weight: 700; padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); border: 2px solid var(--sky); border-radius: var(--r-m); }
 .trip label { display: grid; gap: var(--sp-2); font-weight: 700; }
-.trip input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
+.trip input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--control-border); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
 
 /* W-2 photo helper (T6) */
 .photo-help { margin: var(--sp-3) 0; }

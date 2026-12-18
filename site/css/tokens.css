@@ -7,6 +7,8 @@
   --ink: #241E45;
   --ink-soft: #57507A;
   --line: #EADFC8;
+  --control-border: #8A7F63;
+  --error: #B3261E;
   --primary: #5B3CF0;
   --primary-ink: #FFFFFF;
   --primary-press: #4729D6;
@@ -49,6 +51,8 @@
     --ink: #F4F1FF;
     --ink-soft: #C3BCE8;
     --line: #3A3370;
+    --control-border: #8479C8;
+    --error: #FFB4A9;
     --primary: #A898FF;
     --primary-ink: #160F3A;
     --primary-press: #C2B7FF;

@@ -2,7 +2,7 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers, setAnswer } from "../lib/answers.js";
 import { markClean, markDirty } from "../lib/dirty.js";
-import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible, pageOf } from "../lib/interview.js";
+import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible, pageOf, isAnswered, describeAnswer } from "../lib/interview.js";
 import { buildCalendar } from "../lib/calendar.js";
 import { buildAccounts } from "../lib/accounts.js";
 import { guide, setMood, raise, announce } from "../lib/ui.js";
@@ -172,10 +172,27 @@ export async function interview(params) {
   const photo = members.some((m) => m.id === "wages")
     ? h("p", { class: "photo-help" }, h("a", { class: "btn small ghost", href: "#/w2?new=1" }, t("interview.photo"))) : null;
   return h("section", { class: "interview" },
-    trail(mascot, where),
-    says,
-    h("h1", { tabindex: "-1", id: shared ? "page-title" : "q-title" }, shared ? t("page." + page.name + ".title") : q.title),
-    shared ? h("p", { class: "lead small" }, t("page." + page.name + ".lead")) : explainBlock(q, onToggle),
-    photo,
-    form);
+    h("div", { class: "q-main" },
+      trail(mascot, where),
+      says,
+      h("h1", { tabindex: "-1", id: shared ? "page-title" : "q-title" }, shared ? t("page." + page.name + ".title") : q.title),
+      shared ? h("p", { class: "lead small" }, t("page." + page.name + ".lead")) : explainBlock(q, onToggle),
+      photo,
+      form),
+    sideNotes(graph, answers, members));
+}
+
+// Wide screens only (css/app.css hides it below 1100 px): what the person has answered so far, each a link to change it,
+// and the keys that work. Pure reading of the stored answers; it changes nothing.
+function sideNotes(graph, answers, members) {
+  const here = new Set(members.map((m) => m.id));
+  const done = visibleQuestions(graph, answers).filter((x) => x.type !== "info" && !here.has(x.id) && isAnswered(x, answers));
+  return h("aside", { class: "sofar", "aria-labelledby": "sofar-title" },
+    h("h2", { id: "sofar-title" }, t("interview.sofar.title")),
+    done.length
+      ? h("ul", { class: "sofar-list" }, done.map((x) => h("li", {},
+          h("a", { href: "#/interview/" + x.id + "?edit=1", "aria-label": t("review.change", { name: x.title }) },
+            h("strong", {}, x.short || x.title), h("span", {}, describeAnswer(x, answers))))))
+      : h("p", { class: "note" }, t("interview.sofar.none")),
+    h("p", { class: "keys note" }, t("interview.keys")));
 }

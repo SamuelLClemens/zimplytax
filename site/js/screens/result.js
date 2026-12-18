@@ -2,7 +2,7 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary, isVisible } from "../lib/interview.js";
-import { guide, stage, celebrate, once, announce } from "../lib/ui.js";
+import { guide, stage, once, announce } from "../lib/ui.js";
 import { failed } from "./failed.js";
 import { optimize } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
@@ -76,8 +76,9 @@ export async function result() {
   const fbar = fbarSummary(answers.accounts);
   const stateQ = graph.questions.find((q) => q.id === "stateNote");
   const first = once("result");
-  const band = stage(guide(win.net >= 0 ? "cheer" : "calm", 120, first ? "pop" : "bob"));
-  if (first) { celebrate(band); announce(t("result.ready")); }
+  // Money screens are calm (owner decision, register B): the guide stays, still, with no paper and no bounce.
+  const band = stage(guide(win.net >= 0 ? "cheer" : "calm", 120, ""));
+  if (first) announce(t("result.ready"));
   return h("section", { class: "result" },
     band,
     h("h1", { tabindex: "-1" }, t("result.title")),

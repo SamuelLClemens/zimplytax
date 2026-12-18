@@ -1,8 +1,8 @@
 """ZT-HONEST proof: what the app says about progress, the result and its certainty is true and readable.
 Two invented persons (a full year in Israel; moved to Israel on June 30) answer every question, at 375 and 1440 px in
 English and at 375 px in Hebrew. Checks: the same "of 5" on every page, the part and the bar never go back; each reason
-once on the result, with a working link to the period question; a tie is said as "the same amount"; confetti stays in the
-band of the guide and is gone on the next screen; the coral frame only for things to do or check; readable colours in
+once on the result, with a working link to the period question; a tie is said as "the same amount"; the result is calm
+(no confetti, the guide stands still in its band, register B); the coral frame only for things to do or check; readable colours in
 light and dark; no sideways scroll; taps 44 px. Screenshots of the result in light and dark.
 Usage: python3 -I scripts/verify_honest.py <site_dir> <out_dir>   (needs the tool sandbox off)"""
 import json, re, subprocess, sys
@@ -107,8 +107,8 @@ try:
             c.value("location.hash='#/result'"); settle()
             c.wait_for("!!document.querySelector('#view .opt')", 30)
             p = json.loads(c.value(PARTY))
-            ok(f"{tag}: confetti plays, all 18 pieces in the band", p["pieces"] == 18 and p["inBand"] == 18, p)
-            ok(f"{tag}: the band clips them, holds no words and does not touch the heading", p["clip"] in ("hidden", "clip") and not p["words"] and p["apart"], p)
+            ok(f"{tag}: the result is calm: no confetti, the guide stands still", p["pieces"] == 0 and p["inBand"] == 0 and c.value("getComputedStyle(document.querySelector('#view .stage img.guide')).animationName") == "none", p)
+            ok(f"{tag}: the band holds no words and does not touch the heading", p["clip"] in ("hidden", "clip") and not p["words"] and p["apart"], p)
             shot(c, OUT / f"party-{name}-{lang}-{w}.png", w, hgt)
             c.value("location.hash='#/review'"); settle()
             ok(f"{tag}: no confetti on the next screen", c.value("document.querySelectorAll('.confetti').length") == 0)

@@ -5,7 +5,7 @@ import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, fbarSummary, effectiveTest } from "../lib/interview.js";
 import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { optimize } from "../tax/optimize.js";
-import { guide, setMood, stage, celebrate } from "../lib/ui.js";
+import { guide, setMood, stage } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import { buildPdfs } from "../forms/fill.js";
 import { keepTitle, keepFormsIntro, keepFormsButton } from "../lib/keep.js";
@@ -82,7 +82,7 @@ export async function forms() {
   const owed = option.result.lines["37"];
   const status = h("p", { role: "status", class: "cal-count" }, t("forms.filling"));
   const out = h("div", {});
-  const mascot = guide("think", 96, "bob");
+  const mascot = guide("think", 96, "");
   const band = stage(mascot);
   const fbar = fbarSummary(answers.accounts);
   const blank = h("ul", { class: "list" }, blankItems([]).map((b) => h("li", {}, b)));
@@ -91,7 +91,7 @@ export async function forms() {
       const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures,
         maps: await (await fetch("data/form-maps.json")).json() });
       const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
-      setMood(mascot, "cheer"); mascot.classList.remove("bob"); mascot.classList.add("pop"); celebrate(band);
+      setMood(mascot, "cheer");
       blank.replaceChildren(...blankItems(res.forms.map((f) => f.id)).map((b) => h("li", {}, b)));
       status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
       out.append(

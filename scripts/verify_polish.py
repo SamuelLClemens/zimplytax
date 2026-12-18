@@ -1,8 +1,8 @@
 """T9 proof: fun and polish, in headless Chrome at 375 and 1440 px, in light and dark, on every screen.
 Per screen: no sideways scroll, taps 44 px or more, text contrast (4.5:1, 3:1 for large text), every control has a
 name, ids are unique, headings do not skip a level, the heading takes focus, and a keyboard Tab walk follows the
-page order with a visible focus ring on every stop. Plus: guide moods, celebrations (and none under
-prefers-reduced-motion), safe-area insets (top 47, bottom 34, sides 44), the Lock button on #/save, no console
+page order with a visible focus ring on every stop. Plus: guide moods, calm money screens (no confetti or
+bounce on result and review, register B), no loops under prefers-reduced-motion, safe-area insets (top 47, bottom 34, sides 44), the Lock button on #/save, no console
 errors, and every request same-origin. Screenshots go to OUT.
 Usage: python3 -I scripts/verify_polish.py <repo_root> <out_dir>   (needs the tool sandbox off)"""
 import json, subprocess, sys
@@ -279,13 +279,14 @@ try:
                and (c.value("getComputedStyle(document.body).backgroundColor") == "rgb(27, 22, 56)") == (scheme == "dark"))
             seeded = c.value(SEED, wait=True)
             ok(f"{tag}: invented person seeded", seeded == "ok", seeded)
-            # the result is the celebration screen: look at it first, while the confetti falls
+            # the result is a money screen: calm (register B), the guide cheers but stands still, no confetti
             go("#/result", 350)
-            ok(f"{tag}: result celebrates once (confetti, cheer mood)", c.value("document.querySelectorAll('.confetti i').length") == 18
-               and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer")
+            ok(f"{tag}: result is calm (cheer mood, no confetti, no bounce)", c.value("document.querySelectorAll('.confetti').length") == 0
+               and c.value("document.querySelector('#view img.guide').dataset.mood") == "cheer"
+               and c.value("getComputedStyle(document.querySelector('#view img.guide')).animationName") == "none")
             shot(c, OUT / f"celebrate-{w}-{scheme}.png", w, hgt)
             go("#/review", 300); go("#/result", 400)
-            ok(f"{tag}: a second visit does not celebrate again", c.value("document.querySelectorAll('.confetti').length") <= 1 and c.value("document.querySelector('#view img.guide').classList.contains('pop')") is False)
+            ok(f"{tag}: a second visit is just as calm", c.value("document.querySelectorAll('.confetti').length") == 0 and c.value("getComputedStyle(document.querySelector('#view img.guide')).animationName") == "none")
             hold_still()
             for name, hash_ in SCREENS:
                 go(hash_, 700 if name in ("result", "w2") else 500)
@@ -324,19 +325,16 @@ try:
             c.wait_for("location.hash === '#/interview/status' && !!document.querySelector('fieldset.choices')", 10)
             ok(f"{tag}: radio group fieldset has an accessible name", c.value("document.querySelector('fieldset.choices').getAttribute('aria-labelledby')") == "q-title")
 
-            # finishing the questions: last question submitted -> review celebrates
+            # finishing the questions: last question submitted -> review says so, calmly (no confetti)
             last = c.value("""(async () => { const A = await import('./js/lib/answers.js'), I = await import('./js/lib/interview.js');
                 const g = await A.loadGraph(); const v = I.visibleQuestions(g, A.getAnswers()); return v[v.length - 1].id; })()""", wait=True)
             go("#/interview/" + str(last), 500)
-            c.wait_for("document.querySelectorAll('.confetti').length === 0", 20)   # a burst from an earlier screen lives 3.2 s
-            # The burst lives 3.2 s and a slow runner can stall the page longer than that, so polling can miss it:
-            # an observer inside the page records the moment it is added.
-            c.value("window.__conf = null; new MutationObserver((m, o) => { const b = document.querySelector('.confetti'); if (b && b.querySelectorAll('i').length === 18) { window.__conf = { hash: location.hash }; o.disconnect(); } }).observe(document.body, { childList: true, subtree: true })")
+            # An observer inside the page would record any burst of paper, even one that left before a poll.
+            c.value("window.__conf = null; new MutationObserver((m, o) => { if (document.querySelector('.confetti')) { window.__conf = { hash: location.hash }; o.disconnect(); } }).observe(document.body, { childList: true, subtree: true })")
             c.value("document.querySelector('form.question').requestSubmit()")
-            c.wait_for("!!window.__conf", 60)
             celebrated = c.wait_for("location.hash === '#/review' && document.querySelector('#view img.guide').dataset.mood === 'cheer' && document.querySelector('h1').textContent.includes('answered everything') && (document.getElementById('announce').textContent || '').includes('answered')", 30) \
-                and c.value("!!window.__conf")
-            ok(f"{tag}: finishing the questions celebrates on the review screen", celebrated,
+                and c.value("!window.__conf && document.querySelectorAll('.confetti').length === 0")
+            ok(f"{tag}: finishing the questions is said on the review screen, calmly", celebrated,
                c.value("[location.hash, document.querySelectorAll('.confetti i').length, document.querySelectorAll('.confetti').length, document.querySelector('#view img.guide').dataset.mood, document.querySelector('h1').textContent]"))
             ok(f"{tag}: the announcement region says so", "answered" in (c.value("document.getElementById('announce').textContent") or ""))
             shot(c, OUT / f"finished-{w}-{scheme}.png", w, hgt)
@@ -347,8 +345,8 @@ try:
             ok(f"{tag}: reduced motion stops the guide bobbing", c.value("getComputedStyle(document.querySelector('#view img.guide')).animationName") == "none")
             go("#/interview/" + str(last), 400)
             c.value("document.querySelector('form.question').requestSubmit()"); c.wait_for("location.hash === '#/review'", 15); frame()
-            vis = c.value("(()=>{const b=document.querySelector('.confetti'); return b ? getComputedStyle(b).display : 'none'})()")
-            ok(f"{tag}: reduced motion hides the confetti", vis == "none", vis)
+            ok(f"{tag}: reduced motion: no confetti, the guide still", c.value("document.querySelectorAll('.confetti').length") == 0
+               and c.value("getComputedStyle(document.querySelector('#view img.guide')).animationName") == "none")
             ok(f"{tag}: reduced motion shortens transitions", float(c.value("parseFloat(getComputedStyle(document.querySelector('a.btn, .btn') || document.body).transitionDuration) || 0")) <= 0.001)
             media(scheme)
 

@@ -19,15 +19,15 @@ Source of values: `site/css/tokens.css` (never write a new hex, size or radius i
 
 | Area | Decision |
 |---|---|
-| Look | Bright and playful, one guide character (the bear), never a second mascot. Light first, dark under `prefers-color-scheme`, both complete. |
-| Page and surfaces | `--bg` cream #FFF6E5 (dark #1B1638), `--bg-2` white (dark #262050). Card shadow is a hard offset with no blur. |
+| Look | Register B (owner, 2026-12-18): calm on money and tax screens, playful only on welcome and help (`.hero`). One guide character (the bear), never a second mascot. Light first, dark under `prefers-color-scheme`, both complete. |
+| Page and surfaces | `--bg` cream #FFF6E5 (dark #1B1638), `--bg-2` white (dark #262050). Flat surfaces with a 1 px `--line` edge; no hard card shadow (ZT-D4). |
 | Text | `--ink` #241E45, `--ink-soft` #57507A (dark #F4F1FF, #C3BCE8). |
 | Action colour | One only: `--primary` #5B3CF0 (dark #A898FF). One filled `.btn` per screen; secondary actions are `.ghost` or `.link`. |
 | Accents | `--sun`, `--mint`, `--sky`, `--coral` for decoration, progress, highlights. Coral frames (`.alert-box`) only for what the person must do or check; everything else is `.note-box` (sky). |
 | Focus | `--focus` #0A84FF (dark #8CC8FF); ring visible on every Tab stop (14 of 14 measured). |
 | Type | One family `--font` (ui-rounded, system stack, no web font). Body 17 px, smallest text 13 px, line height 1.5. |
 | Spacing, radius, touch | `--sp-1..7` = 4 to 48 px; column `--max` 760 px; radius 10, 18, 28, pill; `--tap` 48 px, every target 44 px or more. |
-| Motion | Short and physical; confetti only inside the guide band `.stage`; reduced motion removes it. Any new motion needs a reduced-motion rule. |
+| Motion | Short and physical, on the welcome and help screens only (guide `bob`, button press); no confetti anywhere (ZT-D4). Any new motion needs a reduced-motion rule. |
 | Contrast | 4.5:1 or better on readable text; measured lowest 4.98 light, 6.12 dark. `forced-colors` handled. |
 | Copy | Simple enough for a 5-year-old, short sentences, one idea per screen, an "explain it to me" bubble on every question, errors name the problem and the way out. All visible text lives in `site/data/i18n/<lang>.json`, never hard-coded. |
 | Languages | Target: English, Spanish, French, German, Russian, Chinese, Arabic (RTL), machine translation flagged. Built today: `en` and `he` only (Hebrew is an unread machine draft behind `?lang=he`, `docs/hebrew.md`). Use logical properties so RTL needs no rewrite. |

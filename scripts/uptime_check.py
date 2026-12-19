@@ -2,7 +2,7 @@
 """Uptime check of the live ZimplyTax site (slice ZT-P9).
 
 Fetches the start page and the release manifest and checks that each answers HTTP 200 with the
-expected content. Each fetch is tried up to ATTEMPTS times so one network blip does not open an
+expected content, then reads (HEAD, no body) the security and Cache-Control headers that site/_headers promises. Each fetch is tried up to ATTEMPTS times so one network blip does not open an
 issue. Uses only the Python standard library and sends no cookies, no identifiers and no body.
 
 Usage: python3 scripts/uptime_check.py [BASE_URL] [--report FILE]
@@ -28,6 +28,54 @@ def fetch(url, timeout=TIMEOUT_SECONDS):
         return e.code, ""
     except Exception as e:  # DNS failure, timeout, TLS error
         return 0, type(e).__name__
+
+
+def fetch_headers(url, timeout=TIMEOUT_SECONDS):
+    """Read-only HEAD request. Return (status, {lowercase name: value}). Status 0 means no answer. Never raises."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "zimplytax-uptime-check"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, {k.lower(): v for k, v in r.getheaders()}
+    except urllib.error.HTTPError as e:
+        return e.code, {}
+    except Exception:
+        return 0, {}
+
+
+# Live header rules (ZT-D6): what site/_headers promises. Each entry: path, header, substring that must be present.
+HEADER_RULES = (
+    ("", "x-frame-options", "DENY"),
+    ("", "content-security-policy", "connect-src 'self'"),
+    ("", "strict-transport-security", "max-age="),
+    ("", "cache-control", "no-cache"),
+    ("sw.js", "cache-control", "no-cache"),
+    ("asset-manifest.json", "cache-control", "no-cache"),
+)
+
+
+def judge_headers(status, headers, header, needle):
+    if status != 200:
+        return None   # the page checks above already report an answer that is not 200
+    if needle not in headers.get(header, ""):
+        return f"header {header} lacks '{needle}' (has: {headers.get(header, 'nothing')[:80]})"
+    return None
+
+
+def check_headers(base, attempts=ATTEMPTS, pause=PAUSE_SECONDS):
+    failures, seen = [], {}
+    for path, header, needle in HEADER_RULES:
+        problem = "no attempt made"
+        for n in range(attempts):
+            if path not in seen or n:
+                seen[path] = fetch_headers(base + path)
+            problem = judge_headers(*seen[path], header, needle)
+            if problem is None:
+                break
+            if n + 1 < attempts:
+                time.sleep(pause)
+        if problem:
+            failures.append(f"{problem} ({base + path})")
+    return failures
 
 
 def judge_start_page(status, body):
@@ -74,6 +122,8 @@ def check_site(base, attempts=ATTEMPTS, pause=PAUSE_SECONDS):
         problem = run_check(base + path, judge, attempts, pause)
         if problem:
             failures.append(f"{problem} ({base + path})")
+    if not failures:   # header rules only when both files answered, so one outage gives one report
+        failures += check_headers(base, attempts, pause)
     return failures
 
 
@@ -86,7 +136,7 @@ def main(argv):
         del args[i:i + 2]
     base = args[0] if args else DEFAULT_BASE
     failures = check_site(base)
-    text = "ok: start page and release manifest answer correctly\n" if not failures else \
+    text = "ok: start page and release manifest answer correctly, headers as promised\n" if not failures else \
         "FAIL:\n" + "".join(f"- {f}\n" for f in failures)
     sys.stdout.write(text)
     if report:

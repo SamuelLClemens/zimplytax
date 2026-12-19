@@ -13,6 +13,16 @@ STATE = {"mode": "good"}
 
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_HEAD(self):
+        mode = STATE["mode"]
+        self.send_response(200)
+        if mode != "noheaders":
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy", "default-src 'self'; connect-src 'self'")
+            self.send_header("Strict-Transport-Security", "max-age=15552000")
+            self.send_header("Cache-Control", "public, max-age=31536000" if mode == "longcache" and self.path != "/js/x" else "no-cache")
+        self.end_headers()
+
     def do_GET(self):
         mode = STATE["mode"]
         if mode == "down":
@@ -44,7 +54,12 @@ def check(mode):
 expect("healthy site gives no failures", check("good") == [])
 f = check("down")
 expect("HTTP 503 fails both checks", len(f) == 2 and "503" in f[0])
+f = check("noheaders")
+expect("missing security headers fail, one line each", len(f) == 6 and any("x-frame-options" in x for x in f))
+f = check("longcache")
+expect("a cacheable start page, worker and manifest fail", len(f) == 3 and all("cache-control" in x for x in f))
 expect("wrong page content fails the start page only", len(check("wrongpage")) == 1)
+expect("header rules are skipped when the page itself failed", len(check("down")) == 2)
 expect("invalid manifest JSON fails", any("not valid JSON" in x for x in check("badmanifest")))
 expect("missing manifest (404) fails", any("404" in x for x in check("nomanifest")))
 expect("manifest without version is rejected", uc.judge_manifest(200, '{"files":{"index.html":"a","sw.js":"b"}}') is not None)

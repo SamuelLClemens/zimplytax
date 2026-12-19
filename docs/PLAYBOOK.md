@@ -54,6 +54,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - IRS PDF field names change yearly: field maps come from the real final PDFs.
 - Updates never reload while a field holds unsaved text.
 - 2026-12-19: Tax slices list edge cases: tax-year rollover, rounding, missing or partial income, any figure without a source link. Before launch run /security-review; keep entered financial data out of logs, URLs and analytics. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
+- 2026-12-20: `scripts/headers_server.py` now applies every path block of `site/_headers` (Cache-Control rules). Speed: `scripts/measure_vitals.py A B 5`, interleaved, quote medians with noise. Details: `docs/performance-delivery.md`.
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.

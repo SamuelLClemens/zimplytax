@@ -10,6 +10,9 @@
 # Strict-Transport-Security: 180 days, this host only. Permissions-Policy: the app uses none of these features.
 # Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy: no other site gets a handle on the window or loads
 # these files (same-site keeps zimpost.com able to show the icon).
+# Cache-Control (ZT-D6): the files that name the release are always revalidated, so a new release is seen at once; the
+# vendor folders carry their version in the path and are pinned by SHA256SUMS, so they may be kept for a year.
+# Every other file keeps the Pages default (revalidate with the ETag). The service worker fetches with cache: reload.
 /*
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
@@ -19,3 +22,18 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-site
   ! Access-Control-Allow-Origin
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/asset-manifest.json
+  Cache-Control: no-cache
+
+/js/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

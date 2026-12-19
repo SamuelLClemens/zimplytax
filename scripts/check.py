@@ -230,6 +230,50 @@ def check_i18n_parity():
     import check_i18n
     return check_i18n.check_i18n_parity()
 
+# ZT-D6: the first visit downloads every precached file, so growth is a decision, not an accident.
+BUDGET = {   # bytes, measured 2026-12-20: precache 1,749 KB, app.css 26 KB, index.html 7 KB; about 15 percent headroom
+    "precache total": 2_000_000,
+    "site/css/app.css": 32_000,
+    "site/css/tokens.css": 4_000,
+    "site/index.html": 12_000,
+    "one form PDF": 320_000,
+}
+
+def check_budget():
+    """Size budget: the shell the service worker precaches (vendor folders are lazy and excluded)."""
+    spec = importlib.util.spec_from_file_location("build_manifest", ROOT / "scripts" / "build-manifest.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    errs, total = [], 0
+    for f in mod.files():
+        n = f.stat().st_size
+        total += n
+        if f.suffix == ".pdf" and n > BUDGET["one form PDF"]:
+            errs.append(f"{rel(f)}: {n} bytes > {BUDGET['one form PDF']} (one form PDF); raise the budget in scripts/check.py only with a reason")
+        if rel(f) in BUDGET and n > BUDGET[rel(f)]:
+            errs.append(f"{rel(f)}: {n} bytes > budget {BUDGET[rel(f)]}; raise it in scripts/check.py only with a reason")
+    if total > BUDGET["precache total"]:
+        errs.append(f"precached files total {total} bytes > budget {BUDGET['precache total']} (first visit download)")
+    return errs
+
+def check_cache_rules():
+    """ZT-D6: site/_headers keeps the Cache-Control rules; nothing outside the versioned vendor folders is immutable."""
+    text = (SITE / "_headers").read_text(encoding="utf-8")
+    blocks, cur = {}, None
+    for raw in text.splitlines():
+        if raw[:1] == "/":
+            cur = raw.strip(); blocks[cur] = []
+        elif cur and raw.strip() and not raw.strip().startswith("#"):
+            blocks[cur].append(raw.strip())
+    errs = []
+    for path in ("/", "/index.html", "/sw.js", "/asset-manifest.json"):
+        if "Cache-Control: no-cache" not in blocks.get(path, []):
+            errs.append(f"site/_headers: {path} must send Cache-Control: no-cache (a new release must be seen at once)")
+    for path, lines in blocks.items():
+        if any("immutable" in l for l in lines) and not path.startswith("/js/vendor/"):
+            errs.append(f"site/_headers: {path} is immutable; only the versioned /js/vendor/ folders may be")
+    return errs
+
 EAGER_OK = {"welcome", "privacy", "failed"}   # the first screen, the not-found page and the error page
 
 def check_lazy():
@@ -243,7 +287,8 @@ def check_lazy():
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("bytes", check_bytes),
           ("manifest", check_manifest), ("network", check_network), ("dashes", check_dashes), ("discovery", check_discovery),
-          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity), ("lazy", check_lazy)]
+          ("vendor", check_vendor), ("strings", check_strings), ("i18n-parity", check_i18n_parity), ("lazy", check_lazy),
+          ("budget", check_budget), ("cache-rules", check_cache_rules)]
 
 def main():
     failed = 0

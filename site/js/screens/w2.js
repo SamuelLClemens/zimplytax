@@ -90,6 +90,7 @@ export function w2(params) {
     const total = sumW2s([...confirmed, mine]);
     show(
       h("h1", { tabindex: "-1" }, t("w2.looksRight")),
+      h("p", { class: "note" }, t("w2.checkLines")),
       h("ul", { class: "answers" }, W2_BOXES.map((b) => h("li", { class: "answer-row" },
         h("div", {}, h("strong", {}, t("w2.boxName", { box: b.box, name: t(b.nameKey) })), h("span", {}, money(total[b.answer]))),
         h("button", { type: "button", class: "btn small ghost", "aria-label": t("w2.changeBox", { box: b.box }), onclick: () => boxStep(cur, W2_BOXES.indexOf(b)) }, t("w2.change"))))),

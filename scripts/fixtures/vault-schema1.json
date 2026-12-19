@@ -1,0 +1,12 @@
+{
+ "note": "Frozen schema 1 saved copy. Invented answers, throwaway passcode. Never regenerate: it proves a copy saved by an old release still opens. Passcode and answers are in scripts/test_vault_fixture.js.",
+ "envelope": {
+  "app": "zimplytax",
+  "v": 1,
+  "kdf": "PBKDF2-SHA256",
+  "iter": 600000,
+  "salt": "cVdrcALast/oG2ngNUr5gA==",
+  "iv": "jx6lziOVCnrL85Nd",
+  "ct": "1btkxL/sGNvYIM/WZ18P5e7HT1cpOgThal0z+KZ602Vx72LqOba5R4sOCof4mAmLthAmIzIbVWP+i1vyFnogC6c+Plu8XFV50hoF+j+xIO6WqKShjnjbTHLc0C7LE2LK2Awcef2WimvMV1BONhSm7MCpdwfHTNz//lubXWS+3b+GsFQ+DTNGb+boOrG9hdTHuMi5QuxPxywEj8OoFG4TQw=="
+ }
+}

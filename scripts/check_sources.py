@@ -102,6 +102,8 @@ def check(register, figures, en, he):
                 errs.append(f"{rid}: {len(set(hosts))} publishers, {need} needed, and no label")
             if not r.get("reason"):
                 errs.append(f"{rid}: fewer than {need} publishers and no reason")
+            elif len(r["reason"].strip()) < 30:
+                errs.append(f"{rid}: the reason is too short to be a plain reason")
         if r.get("label"):
             for lang, words in (("en", en), ("he", he)):
                 if not words.get(r["label"], "").startswith(LABEL):

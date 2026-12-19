@@ -1,5 +1,5 @@
 {
- "version": "395358a646",
+ "version": "29afe16cdf",
  "files": {
   "index.html": "6cf8fc379262afc02baa41e61578577210c6b333131abd4defae165c31d661e5",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -40,7 +40,7 @@
   "js/screens/result.js": "dd90117dc5b8ebb4c5672ff9d8b9ce97bbb2a10570b956116ff143067f9856b0",
   "js/screens/review.js": "6541248b3addf05a3e0de22d5ddb8db2ec03256fee6dcc5bbf8d7c5684225635",
   "js/screens/save.js": "20c8dd1f890401b4cd52e26c1de098296f135fe77f265feab9ae5153dc55977d",
-  "js/screens/w2.js": "3be04fafd31093ffff651aeb008aa680889c762cd65cf2fd721b3460c38856cc",
+  "js/screens/w2.js": "e0f4dd261220a3cd59fbce70dfa5fc65a7e310ac4853beade404df81ba6ffc8f",
   "js/screens/welcome.js": "9519c4b98c06daea58fe8125c66cf63a8613895553dd0bb251d16e36f9561aa4",
   "js/tax/federal.js": "23f8e41fcb38e4bfd75e6d37f5c5dee977ad7fd6b4e1aaafa508aa24b9e4851d",
   "js/tax/feie.js": "3251b60802847bf39438ca5f43e17b41136fd931a1ea7cc2fbda4d85000da5fe",
@@ -50,8 +50,8 @@
   "js/tax/period.js": "6a6fce2ef595ced147e265303d9b478c85a47c1e75527f6d323c39e2233779fd",
   "js/tax/tax-function.js": "3c587a86c700168bed4f19751ff9a5aa3474fc17551e5f48ae8e7f3e63401d3e",
   "data/form-maps.json": "d10a88e649dd9dd15a627a39beaf45f04bae354a7df522899da18af27125fd0c",
-  "data/i18n/en.json": "3bf64e72e966a07a3c7520320a89d70fd2d44da7f195ec24b74b023ae62b85da",
-  "data/i18n/he.json": "e95ffe7e991e7cba9956c9a1a8d82d5c28339f1bb57341652e7ab1ae7323ad73",
+  "data/i18n/en.json": "2daff2ae1a7c8d1c2072728bd5b369028c52a4bd087cdf27214c3357979dc4b1",
+  "data/i18n/he.json": "06f0fade00e9c4d974f2e4ce34d5f2c097b3c4e2ade6783cb2fdeaeff2726e71",
   "data/interview.json": "2bdad5598a6afc7e98195fe8066240ea6b8a9fdb4e5c4bc00d994cbc8b0bd746",
   "data/tax-2026.json": "220d920bdb797178aabf7812ee7fb4dd0a38e6c8ea3ec823dd66c117b57477e9",
   "forms/2026/f1040.pdf": "b9c7d6f6027374fdd5dc4688bd9c8b1098084fabe719910aa2607c8e897ee2ef",

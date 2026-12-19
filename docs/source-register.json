@@ -101,7 +101,7 @@
     "IRS": "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf"
    },
    "label": "flag.TAX_TABLE_2026_INFERRED",
-   "reason": "Only IRS Publication 1040 (2026) prints the 2026 table. All 2,062 rows agree with the rule."
+   "reason": "Only IRS Publication 1040 (2026) prints the 2026 table. All 2,062 rows agree with the rule. ZT-D5 (2026-12-20): no second publisher of the full 2026 table found; the label stays."
   },
   {
    "id": "ctc",
@@ -227,7 +227,7 @@
     "IRS": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf"
    },
    "label": "flag.HOUSING_CITY_LIMIT_ESTIMATED",
-   "reason": "Notice 2026-25 is the only document found that lists the Israeli cities."
+   "reason": "Notice 2026-25 is the only document found that lists the Israeli cities. ZT-D5 (2026-12-20) looked at the KPMG, Bloomberg Tax, Law360, Orbitax and Tax Notes coverage: none printed the three Israeli amounts in a page that could be read, so the count stays at one publisher."
   },
   {
    "id": "presence-test",

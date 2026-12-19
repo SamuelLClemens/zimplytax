@@ -48,6 +48,8 @@ def drop_label(lang):
 
 case("the real files pass", None)
 case("two publishers and no label", "2 publishers, 3 needed, and no label", two_left)
+case("a one-word reason is not a reason", "the reason is too short",
+     lambda reg, figs, en, he: row(reg, "housing-israel").__setitem__("reason", "none"))
 case("three pages of one publisher count once", "1 publishers, 3 needed", same_site)
 case("new figure without a row", "scheduleB.newFigure: figure without a row",
      lambda reg, figs, en, he: figs["scheduleB"].__setitem__("newFigure", {"value": 5, "source": "x"}))

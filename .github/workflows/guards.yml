@@ -91,6 +91,9 @@ jobs:
       - name: Calendar file test (ZT-RETURN)
         if: ${{ always() }}
         run: node scripts/test_ics.js
+      - name: Vault migration fixture test (ZT-D5)
+        if: ${{ always() }}
+        run: node scripts/test_vault_fixture.js
       - name: Source register guard and its test (ZT-HONEST)
         if: ${{ always() }}
         run: |

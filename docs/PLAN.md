@@ -484,7 +484,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
 - **ZT-CALM** (second audit): no confetti on an amount to pay (`result.js:80`, done in ZT-D4: no confetti on any screen); the Explain "?" fits its circle at 200% text; the forms page keeps room for the download box (shift 0.109); plus the delete button and footer date below.
-- **ZT-DESIGN2 (2026-12-20, NOT merged):** start page rebuilt as variant C (drawn sample form beside the guide, three checked facts, no benefit cards). Fresh critic: current page 72, built page 78 twice (target 85). Branch `feat/zt-design2` kept locally, not pushed (private repo, Actions minutes). Open: owner decides whether to ship at 78 or run another round; new English line "Your filled form, ready to print and sign" and its machine Hebrew need the owner.
+- **ZT-DESIGN2 (2026-12-20, PR 126):** start page is a drawn sample form beside the guide, no benefit cards. Critic 78 (page before: 72); the owner chose to ship at 78.
 - **ZT-ONE** (second audit): the W-2 page asks one amount at a time.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
 - `/.well-known/security.txt` (contact address: owner).

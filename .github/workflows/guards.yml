@@ -122,7 +122,8 @@ jobs:
       - name: Every proof serves the real headers (CSP included)
         run: |
           # A proof that serves the files with a plain http.server would not see the Content-Security-Policy.
-          if grep -n "http\.server" scripts/verify_*.py | grep -v "^scripts/verify_errors.py\|^scripts/verify_estimated.py"; then
+          # verify_privacy.py is excluded: its http.server is the canary (a second origin that must see zero requests); it serves the site through headers_server.py.
+          if grep -n "http\.server" scripts/verify_*.py | grep -v "^scripts/verify_errors.py\|^scripts/verify_estimated.py\|^scripts/verify_privacy.py"; then
             echo "a proof serves without scripts/headers_server.py" >&2; exit 1
           fi
       - name: Wait helper survives a reload (cause of the flaky proofs, ZT-P3)

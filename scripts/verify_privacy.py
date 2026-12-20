@@ -261,9 +261,11 @@ try:
     ok("IndexedDB holds the one database zimplytax", state["dbs"] == ["zimplytax"], state["dbs"])
     manifest = json.loads((ROOT / "site" / "asset-manifest.json").read_text())
     allowed = {BASE + p for p in list(manifest["files"]) + list(manifest.get("vendor", {}))} | {BASE}
+    # a shipped library file used for the first time (for example the picture reader's language file) is kept in the vendor cache by design
+    vendor_ok = lambda u: u.startswith(BASE + "js/vendor/") and (ROOT / "site" / u[len(BASE):]).is_file()
     held = [(n, u) for n, lst in state["cachesHeld"].items() for u, _ in lst]
-    stray = sorted(u for n, u in held if u not in allowed and u.split("?")[0] not in allowed)
-    ok(f"Cache Storage: {len(held)} entries in {len(state['cachesHeld'])} caches, every one a file of the release manifest", state["regs"] >= 1 and held and not stray, (state["regs"], stray[:5]))
+    stray = sorted(u for n, u in held if u not in allowed and u.split("?")[0] not in allowed and not vendor_ok(u))
+    ok(f"Cache Storage: {len(held)} entries in {len(state['cachesHeld'])} caches, every one a shipped file of the release", state["regs"] >= 1 and held and not stray, (state["regs"], stray[:5]))
     ok("Cache Storage bodies and urls carry no marker", not any(m in u or m in t for lst in state["cachesHeld"].values() for u, t in lst for m in MARKERS))
     ok("service worker is registered for this origin only", state["regs"] == 1)
     ok("no tracking-like resource timing (all same origin)", not outside_urls(state["res"], ORIGIN), outside_urls(state["res"], ORIGIN))
@@ -292,7 +294,7 @@ canary_logged = [u for u in out_urls if u.startswith(CANARY)]
 # Chrome's own services (autofill field-type lookups, update and safe-browsing checks) are started by the browser process
 # ("not an origin"), not by the page. They are listed in requests.txt, allowed only on Google service hosts, and only
 # when the net log marks them as browser-started. Anything the page started must be this origin.
-GOOGLE_OWN = re.compile(r"^https?://([a-z0-9-]+\.)*(google\.com|googleapis\.com|gstatic\.com)/")
+GOOGLE_OWN = re.compile(r"^https?://([a-z0-9-]+\.)*(google\.com|googleapis\.com|gstatic\.com|gvt1\.com)/")
 browser_started = set()
 page_started = set()
 for ev_ in read_netlog(NETLOG):
@@ -303,7 +305,7 @@ for ev_ in read_netlog(NETLOG):
 page_outside = outside_urls(page_started, ORIGIN)
 ok(f"net log: {len(page_started)} addresses started by the page or its workers, none outside this origin", len(page_started) > 50 and not page_outside, page_outside[:5])
 unknown = [u for u in out_urls if u not in browser_started and not u.startswith(CANARY) and not GOOGLE_OWN.match(u)]
-ok("net log: every other outside address is a Chrome service request on a Google service host, none is a new host", not unknown and all(GOOGLE_OWN.match(u) for u in browser_started if u in set(out_urls)), unknown[:5])
+ok("net log: every other outside address is a Chrome service request on a Google service host, none is a new host", not unknown and all(GOOGLE_OWN.match(u) for u in browser_started if u in set(out_urls)), (unknown[:5], [u.split("?")[0] for u in browser_started if u in set(out_urls) and not GOOGLE_OWN.match(u)][:5]))
 (OUT / "requests-by-browser.txt").write_text("\n".join(sorted({re.sub(r"\?.*", "", u) for u in browser_started})) + "\n")
 ok("net log: the canary attempts never reached the other server", not canary_hits, canary_hits)
 

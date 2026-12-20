@@ -61,7 +61,7 @@ export function w2(params) {
 
   function boxStep(cur, i) {
     const b = W2_BOXES[i], read = cur.values[b.answer] !== undefined;
-    const input = h("input", { class: "text-in", id: "answer", type: "text", inputmode: "decimal", autocomplete: "off",
+    const input = h("input", { class: "text-in", id: "answer", type: "text", inputmode: "decimal", autocomplete: "off", spellcheck: "false",
       value: read ? String(cur.values[b.answer]) : "", "aria-describedby": "answer-error" });
     const error = h("p", { class: "field-error", id: "answer-error", role: "alert" });
     const form = h("form", { class: "question", novalidate: true, onsubmit: (e) => {

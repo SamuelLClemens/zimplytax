@@ -61,7 +61,7 @@ function buildInput(q, current, sfx = "", shared = false) {
   }
   if (q.type === "money" || q.type === "count") {
     const input = h("input", { class: "text-in", id: "answer" + sfx, name: "answer" + sfx, type: "text",
-      inputmode: q.type === "money" ? "decimal" : "numeric", autocomplete: "off",
+      inputmode: q.type === "money" ? "decimal" : "numeric", autocomplete: "off", spellcheck: "false",
       value: current === undefined ? "" : String(current), "aria-describedby": desc("answer-error" + sfx) });
     const box = q.type === "money" ? h("span", { class: "money-box" }, h("span", { class: "money-sign", "aria-hidden": "true" }, "$"), input) : input;
     if (q.type === "money") input.addEventListener("blur", () => {

@@ -23,8 +23,7 @@ function sheet() {
       h("span", { class: "sheet-title" }),
       row(true), row(false), row(true),
       h("div", { class: "sheet-row sheet-check" }, h("span", { class: "box" }, tick()), h("span", { class: "bar wide" })),
-      h("div", { class: "sheet-sign" }, h("span", { class: "bar short" }))),
-    h("figcaption", {}, t("welcome.sheet")));
+      h("div", { class: "sheet-sign" }, h("span", { class: "bar short" }))));
 }
 
 // One fact: a small drawn check mark (decorative) and the words.
@@ -34,10 +33,10 @@ function fact(key) {
   return h("span", { class: "fact" }, mark, t(key));
 }
 
-// The three facts: a check mark each, stacked on a phone and in one row from 600 px.
+// The two facts: a check mark each (the lead already says the questions are easy), stacked on a phone and in one row from 600 px.
 function facts() {
   return h("p", { class: "facts" },
-    fact("welcome.fact1"), fact("welcome.fact2"), fact("welcome.fact3"));
+    fact("welcome.fact2"), fact("welcome.fact3"));
 }
 
 // A saved return exists on this device (locked): offer to go on where the person stopped. Reading only whether a save

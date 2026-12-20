@@ -1,8 +1,6 @@
 {
   "welcome.hi": "Hi, I'm Zimberly!",
   "welcome.lead": "You answer easy questions. I fill in the forms.",
-  "welcome.sheet": "Your filled form, ready to print and sign",
-  "welcome.fact1": "Easy questions.",
   "welcome.fact2": "Stays on your device.",
   "welcome.fact3": "Forms you print and sign.",
   "welcome.start": "Let's start",
@@ -40,7 +38,7 @@
   "version.label": "ZimplyTax version",
   "version.newer": "newer one is installing",
   "version.failed": "newer one failed its file check, this one is kept",
-  "welcome.saved": "Saved before? Open my answers",
+  "welcome.saved": "Open my saved answers",
   "failed.retry": "Try again",
   "failed.start": "Go to the start",
   "failure.load.title": "I could not load this page",

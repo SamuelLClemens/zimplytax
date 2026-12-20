@@ -1,8 +1,6 @@
 {
   "welcome.hi": "שלום, אני Zimberly!",
   "welcome.lead": "אתם עונים על שאלות פשוטות, ואני ממלא את הטפסים.",
-  "welcome.sheet": "הטופס המלא שלכם, מוכן להדפסה ולחתימה",
-  "welcome.fact1": "שאלות פשוטות.",
   "welcome.fact2": "נשאר במכשיר שלכם.",
   "welcome.fact3": "טפסים להדפסה ולחתימה.",
   "welcome.start": "בואו נתחיל",
@@ -40,7 +38,7 @@
   "version.label": "גרסת ZimplyTax",
   "version.newer": "גרסה חדשה יותר מתקינה",
   "version.failed": "הגרסה החדשה נכשלה בבדיקת הקבצים שלה, הגרסה הנוכחית נשמרת",
-  "welcome.saved": "שמרתם בעבר? פתחו את התשובות שלי",
+  "welcome.saved": "פתחו את התשובות השמורות שלי",
   "failed.retry": "נסו שוב",
   "failed.start": "למעבר להתחלה",
   "failure.load.title": "לא הצלחתי לטעון את הדף הזה",

@@ -1,7 +1,7 @@
 // The saved-answers vault (slice T8). Logic only: the place where bytes are kept is a "backend"
 // ({ get, put, del, wipe }) so tests can use memory and the app uses IndexedDB (js/lib/idb.js).
 // Saving is opt-in. Nothing here is called until the person chooses a passcode.
-import { VaultError, newSession, seal, open, openWithSession, parseEnvelope, MAX_CIPHERTEXT_BYTES } from "./crypto.js";
+import { VaultError, newSession, seal, open, openWithSession, parseEnvelope, KDF_ITERATIONS, MAX_CIPHERTEXT_BYTES } from "./crypto.js";
 
 export const SCHEMA = 1;                 // version of the plain content inside the envelope
 // Owner decision 2026-12-08: new and changed passcodes need at least 12 characters. A save made earlier with a
@@ -89,6 +89,32 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
     return run;
   }
 
+  // A save made with an older (lower) iteration count is stored again at the current count, right after it was
+  // opened with its passcode (the passcode is not kept, so this is the only moment the new key can be made).
+  // The old copy stays until the new one has been written, read back and opened with the new key; on any failure
+  // it is put back and the old key stays in use, so opening never fails because of this step.
+  function upgrade(passcode, oldEnv, content) {
+    const run = chain.then(async () => {
+      const old = session;
+      try {
+        const next = await newSession(passcode);
+        const env = await seal(next, { schema: SCHEMA, savedAt: content.savedAt || now(), answers: content.answers });
+        const same = (v) => JSON.stringify(cleanAnswers(v.answers)) === JSON.stringify(content.answers);
+        if (!same(await openWithSession(env, next))) return;
+        try {
+          await backend.put(SLOT, env);
+          if (!same(await openWithSession(await backend.get(SLOT), next))) throw new VaultError("io", "Saving failed.");
+        } catch (e) {
+          try { await backend.put(SLOT, oldEnv); } catch (e2) { /* the old key still opens whatever is stored */ }
+          return;
+        }
+        if (session === old) session = next;
+      } catch (e) { /* keep the old key and the old copy */ }
+    });
+    chain = run.catch(() => {});
+    return run;
+  }
+
   return {
     isUnlocked: () => session !== null,
     // Throws "io" when the store cannot be read, so a save that exists is never reported as missing.
@@ -111,6 +137,7 @@ export function createVault(backend, now = () => new Date().toISOString(), onWip
       const content = migrate(value);
       session = s;
       shortPasscode = typeof passcode !== "string" || passcode.length < MIN_PASSCODE;
+      if (s.iterations < KDF_ITERATIONS) await upgrade(passcode, env, content);
       return content;
     },
     // True after an unlock with a passcode shorter than the minimum: the screen then offers a change.

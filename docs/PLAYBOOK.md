@@ -54,6 +54,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - IRS PDF field names change yearly: field maps come from the real final PDFs.
 - Updates never reload while a field holds unsaved text.
 - 2026-12-19: Tax slices list edge cases: tax-year rollover, rounding, missing or partial income, any figure without a source link. Before launch run /security-review; keep entered financial data out of logs, URLs and analytics. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
+- 2026-12-20: proofs that move the clock override `Date.now` in the page (`verify_idle.py`); a top-level `const` in injected helper code fails on the second injection into the same document, so guard with `window.x ||=`. `c.go(reload=True)` reloads the current URL, not a new hash: navigate to the hash first.
 - 2026-12-20: `scripts/headers_server.py` now applies every path block of `site/_headers` (Cache-Control rules). Speed: `scripts/measure_vitals.py A B 5`, interleaved, quote medians with noise. Details: `docs/performance-delivery.md`.
 
 ## 8. Needs the owner
@@ -69,7 +70,8 @@ Or the `.claude/launch.json` entry `zimplytax`.
   - 2026-12-12: zimplytax.zimpost.com does not resolve; the owner restores it (ZT-A4) before anyone is told to move.
   - 2026-12-04: Claude merges its own PR once CI is green.
   - The practice banner stays until the owner signs off gates G1 and G2 (`docs/PLAN.md`).
-- Open threads: none recorded yet.
+  - 2026-12-20: owner security decisions (ZT-S2): idle lock after 10 minutes (hidden or idle) that never loses typed input; new and re-saved records use 1,000,000 PBKDF2 iterations (older saves still open and are upgraded when opened); a one-line password manager hint on the save screen; locked forms PDF studied only (`docs/locked-pdf-study.md`, no code). Claude gives no legal advice; wording is the owner's to edit.
+- Open threads: locked PDF (owner picks library and passcode behaviour before any build).
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in

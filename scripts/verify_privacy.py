@@ -142,7 +142,7 @@ try:
     ok("save: stored record exists", bool(raw1))
     env = json.loads(raw1) if raw1 else {}
     ok("save: envelope has exactly the documented keys", sorted(env) == ["app", "ct", "iter", "iv", "kdf", "salt", "v"], sorted(env))
-    ok("save: key derivation is PBKDF2-SHA256 with at least 600000 iterations", env.get("kdf") == "PBKDF2-SHA256" and env.get("iter", 0) >= 600000, env.get("iter"))
+    ok("save: key derivation is PBKDF2-SHA256 with at least 1000000 iterations", env.get("kdf") == "PBKDF2-SHA256" and env.get("iter", 0) >= 1000000, env.get("iter"))
     ok("save: salt 16 bytes, nonce 12 bytes", len(base64.b64decode(env.get("salt", ""))) == 16 and len(base64.b64decode(env.get("iv", ""))) == 12)
     ok("save: no marker or readable field name in the stored record", raw1 and not any(m in raw1 for m in MARKERS + ["wages", "Israel", "single", "accounts"]))
     ev("H.set('federalWithholding', 5001)")

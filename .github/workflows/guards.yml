@@ -100,6 +100,9 @@ jobs:
       - name: Encryption properties (ZT-S1)
         if: ${{ always() }}
         run: node scripts/test_crypto_proof.js
+      - name: Idle lock tests (ZT-S2)
+        if: ${{ always() }}
+        run: node scripts/test_idlelock.js
       - name: Source register guard and its test (ZT-HONEST)
         if: ${{ always() }}
         run: |
@@ -144,6 +147,9 @@ jobs:
       - name: Encrypted save proof
         if: ${{ always() }}
         run: python3 -I scripts/verify_store.py . "$RUNNER_TEMP/proof-store"
+      - name: Idle lock and key derivation proof (ZT-S2)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_idle.py . "$RUNNER_TEMP/proof-idle"
       - name: Privacy proof, real flows and network (ZT-S1)
         if: ${{ always() }}
         run: python3 -I scripts/verify_privacy.py . "$RUNNER_TEMP/proof-privacy"

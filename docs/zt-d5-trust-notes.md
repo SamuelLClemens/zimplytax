@@ -12,3 +12,9 @@ Research input, not tax or legal advice. The owner decides every wording of lega
 
 ## Wording left to the owner (legal weight, no advice given)
 See the newest `reports/owner-desk-*.md`, section ZT-D5. Phrases still absolute, by key: `failure.kept`, `w2.lead`, `q.wages.explain`, `keep.forms_intro`, `result.calText`, `disclaimer.p3` ("never sends").
+
+## ZT-D5b: hand-read of the two single-publisher figures (2026-12-20)
+Primary files were downloaded to folders outside the repo and read as text. Result: both figures stay ESTIMATED.
+- Israeli housing limits: IRS Notice 2026-25 (and Internal Revenue Bulletin 2026-17, same publisher) print Tel Aviv 50,800, Jerusalem and West Bank 49,000, Beer Sheva 61,800, which match the app. No second publisher prints all three: both KPMG PDFs omit Israel, Bloomberg Tax, Law360 and Tax Notes are behind a login or paywall, Greenback has no Israel row, Manay CPA prints Tel Aviv only.
+- Tax Table: IRS Publication 1040 (2026) is the only federal publisher found. The Form 1040 instructions are the same publisher. The Hawaii table is a state table. ustax.tools answered 403.
+- No figure value changed. Full list of what was tried: `docs/source-register.json`, rows `tax-table` and `housing-israel`.

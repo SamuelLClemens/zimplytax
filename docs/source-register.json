@@ -101,7 +101,7 @@
     "IRS": "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf"
    },
    "label": "flag.TAX_TABLE_2026_INFERRED",
-   "reason": "Only IRS Publication 1040 (2026) prints the 2026 table. All 2,062 rows agree with the rule. ZT-D5 (2026-12-20): no second publisher of the full 2026 table found; the label stays."
+   "reason": "Only IRS Publication 1040 (2026) prints the 2026 table. All 2,062 rows agree with the rule. ZT-D5 (2026-12-20) and ZT-D5b (2026-12-20, hand-read): no second publisher of the full 2026 table found; the label stays. Read: IRS Publication 1040 (2026), all rows. Tried: IRS Form 1040 instructions (same publisher, counts once); Hawaii Department of Taxation table (its own state table, different numbers, not the federal one); Thomson Reuters Quick Tax Method (a formula, not the printed rows); ustax.tools (blocked with HTTP 403 and says it copies an IRS draft). Next step when the owner wants it: a second publisher that prints the 2026 federal rows."
   },
   {
    "id": "ctc",
@@ -227,7 +227,7 @@
     "IRS": "https://www.irs.gov/pub/irs-drop/n-26-25.pdf"
    },
    "label": "flag.HOUSING_CITY_LIMIT_ESTIMATED",
-   "reason": "Notice 2026-25 is the only document found that lists the Israeli cities. ZT-D5 (2026-12-20) looked at the KPMG, Bloomberg Tax, Law360, Orbitax and Tax Notes coverage: none printed the three Israeli amounts in a page that could be read, so the count stays at one publisher."
+   "reason": "Notice 2026-25 is the only document found that lists the Israeli cities. ZT-D5 (2026-12-20) looked at the KPMG, Bloomberg Tax, Law360, Orbitax and Tax Notes coverage: none printed the three Israeli amounts in a page that could be read, so the count stays at one publisher. ZT-D5b (2026-12-20, hand-read): the notice PDF was opened as text and prints Tel Aviv 50,800 (139.18 a day), Jerusalem and West Bank 49,000 (134.25) and Beer Sheva 61,800 (169.32). Internal Revenue Bulletin 2026-17 prints the same amounts but is the same publisher (IRS). Both KPMG PDFs (US TaxNewsFlash 2026-080 and GMS Flash Alert 2026-090) were opened as text and do not list Israel; they are one publisher in any case. Bloomberg Tax is behind a login, Law360 and Tax Notes are paywalled, Greenback prints 20 cities without Israel. Manay CPA (manaycpa.com) prints Tel Aviv 50,800 only, no Jerusalem or Beer Sheva. No second publisher prints all three, so the count stays at one."
   },
   {
    "id": "presence-test",

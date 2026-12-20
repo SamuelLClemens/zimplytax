@@ -7,6 +7,7 @@ import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
 import { welcome } from "./screens/welcome.js";
 import { vault } from "./lib/saved.js";
+import { initIdleLock } from "./lib/idlelock-dom.js";
 import { lostAnswers, syncLeave, watchLeave, leaveOnPurpose } from "./lib/leave.js";
 import { announce } from "./lib/ui.js";
 import { privacy, notFound } from "./screens/privacy.js";
@@ -137,6 +138,7 @@ async function boot() {
   setLangLink();
   watchInputs(view);
   watchLeave();
+  initIdleLock();
   if (lostAnswers) sayLost = !(await vault.hasSaved().catch(() => true));   // with a saved copy, "Welcome back" is the message
   window.addEventListener("hashchange", () => { setLangLink(); render(); });
   render();

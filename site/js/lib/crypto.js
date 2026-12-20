@@ -2,7 +2,7 @@
 // into an AES-256-GCM key; every encryption uses a fresh random 96-bit nonce. The passcode and the key
 // are never written anywhere. A wrong passcode and a damaged file look the same (the GCM tag fails).
 export const FORMAT = 1;
-export const KDF_ITERATIONS = 600000;     // OWASP 2023 guidance for PBKDF2-HMAC-SHA256
+export const KDF_ITERATIONS = 1000000;    // new and re-saved records (owner decision 2026-12-20; before that 600000). Each record stores its own count, so older saves still open.
 export const MIN_ITERATIONS = 100000;     // refuse a file that asks for less (weak) ...
 export const MAX_ITERATIONS = 2000000;    // ... or for so much that opening it would freeze the tab
 export const MAX_CIPHERTEXT_BYTES = 1000000;

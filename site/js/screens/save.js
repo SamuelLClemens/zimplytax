@@ -124,7 +124,7 @@ export async function save(route) {
       requestPersist(navigator.storage);   // asks the browser to keep the copy; the answer is not shown as a promise
       p.value = ""; q.value = "";
       return t("save.savedOk");
-    }));
+    }, h("p", { class: "note", id: "manager-hint" }, t("save.managerHint"))));
 
   if (!mayReplace) blocks.push(h("p", { class: "note" }, t("save.already")));
   const advice = keepAdvice(browserKind(navigator, standalone()));

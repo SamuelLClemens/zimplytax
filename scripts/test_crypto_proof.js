@@ -12,7 +12,14 @@ const PASS = 'marker passcode zed 4417';
 const VALUE = { schema: 1, savedAt: 'x', answers: { wages: 7391846, note: 'Zed Fictional 0000' } };
 const s = await newSession(PASS);
 
-check('KDF: 600000 iterations or more, inside the accepted window', KDF_ITERATIONS >= 600000 && MIN_ITERATIONS <= KDF_ITERATIONS && KDF_ITERATIONS <= MAX_ITERATIONS);
+check('KDF: 1000000 iterations or more for new records, inside the accepted window', KDF_ITERATIONS >= 1000000 && s.iterations === KDF_ITERATIONS && MIN_ITERATIONS <= KDF_ITERATIONS && KDF_ITERATIONS <= MAX_ITERATIONS);
+// A record made at the earlier count (600000) must still open: the count is stored with each record.
+{
+  const old = { key: await deriveKey(PASS, s.salt, 600000), salt: s.salt, iterations: 600000 };
+  const oldEnv = await seal(old, VALUE);
+  check('old record: a 600000 iteration record still opens with its passcode', oldEnv.iter === 600000 && JSON.stringify((await open(oldEnv, PASS)).value) === JSON.stringify(VALUE));
+  check('old record: it opens under its own count, and the session reports that count', (await open(oldEnv, PASS)).session.iterations === 600000);
+}
 check('key: AES-GCM 256 bit, not extractable', s.key.algorithm.name === 'AES-GCM' && s.key.algorithm.length === 256 && s.key.extractable === false);
 check('salt: 16 random bytes, different for each new session', s.salt.length === 16 && toB64((await newSession(PASS)).salt) !== toB64(s.salt));
 

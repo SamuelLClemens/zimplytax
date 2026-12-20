@@ -3,10 +3,40 @@ import { t } from "../lib/i18n.js";
 import { guide } from "../lib/ui.js";
 import { vault } from "../lib/saved.js";
 
-// Start cards carry words only: a title and one line (register B, no coloured symbols).
-function card(titleKey, textKey) {
-  return h("li", { class: "card" },
-    h("div", {}, h("strong", {}, t(titleKey)), h("span", {}, t(textKey))));
+// A drawn sample form: invented example only, no real data. Bars stand for fields; the tick is an inline SVG (currentColor, decorative).
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const kid of kids) el.append(kid);
+  return el;
+}
+function tick() {
+  return svg("svg", { class: "sheet-tick", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
+    svg("path", { d: "M3 13.5 L9 19 L21 5", fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+}
+function row(wide) {
+  return h("div", { class: "sheet-row" }, h("span", { class: "bar short" }), h("span", { class: "bar" + (wide ? " wide" : "") }));
+}
+function sheet() {
+  return h("figure", { class: "sheet-wrap" },
+    h("div", { class: "sheet", "aria-hidden": "true" },
+      h("span", { class: "sheet-title" }),
+      row(true), row(false), row(true),
+      h("div", { class: "sheet-row sheet-check" }, h("span", { class: "box" }, tick()), h("span", { class: "bar wide" })),
+      h("div", { class: "sheet-sign" }, h("span", { class: "bar short" }))));
+}
+
+// One fact: a small drawn check mark (decorative) and the words.
+function fact(key) {
+  const mark = svg("svg", { class: "fact-tick", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
+    svg("path", { d: "M4 12.5 L9.5 18 L20 6", fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  return h("span", { class: "fact" }, mark, t(key));
+}
+
+// The two facts: a check mark each (the lead already says the questions are easy), stacked on a phone and in one row from 600 px.
+function facts() {
+  return h("p", { class: "facts" },
+    fact("welcome.fact2"), fact("welcome.fact3"));
 }
 
 // A saved return exists on this device (locked): offer to go on where the person stopped. Reading only whether a save
@@ -23,20 +53,16 @@ export function welcome() {
   vault.hasSaved().then((saved) => { if (saved) slot.append(savedCard()); }, () => {});
   return h("section", { class: "hero" },
     h("div", { class: "hero-top" },
-      guide("happy", 200, "bob"),
       h("div", { class: "hero-text" },
         h("h1", { tabindex: "-1" }, t("welcome.hi")),
         h("p", { class: "lead" }, t("welcome.lead")),
         slot,
-        h("p", {}, t("welcome.steps")),
         h("div", { class: "actions" },
           h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
-          h("a", { class: "link", href: "#/save" }, t("welcome.saved"))))),
-    h("ul", { class: "cards" },
-      card("welcome.card1.title", "welcome.card1.text"),
-      card("welcome.card2.title", "welcome.card2.text"),
-      card("welcome.card3.title", "welcome.card3.text")),
-    h("p", {}, t("welcome.who")),
+          facts(),
+          h("a", { class: "link", href: "#/save" }, t("welcome.saved")))),
+      h("div", { class: "hero-art" }, guide("happy", 200, "bob"), sheet())),
+    h("p", { class: "who" }, t("welcome.who")),
     h("div", { class: "actions" },
       h("a", { class: "link", href: "#/privacy" }, t("welcome.privacy"))));
 }

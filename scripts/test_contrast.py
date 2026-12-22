@@ -31,7 +31,9 @@ dark = {**light, **tokens(css[dark_at:])}
 
 TEXT = [("ink", "bg"), ("ink", "bg-2"), ("ink-soft", "bg"), ("ink-soft", "bg-2"),
         ("primary", "bg"), ("primary", "bg-2"), ("primary-ink", "primary"),
-        ("error", "bg"), ("error", "bg-2"), ("sun-ink", "sun")]
+        ("error", "bg"), ("error", "bg-2"), ("sun-ink", "sun"),
+        ("danger", "bg"), ("danger", "bg-2"), ("good", "bg"), ("good", "bg-2"), ("warn", "bg"), ("warn", "bg-2"),
+        ("on-mint", "mint"), ("on-sky", "sky"), ("on-sun", "sun")]
 NONTEXT = [("control-border", "bg"), ("control-border", "bg-2"),
            ("focus", "bg"), ("focus", "bg-2"), ("error", "bg"), ("error", "bg-2")]
 

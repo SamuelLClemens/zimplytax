@@ -93,7 +93,7 @@ Ranked by user impact, merging `docs/AUDIT-2026-12-16.md` (F-ids), `docs/AUDIT-2
 9. "Delete everything" looks like an ordinary button (touch feedback). ZT-CALM.
 10. Long pages: result 2,484 px, forms 4,104 px, "Next" on the wages page at 1,789 px.
 11. Wide screens: 86 characters per line at 1440 px in a 728 px column; target 65 or fewer (F8).
-12. 13 hard-coded hex colours in `app.css` (F7: errors, result numbers, on-colour inks); add `--danger`, `--good`, `--warn`, `--on-mint`, `--on-sky` with dark values. No visible change.
+12. 13 hard-coded hex colours in `app.css` (F7: errors, result numbers, on-colour inks); add `--danger`, `--good`, `--warn`, `--on-mint`, `--on-sky` with dark values. No visible change. Shipped 2026-12-22 (DM-TOKENS; 9 hex values were left to replace, not 13).
 13. Browser-default file picker (F11).
 14. Reduced motion is a blanket kill with no calm cue (F12); add a static "cheer" badge on the result page. The checklist asks for a useful alternative.
 15. Footer shows a hash as version; show a date.
@@ -128,7 +128,7 @@ Status is as read on 2026-12-18 (HANDOFF 2026-12-17, PLAN, shared plan). Check `
 | 1 | ZT-CALM | No confetti on an amount to pay; "?" fits its circle at 200% text; forms page shift under 0.1; "Delete everything" looks like a warning; footer shows a date | CI proof: no confetti on an amount to pay, "?" inside its circle at 200% text, forms shift under 0.1 at 375 px, both languages | NEXT (HANDOFF) |
 | 2 | ZT-ONE | W-2 page asks one amount at a time | 375 px: one amount per page, result unchanged, proofs green | Shipped 2026-12-22 |
 | 3 | ZT-DESIGN2 | Start page through the design loop: replace three benefit cards, drawn self-hosted SVG icons, align headline, about 50 words, 65 or fewer characters per line at 1440 | Critic score 85 of 100; before and after screenshots 375 and 1440, light, dark and Hebrew RTL; measured values; owner desk has before score, three directions, chosen one, final score | Briefed, not started. Waits for or stacks on ZT-CALM and ZT-ONE (shared `app.css` and manifest). Order: fourth site after Zimpost, Mekonging, Better Volunteer (owner, 2026-12-18) |
-| 4 | DM-TOKENS (F7) | Add `--danger`, `--good`, `--warn`, `--on-mint`, `--on-sky` with dark values | `app.css` has no hex outside tokens; no visible change | Queued; ID new in this master |
+| 4 | DM-TOKENS (F7) | Add `--danger`, `--good`, `--warn`, `--on-mint`, `--on-sky` with dark values | `app.css` has no hex outside tokens; no visible change | Shipped 2026-12-22 |
 | 5 | DM-WIDE (F8) | Cap question text near 65 ch; optional guide and progress beside the form on wide screens | 65 or fewer characters at 1440, measured | Queued |
 | 6 | DM-SAVE (F5, F11) | Merge the two backup cards, collapse "Open a backup file" and "Delete everything" under "More", themed file picker | Fewer cards and targets than 5 and 17 measured; owner views first | Queued; owner view required; do last |
 | 7 | DM-CALM-2 | F9 meta, F12 static cheer badge for reduced motion, F6 tint | Console clean; calm cue on result | Queued (low) |

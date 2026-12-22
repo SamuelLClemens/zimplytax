@@ -15,6 +15,9 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 | The one action colour | `--primary` #5B3CF0, `--primary-ink` #FFF, `--primary-press` #4729D6 | #A898FF, #160F3A, #C2B7FF | 10-12, 52-54 |
 | Accents (decoration, progress, highlights) | `--sun` #FFC93C, `--mint` #2BBF8E, `--sky` #4CC9F0, `--coral` #FF7A59 | sun #FFD166 | 13-17, 55 |
 | Focus ring | `--focus` #0A84FF | #8CC8FF | 18, 57 |
+| Missing answer, result good, result owe | `--danger` #B3261E, `--good` #0B7A55, `--warn` #9A4A00 | #FFB4A9, #5FE0B0, #FFC27A | tokens.css |
+| Text on a fill | `--on-mint` #241E45 (no use yet), `--on-sky` #0F2F45, `--on-sun` #241E45 | the same | tokens.css |
+| Behind the W-2 photo cut-out | `--paper` #FFFFFF | the same | tokens.css |
 
 - Type: one family, `--font` (ui-rounded, system stack, no web font), line 21. Scale `--fs-xs` 0.8125rem, `--fs-s` 0.9375rem, `--fs-m` 1.0625rem (body, 17 px), `--fs-l` 1.375rem, `--fs-xl` clamp(1.75rem, 6vw, 2.5rem), lines 22-26. Body line height 1.5 (`app.css:12`).
 - Spacing: `--sp-1..7` = 4, 8, 12, 16, 24, 32, 48 px (lines 28-34). Column width `--max` 760 px (line 42).

@@ -67,8 +67,17 @@ try:
                 ok(f"{tag} box {n + 1}: the heading is this box's question", h1 == titles[qid], h1)
                 sw = c.value("document.documentElement.scrollWidth")
                 ok(f"{tag} box {n + 1}: no sideways scroll", sw <= w, sw)
-                if n < 2:
+                if n in (0, 1, 4):
                     shot(c, OUT / f"box{n + 1}-{lang}-{w}.png", w, hgt)
+                if "W-2" in h1:
+                    lines = c.value("[...document.querySelectorAll('#view h1 .keep')].map((s) => s.getClientRects().length)")
+                    ok(f"{tag} box {n + 1}: W-2 stays on one line in the heading", lines == [1] * h1.count("W-2"), lines)
+                if n == 2 and w == 1440:
+                    type_in("5270")
+                    c.value("document.querySelector('.sofar-list a[href*=\"/wages?\"]').click()"); settle()
+                    route("#/interview/" + qid)
+                    ok(f"{tag} box 3: an amount typed but not sent survives the side list", fields() == ["answer=5270"], fields())
+                    type_in("")
                 submit()
                 ok(f"{tag} box {n + 1}: empty stays and says why", here() == "#/interview/" + qid and error() != "", [here(), error()])
                 type_in("abc"); submit()

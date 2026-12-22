@@ -1,7 +1,7 @@
 # Handoff: 2026-12-22 (ZT-ONE)
 
 ## Shipped
-- ZT-ONE on branch `feat/zt-one` (merge commit: `git log` on `main`). The five W-2 amounts each have their own screen; Back keeps a typed amount on every one-question money screen.
+- ZT-ONE on branch `feat/zt-one` (merge commit: `git log` on `main`). The five W-2 amounts each have their own screen; Back and the wide-screen side list keep a typed amount on every one-question money screen. "W-2" no longer breaks at its hyphen in a question heading.
 - Username removed from current files: `docs/` text now uses `~/`, the three `docs/audit-shots/*.py` scripts find the repository from their own location. History is unchanged (owner decision).
 
 ## Verified
@@ -15,7 +15,8 @@
 - UNKNOWN: a real phone, a screen reader by hand, a native Hebrew reader.
 - The photo button sits between the question and the amount field, as on the old page.
 - The form-map checks need `/usr/bin/python3` on this Mac (it has pypdf).
-- Forms page scrolls sideways at 200% text (backlog in `docs/PLAN.md`).
+- At 200% text on a phone the sticky Next button covers the amount field until it gets focus; forms page scrolls sideways at 200% text (both in the backlog, `docs/PLAN.md`).
+- `verify_update.py` failed 5 of 206 once inside the full local run and passed 206 of 206 alone on the same code.
 
 ## Playbook changes
 - None.

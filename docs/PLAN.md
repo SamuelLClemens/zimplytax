@@ -487,6 +487,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - **ZT-DESIGN2 (2026-12-20, PR 126):** start page is a drawn sample form beside the guide, no benefit cards. Critic 78 (page before: 72); the owner chose to ship at 78.
 - **ZT-ONE** DONE 2026-12-22 (`feat/zt-one`): each of the five W-2 amounts has its own screen; Back keeps a typed amount. Proof `scripts/verify_one.py`.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
+- At 200% text on a phone the sticky Next button covers the amount field until the field gets focus (existing CSS, found 2026-12-22).
 - `/.well-known/security.txt` (contact address: owner).
 - `scripts/cdp.py`: stop Chrome when it does not answer in time.
 - Remove the test-only exports `unmappedLines`, `setStrings`, `readBack`, `memoryBackend`, and the duplicate block in `site/js/tax/optimize.js`.

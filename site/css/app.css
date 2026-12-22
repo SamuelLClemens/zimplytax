@@ -197,6 +197,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 
 
 /* Polish (T9): moods, celebrations, focus, motion */
+.keep { white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .guide.small { width: 56px; height: 56px; flex: none; }
 /* The band around the guide on money screens: calm, the guide stands still (register B). */

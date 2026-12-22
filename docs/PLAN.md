@@ -483,7 +483,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - **ZT-D4 follow-up, editorial headings** (idea, 2026-12-18): a self-hosted serif (EB Garamond, OFL, about 46 KB) for headings and the result amount, system sans for body text, with lining tabular figures; the result notices reduced to one tint; amounts in a right-hand column. Needs a dependency entry in `docs/dependencies.md` and the owner's choice. ZT-D4 shipped the calm register without a font.
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
-- **ZT-CALM** (second audit): no confetti on an amount to pay (`result.js:80`, done in ZT-D4: no confetti on any screen); the Explain "?" fits its circle at 200% text; the forms page keeps room for the download box (shift 0.109); plus the delete button and footer date below.
+- **ZT-CALM** DONE 2026-12-22 (`feat/zt-calm`): "?" circle at 200%, steady forms page, delete warning, footer date. Proof `scripts/verify_calm.py`.
 - **ZT-DESIGN2 (2026-12-20, PR 126):** start page is a drawn sample form beside the guide, no benefit cards. Critic 78 (page before: 72); the owner chose to ship at 78.
 - **ZT-ONE** (second audit): the W-2 page asks one amount at a time.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
@@ -492,5 +492,5 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - Remove the test-only exports `unmappedLines`, `setStrings`, `readBack`, `memoryBackend`, and the duplicate block in `site/js/tax/optimize.js`.
 - `uptime.yml` is hourly on a private repository, runs about twice a day, and stops when the Actions budget is used up: daily, or an outside monitor (desk ZT17-3).
 - pdf-lib has had no release since 2021: name a replacement or a fork before the 2027 season.
-- Save screen: "Delete everything" looks like an ordinary button. Footer: show a date instead of the hash version.
+- Forms page scrolls sideways at 200% text, 375 px (en 433 px, he 404 px).
 - `docs/SCORE-2026-12-14.md` adds up wrong: the rows give 112 (7.0), not 108.

@@ -1,5 +1,5 @@
 {
- "version": "107abcf7e8",
+ "version": "d2cc64f460",
  "files": {
   "index.html": "6cf8fc379262afc02baa41e61578577210c6b333131abd4defae165c31d661e5",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -37,7 +37,7 @@
   "js/release.js": "cb463db49445ca4a8f9e7c9c009cd84da1c88b2203294822b52d1d758a0aba73",
   "js/screens/disclaimer.js": "436f9e2d985a8e3140ad0afe62c4496a09a4bd6f9d04e44cbf3a8fd194275bd3",
   "js/screens/failed.js": "5e0777937c7005bc345061bbba2a27d91ea0aae5db70590d5991866ff9f349df",
-  "js/screens/forms.js": "b2fc5864b9b91835f34f6a559cdd1725d9ea819430e36632349f8428aaf0386d",
+  "js/screens/forms.js": "f83d80801dd5f627f3efc5d0a2aac561ff909c8889dc2acc432e102c29ac728f",
   "js/screens/interview.js": "89bdf1ec0f06f2be32db1ef8060ddb1ba70a1f5a906d1209241b95fa92260727",
   "js/screens/privacy.js": "7c29efc78a228531bb0b0fce3f923a0492ebb28798f4a57b7918042330535f9f",
   "js/screens/result.js": "dd90117dc5b8ebb4c5672ff9d8b9ce97bbb2a10570b956116ff143067f9856b0",

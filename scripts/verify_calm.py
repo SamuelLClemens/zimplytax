@@ -176,29 +176,40 @@ try:
 
     # Below, requests are broken on purpose, so these come after the console check.
     failed_word = WORDS["en"]["forms.failed"].split("{")[0]
-    for name, pattern in (("a PDF fails", "*f1040.pdf"), ("the form list stalls", "*form-maps.json")):
+    status = "(document.querySelector('#view [role=status]')?.textContent || '')"
+    blank = "document.querySelectorAll('#view .col > ul.list li').length"
+    for name, pattern in (("a PDF fails", "*f1040.pdf"), ("the form list fails", "*form-maps.json"), ("the form list stalls", "*form-maps.json")):
         c.call("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
         start("en", "broken" + str(len(results)))
         answer()
         route("#/result")
         c.value(WATCH)
-        if name == "a PDF fails":
+        if name == "the form list stalls":
+            c.call("Fetch.enable", patterns=[{"urlPattern": pattern}])
+            c.value("location.hash = '#/forms'")
+            drawn = c.wait_for(f"{status} === {json.dumps(WORDS['en']['forms.filling'])} && {blank} > 0", 30)
+            c.sleep(1500)
+            held = [e["params"]["requestId"] for e in c.events if e.get("method") == "Fetch.requestPaused"]
+            ok(f"{name}: the page appears, says it is filling and lists what is left blank", drawn and held, [drawn, held, c.value(blank)])
+            for request in held:
+                c.call("Fetch.continueRequest", requestId=request)
+            c.call("Fetch.disable")
+            ready = c.wait_for("!!document.querySelector('#view a[download][href]')", 60)
+            c.sleep(600)
+            shift = round(c.value("window.__cls"), 4)
+            ok(f"{name}: when it arrives the files are made and the page shifts less than 0.1", ready and shift < 0.1, [ready, shift])
+        else:
             c.call("Network.setBlockedURLs", urls=[pattern])
             c.call("Network.emulateNetworkConditions", offline=False, latency=200, downloadThroughput=400000, uploadThroughput=90000)
             c.value("location.hash = '#/forms'")
-            told = c.wait_for(f"(document.querySelector('#view [role=status]')?.textContent || '').startsWith({json.dumps(failed_word)})", 60)
+            told = c.wait_for(f"{status}.startsWith({json.dumps(failed_word)})", 60)
             c.sleep(600)
             shift = round(c.value("window.__cls"), 4)
-            print(f"INFO {name}: layout shift {shift}", flush=True)
-            ok(f"{name}: the page says so and shifts less than 0.1", told and shift < 0.1, [told, shift])
-            picture("forms-failed")
+            ok(f"{name}: the page says so, keeps the blank list and shifts less than 0.1",
+               told and shift < 0.1 and c.value(blank) > 0, [told, shift, c.value(blank)])
+            picture(f"forms-failed-{pattern[1:].split('.')[0]}")
             c.call("Network.setBlockedURLs", urls=[])
-        else:
-            c.call("Fetch.enable", patterns=[{"urlPattern": pattern}])
-            c.value("location.hash = '#/forms'")
-            drawn = c.wait_for(f"(document.querySelector('#view [role=status]')?.textContent || '') === {json.dumps(WORDS['en']['forms.filling'])}", 10)
-            ok(f"{name}: the forms page still appears and says it is filling", drawn, c.value("document.getElementById('view').innerText.slice(0, 120)"))
-            c.call("Fetch.disable")
+        print(f"INFO {name}: layout shift {shift}", flush=True)
 finally:
     stop_chrome(chrome, prof, own)
     server.terminate()

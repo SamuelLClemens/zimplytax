@@ -100,22 +100,25 @@ export async function forms() {
     const title = f.who === "spouse" ? t("forms.spouse", { title: f.title }) : f.title;
     return f.edition !== "2026" ? t("forms.draftEdition", { title, edition: f.edition }) : title;
   };
-  const maps = loadBytes("data/form-maps.json").then((bytes) => JSON.parse(new TextDecoder().decode(bytes)));
-  maps.then(async (maps) => {
-    const listed = formItems(option, input.ret, figures).map((item) => formEntry(item, maps));
-    listBlank(listed.map((f) => f.id));
-    out.append(link,
-      h("h2", {}, t("forms.inFile")),
-      h("ul", { class: "list" }, listed.map((f) => h("li", {}, formTitle(f)))));
+  (async () => {
+    // Which forms are in the file needs no download, so the lists are drawn now. Only the titles wait.
+    const items = formItems(option, input.ret, figures);
+    const ids = items.map((item) => item.key || item.id);
+    listBlank(ids);
+    const rows = ids.map((id) => h("li", { class: "waiting" }, id));
+    out.append(link, h("h2", {}, t("forms.inFile")), h("ul", { class: "list" }, rows));
+    const maps = JSON.parse(new TextDecoder().decode(await loadBytes("data/form-maps.json")));
+    items.forEach((item, i) => {
+      rows[i].textContent = formTitle(formEntry(item, maps));
+      rows[i].classList.remove("waiting");
+    });
     const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures, maps });
     link.href = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
     link.download = "zimplytax-2026-practice-forms.pdf";
     link.classList.remove("waiting");
     setMood(mascot, "cheer");
     status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
-  }).catch(fail);
-  // Wait briefly for the form list, so the page appears with it. A slow line still gets the page, with "Filling".
-  await Promise.race([maps.catch(() => {}), new Promise((done) => setTimeout(done, 1000))]);
+  })().catch(fail);
   return h("section", { class: "result" },
     band,
     h("h1", { tabindex: "-1" }, t("forms.title")),

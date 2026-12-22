@@ -154,6 +154,9 @@ export async function interview(params) {
   const onsubmit = (e) => { e.preventDefault(); if (store(false)) goNext(); };
   const saveLater = h("a", { class: "link", id: "save-later", href: "#/save?back=" + q.id + (editing ? "&edit=1" : ""),
     onclick: (e) => { if (!store(true)) e.preventDefault(); } }, t("interview.saveLater"));
+  // ZT-ONE: each amount has its own page, so going back must not drop what was just typed. A value that does not
+  // read as money is left out and never holds the person on the page.
+  const keepTyped = !shared && q.type === "money" ? () => { store(true); } : null;
   const body = shared
     ? rows.map((r) => h("div", { class: "member" },
         h("h2", { class: "member-title", id: "q-title" + r.sfx }, r.m.title),
@@ -165,7 +168,7 @@ export async function interview(params) {
       h("button", { type: "submit", class: "btn" }, t("interview.next")),
       h("div", { class: "link-row" },
         editing ? h("a", { class: "link", href: "#/review" }, t("interview.cancel"))
-          : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, t("interview.back"))
+          : prev ? h("a", { class: "link", href: "#/interview/" + prev.id, onclick: keepTyped }, t("interview.back"))
           : h("a", { class: "link", href: "#/" }, t("interview.backStart")),
         saveLater)));
 

@@ -1,5 +1,5 @@
 {
- "version": "d2cc64f460",
+ "version": "9903e83418",
  "files": {
   "index.html": "6cf8fc379262afc02baa41e61578577210c6b333131abd4defae165c31d661e5",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -38,7 +38,7 @@
   "js/screens/disclaimer.js": "436f9e2d985a8e3140ad0afe62c4496a09a4bd6f9d04e44cbf3a8fd194275bd3",
   "js/screens/failed.js": "5e0777937c7005bc345061bbba2a27d91ea0aae5db70590d5991866ff9f349df",
   "js/screens/forms.js": "f83d80801dd5f627f3efc5d0a2aac561ff909c8889dc2acc432e102c29ac728f",
-  "js/screens/interview.js": "89bdf1ec0f06f2be32db1ef8060ddb1ba70a1f5a906d1209241b95fa92260727",
+  "js/screens/interview.js": "ac34100ab1461255ad2b34a6341803564ae029cecf5e774ccf2422119f394f02",
   "js/screens/privacy.js": "7c29efc78a228531bb0b0fce3f923a0492ebb28798f4a57b7918042330535f9f",
   "js/screens/result.js": "dd90117dc5b8ebb4c5672ff9d8b9ce97bbb2a10570b956116ff143067f9856b0",
   "js/screens/review.js": "6541248b3addf05a3e0de22d5ddb8db2ec03256fee6dcc5bbf8d7c5684225635",
@@ -53,9 +53,9 @@
   "js/tax/period.js": "6a6fce2ef595ced147e265303d9b478c85a47c1e75527f6d323c39e2233779fd",
   "js/tax/tax-function.js": "3c587a86c700168bed4f19751ff9a5aa3474fc17551e5f48ae8e7f3e63401d3e",
   "data/form-maps.json": "d10a88e649dd9dd15a627a39beaf45f04bae354a7df522899da18af27125fd0c",
-  "data/i18n/en.json": "e9d05c9b3d14c5dd88242bfce9cae1158bdc9f14def6fcb6e6da0fa6fb05cc5c",
-  "data/i18n/he.json": "ca4bd1efd2e3ceb2831e5f0f29ce1fd78fdc0a7be7e9fb74dfbd85929d469207",
-  "data/interview.json": "2bdad5598a6afc7e98195fe8066240ea6b8a9fdb4e5c4bc00d994cbc8b0bd746",
+  "data/i18n/en.json": "d5d3dc4f39c431cea4e600379a3bd443eeb07f039c18362bd9f6e62397f81d98",
+  "data/i18n/he.json": "0ab1ed0c44b3401767cad6ac8193dd5f65ecf8b316e43606d89890383e427ccf",
+  "data/interview.json": "deade797846e8348f20ea6cd2267625c92251075856c6d1ae662ec3c18c7a4f6",
   "data/tax-2026.json": "e4c3e7218766164ea7e00c2804b361d4a6a1765abc79e9ba2c46b3e0c4b487f5",
   "forms/2026/f1040.pdf": "b9c7d6f6027374fdd5dc4688bd9c8b1098084fabe719910aa2607c8e897ee2ef",
   "forms/2026/f1040s1.pdf": "975a0829bf951d2fd8e9120a7e24b795eed4d7651b0fd5969cca2c7188cb62c7",

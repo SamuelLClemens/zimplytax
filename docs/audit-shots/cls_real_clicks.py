@@ -1,6 +1,6 @@
 import json, subprocess, sys
 from pathlib import Path
-REPO = Path("/Users/zim/Claude Code/ZimplyTax/.claude/worktrees/priceless-turing-882dcd")
+REPO = Path(__file__).resolve().parents[2]   # the repository root, wherever it is checked out
 sys.path.insert(0, str(REPO / "scripts"))
 from cdp import start_chrome, stop_chrome, free_port, wait_http, fill_members
 port = free_port(); BASE = f"http://127.0.0.1:{port}/"

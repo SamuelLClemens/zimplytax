@@ -67,6 +67,10 @@ function check(name, cond, detail) {
       steps.every((s) => s.total === 5 && s.max === 500) && steps[0].index === 1 && steps[steps.length - 1].index === 5 && back === -1, JSON.stringify(steps[back] || steps[0]));
     check('progress: ' + name + ' passes through every part', new Set(steps.map((s) => s.index)).size === 5, [...new Set(steps.map((s) => s.index))].join());
   }
+  // ZT-ONE: each W-2 amount is its own screen, in box order
+  const w2 = ['wages', 'federalWithholding', 'socialSecurityTaxWithheld', 'medicareTaxWithheld', 'medicareWages'];
+  check('pages: every W-2 amount has its own screen, in order', w2.every((id, i) => { const p = pg.find((x) => x.members.some((m) => m.id === id));
+    return !!p && p.id === id && p.members.length === 1 && (i === 0 || neighbour(graph, {}, w2[i - 1], 1).id === id); }));
   check('pages: every member of a page has a prefill or is typed', pg.every((p) => p.members.length === 1 || p.members.every((m) => m.type !== 'info')));
   check('pages: the title and lead exist for every page name in en', [...new Set(graph.questions.filter((q) => q.page).map((q) => q.page))].every((n) => has('page.' + n + '.title') && has('page.' + n + '.lead')));
 }

@@ -1,18 +1,28 @@
-# Handoff: 2026-12-22 (ZT-CALM)
+# Handoff: 2026-12-22 (ZT-ONE)
 
 ## Shipped
-- ZT-CALM on branch `feat/zt-calm` (merge commit: `git log` on `main`). Explain "?" stays in its circle at 200% text; forms page layout shift 0 (was 0.299 English, 0.111 Hebrew); "Delete everything" in the warning colour; release date in the footer (`site/js/release.js`, written by `scripts/build-manifest.py`).
+- ZT-ONE on branch `feat/zt-one` (merge commit: `git log` on `main`). The five W-2 amounts each have their own screen; Back keeps a typed amount on every one-question money screen.
+- Username removed from current files: `docs/` text now uses `~/`, the three `docs/audit-shots/*.py` scripts find the repository from their own location. History is unchanged (owner decision).
 
 ## Verified
-- `scripts/verify_calm.py` (English and Hebrew at 375 px, in CI) fails on the old code. All local proofs passed.
+- `scripts/verify_one.py` (English and Hebrew, 375 and 1440 px, in CI) passes on the new code and fails on the old code.
+- Same five amounts typed on old and new code: stored answers and result text are identical in both languages at both widths.
+- The three audit scripts run from their new paths (exit 0).
 - Node-only tests (`test_vault_fixture`, `test_crypto_proof`, `test_idlelock`) cannot run here (no Node): CI is their proof.
 
 ## Not done / known issues
+- The browser's own Back button still drops an amount that was typed and not sent (as before).
 - UNKNOWN: a real phone, a screen reader by hand, a native Hebrew reader.
-- The footer date is the build day, not the deploy day. After a failed PDF the list's place stays empty on purpose.
+- The photo button sits between the question and the amount field, as on the old page.
+- The form-map checks need `/usr/bin/python3` on this Mac (it has pypdf).
 - Forms page scrolls sideways at 200% text (backlog in `docs/PLAN.md`).
-- The form-map checks need `/usr/bin/python3` on this Mac (it has pypdf); the default `python3` does not.
-- Owner items: OWNER DESK, section "ZimplyTax, 2026-12-17" (ZT17-1 to ZT17-8), plus DNS record (`docs/old-address.md`), Hebrew reader, E2 header, HSTS.
+
+## Playbook changes
+- None.
+
+## Open decisions (need the owner)
+1. Keep the photo button above the amount field on box 1, or move it under Next? Recommended: keep, people find it before they type.
+- Older owner items: OWNER DESK, section "ZimplyTax, 2026-12-17" (ZT17-1 to ZT17-8), plus DNS record (`docs/old-address.md`), Hebrew reader, E2 header, HSTS.
 - Branches `feat/zt-hebrew-live`, `feat/15-plan-decisions`, `feat/p3-real-404` hold nothing unshipped except three `og:image` lines (in the backlog). Delete only after the owner's yes.
 
 ## Also 2026-12-22 (secret scan, branch `feat/secret-scan`)
@@ -23,6 +33,6 @@
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
-> Open in: /Users/zim/Claude Code/ZimplyTax
-> Read CLAUDE.md, docs/HANDOFF.md and the ZT-ONE entry in docs/PLAN.md. Build ZT-ONE: the W-2 page asks one amount at a time.
-> Done when: each W-2 amount has its own step at 375 px in both languages, with a CI proof. Out of scope: tax rules, filing advice, DNS.
+> Open in: ~/Claude Code/ZimplyTax
+> Read CLAUDE.md, docs/HANDOFF.md and section 6 of docs/DESIGN-MASTER.md. Build the next queued slice the owner picks (DM-TOKENS is the smallest).
+> Done when: the slice's own "done" column is met, with proofs green. Out of scope: tax rules, filing advice, DNS.

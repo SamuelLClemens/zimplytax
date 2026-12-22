@@ -9,7 +9,7 @@ Consolidated 2026-12-18 from the design sources listed in section 9. Newest sour
 - Design status (2026-12-17 second audit, `docs/AUDIT-2026-12-17-b.md`): overall 6.4 of 10 (was 5.9); design group 6.6; UX 5.4; code 7.1; fun and delight 7; psychology 6; C12 "design against the leader" 7.
 - The earlier 2026-12-16 design audit scored 16 of 20 and was judged too generous by the 2026-12-17 audit (section 9, Conflicts).
 - Shipped design slices: ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY, ZT-START (PRs 106 to 111; `docs/HANDOFF.md`, `docs/PLAN.md`). Tap-width fix F1 and F2 shipped 2026-12-16 (PR 103).
-- Next queued: ZT-CALM, then ZT-ONE; the start-page design loop ZT-DESIGN2 is briefed in the shared plan (section 7).
+- ZT-CALM and ZT-ONE shipped 2026-12-22; the start-page design loop ZT-DESIGN2 is briefed in the shared plan (section 7).
 - Not design, never touched in a design slice: the tax engine (`site/js/tax/`), PDF maps and `site/js/forms/`, `site/forms/`, `site/data/tax-2026.json`, tax figures, tax or legal wording.
 - Not audited or UNKNOWN: a real phone, real people, a native Hebrew reader, axe-core, VoiceOver, FreeTaxUSA (blocks automated browsers), Hebrew and RTL appearance, and the six other target languages (not built).
 
@@ -54,7 +54,7 @@ Brand non-negotiables (`CLAUDE.md`, `docs/DESIGN.md` section 2):
    - Pass: 85 of 100 or more and no serious fault in the main journey. Weights: finish the task 20, easy to understand 15, looks like itself 15, organised around the user 10, controls and feedback 10, phone 10, accessibility 5, speed 5, trust 5, reliability 5. The score is a working tool, not proof users like it.
    - Record lessons in `docs/DESIGN.md` under "Lessons" (not yet present: section 7, DM-1).
 4. Proof on the real screen: headless Chrome over CDP (the browser pane is always hidden), 375 and 1440 px, light and dark, safe-area insets 47 and 34, 320 px, 200% text, keyboard-only run, layout shift under 0.1, 0 sideways scroll. Shell proof `scripts/verify_shell.py`; other `verify_*.py` per slice. Speed claims need 4 or more interleaved runs with a noise figure (A/A noise on this machine is large).
-5. Checklist before shipping (`/Users/zim/Claude Code/docs/DESIGN-CHECKLIST.md`, adapted from public Impeccable references): contrast, spacing, type and line length (65 to 75 characters), one elevation method, one purposeful motion with a useful reduced-motion alternative (not a blanket kill), all states, themed browser surfaces, plain copy, coverage. Audit dimensions scored 0 to 4: accessibility, performance, theming, responsive, integrity; findings tagged P0 to P3. Note: that file's retro cartographic brand lines belong to the Nomadic Almanac; the ZimplyTax brand and `CLAUDE.md` win here.
+5. Checklist before shipping (`~/Claude Code/docs/DESIGN-CHECKLIST.md`, adapted from public Impeccable references): contrast, spacing, type and line length (65 to 75 characters), one elevation method, one purposeful motion with a useful reduced-motion alternative (not a blanket kill), all states, themed browser surfaces, plain copy, coverage. Audit dimensions scored 0 to 4: accessibility, performance, theming, responsive, integrity; findings tagged P0 to P3. Note: that file's retro cartographic brand lines belong to the Nomadic Almanac; the ZimplyTax brand and `CLAUDE.md` win here.
 6. Dependencies: check last release date, licence, weight and a native alternative first; no UI library, icon font, web font, outside component gallery or MCP connector without the owner's decision. Agent suggestions are not evidence. Council skill: not installed (owner decision 2026-12-18).
 7. Do per slice: native HTML first (`<dialog>`, `<details>`, `<progress>`, real `<button>`); rebuild `python3 scripts/build-manifest.py` for every shipped file change; run `python3 scripts/check.py` before the PR; one push per finished slice (GitHub Actions budget). Slices touching `site/css/app.css` and `site/asset-manifest.json` are stacked, never parallel (prove with `git merge-tree`).
 
@@ -85,7 +85,7 @@ Ranked by user impact, merging `docs/AUDIT-2026-12-16.md` (F-ids), `docs/AUDIT-2
 1. Confetti on an amount to pay (`result.js:80`), a trust fault. Slice ZT-CALM.
 2. Forms page shift 0.109 (over 0.1). ZT-CALM.
 3. Save screen too long and repetitive (F5, 2,930 px). Needs owner view. Do last.
-4. W-2 page asks five amounts at once while the site claims "easy" (C11). ZT-ONE.
+4. W-2 page asked five amounts at once while the site claims "easy" (C11). Fixed by ZT-ONE, 2026-12-22.
 5. "?" overflows its circle at 200% text (C2). ZT-CALM.
 6. Filing advice disagrees between screens ("not for filing" against "sign and mail"). Wording belongs to Omer Hanegbi or Omri Siri (ZT17-4); design only reports it.
 7. No automatic draft: after a reload there are still 0 answers; a warning is not a save (C5). Owner decision ZT17-5.
@@ -111,7 +111,7 @@ Scores still weakest (not design-only): C10 owner and legal blockers 2, C7 conte
 - Measurement artifacts: `requestSubmit()` is not user input, so it inflated layout shift to 0.237 (real 0.00018, F3 retracted). Use real mouse clicks or key presses over CDP. The audit driver `extra_driver.py` submits by script, so its per-screen shift numbers are not used. An overflow check misses a calendar cut-off; look at the picture.
 - A first reading said two date fields had no focus ring; the picture showed a clear ring. Verify a suspected failure on the real screen before filing it.
 - Noise: single speed readings are unreliable on a shared 4-core machine (load 30 to 155). Use interleaved runs and state the noise.
-- The "vibe-coded look" cure is a written design system read first, native parts, and being selective with dependencies; React and Tailwind libraries from the video do not fit this no-build static site (`/Users/zim/Claude Code/reports/ui-libraries-lessons-2026-12-17.md`, one video, ESTIMATED).
+- The "vibe-coded look" cure is a written design system read first, native parts, and being selective with dependencies; React and Tailwind libraries from the video do not fit this no-build static site (`~/Claude Code/reports/ui-libraries-lessons-2026-12-17.md`, one video, ESTIMATED).
 - AI-slop tells remaining here: three interchangeable benefit cards, confetti where it is not earned, "easy" next to a five-box page. Already removed: one card style for everything, a bear that never helps (the trail now helps).
 - Leaders' start pages measured at 375 px: first-screen words ZimplyTax 74 (80 whole view), TurboTax 43, Cash App Taxes 54, IRS 100; other hosts contacted 0, 64, 9, 7. A form-flow comparison was not possible without an account and is not claimed.
 - An earlier audit missed: reload loss, 200% calendar cut-off, Hebrew version, contradictory filing advice, moving total. Lesson: audit two kinds of person and trigger error screens, do not just read the code.
@@ -126,7 +126,7 @@ Status is as read on 2026-12-18 (HANDOFF 2026-12-17, PLAN, shared plan). Check `
 |---|---|---|---|---|
 | 0 | ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY, ZT-START | Warn before loss, honest progress and sources, large text and Hebrew fit, bear trail, lost start file | Proofs `verify_keep.py`, `verify_honest.py`, `verify_fit.py`, `verify_joy.py`, `verify_start.py` | SHIPPED 2026-12-17 |
 | 1 | ZT-CALM | No confetti on an amount to pay; "?" fits its circle at 200% text; forms page shift under 0.1; "Delete everything" looks like a warning; footer shows a date | CI proof: no confetti on an amount to pay, "?" inside its circle at 200% text, forms shift under 0.1 at 375 px, both languages | NEXT (HANDOFF) |
-| 2 | ZT-ONE | W-2 page asks one amount at a time | 375 px: one amount per page, result unchanged, proofs green | Queued |
+| 2 | ZT-ONE | W-2 page asks one amount at a time | 375 px: one amount per page, result unchanged, proofs green | Shipped 2026-12-22 |
 | 3 | ZT-DESIGN2 | Start page through the design loop: replace three benefit cards, drawn self-hosted SVG icons, align headline, about 50 words, 65 or fewer characters per line at 1440 | Critic score 85 of 100; before and after screenshots 375 and 1440, light, dark and Hebrew RTL; measured values; owner desk has before score, three directions, chosen one, final score | Briefed, not started. Waits for or stacks on ZT-CALM and ZT-ONE (shared `app.css` and manifest). Order: fourth site after Zimpost, Mekonging, Better Volunteer (owner, 2026-12-18) |
 | 4 | DM-TOKENS (F7) | Add `--danger`, `--good`, `--warn`, `--on-mint`, `--on-sky` with dark values | `app.css` has no hex outside tokens; no visible change | Queued; ID new in this master |
 | 5 | DM-WIDE (F8) | Cap question text near 65 ch; optional guide and progress beside the form on wide screens | 65 or fewer characters at 1440, measured | Queued |
@@ -159,7 +159,7 @@ Tax, legal, disclaimer, refund-wording, consent and contract points go to Omer H
 
 ## 9. Source index
 
-Merged, none deleted or moved. Paths under `/Users/zim/Claude Code/ZimplyTax/` unless absolute.
+Merged, none deleted or moved. Paths under `~/Claude Code/ZimplyTax/` unless absolute.
 
 Read in full or by relevant part:
 - `docs/DESIGN.md` (brief 2026-12-17: tokens, parts, do and do not, leader, gaps)
@@ -171,11 +171,11 @@ Read in full or by relevant part:
 - `docs/unlock-design.md` (headings, plain words, section 8 words, section 11; sections 4 to 7 not re-read in detail)
 - `docs/PLAN.md` (grep and sections for ZT-U, ZT-PY, ZT-M10, ZT-CALM, ZT-ONE, backlog) and `docs/HANDOFF.md`
 - `CLAUDE.md` (project rules)
-- `/Users/zim/Claude Code/reports/design-upgrade-plan-2026-12-18.md` (sections 1 to 3 start and 5d ZimplyTax brief; the other sites' sections not read)
-- `/Users/zim/Claude Code/reports/design-leaders-2026-12-10.md` (first 40 lines; ZimplyTax-specific parts: none found by grep)
-- `/Users/zim/Claude Code/reports/ui-libraries-lessons-2026-12-17.md`
-- `/Users/zim/Claude Code/docs/DESIGN-CHECKLIST.md`
-- Memory notes in `/Users/zim/.claude/projects/-Users-zim-Claude-Code/memory/`: `design-brief-and-choiceful-libraries.md`, `design-loop-fresh-critic.md`, `design-model-best-designed-sites.md`
+- `~/Claude Code/reports/design-upgrade-plan-2026-12-18.md` (sections 1 to 3 start and 5d ZimplyTax brief; the other sites' sections not read)
+- `~/Claude Code/reports/design-leaders-2026-12-10.md` (first 40 lines; ZimplyTax-specific parts: none found by grep)
+- `~/Claude Code/reports/ui-libraries-lessons-2026-12-17.md`
+- `~/Claude Code/docs/DESIGN-CHECKLIST.md`
+- Memory notes in `~/.claude/projects/<workspace>/memory/`: `design-brief-and-choiceful-libraries.md`, `design-loop-fresh-critic.md`, `design-model-best-designed-sites.md`
 
 Referenced, not read for this master: `docs/hebrew.md` (first lines only), `docs/proof-m4.md`, `docs/ROUND-2.md`, `docs/SCORE-2026-12-14.md`, `docs/MEASURE-2026-12-15.md`, `docs/audit-shots/` (screenshots), `docs/proof-m2/`, the owner desk files.
 

@@ -1,7 +1,7 @@
 """Design audit driver (read-only on the app). Usage: audit.py SITE OUTDIR CONFIG   CONFIG = m375 | d375 | w1440"""
 import json, subprocess, sys, base64
 from pathlib import Path
-REPO = Path("/Users/zim/Claude Code/ZimplyTax/.claude/worktrees/priceless-turing-882dcd")
+REPO = Path(__file__).resolve().parents[2]   # the repository root, wherever it is checked out
 sys.path.insert(0, str(REPO / "scripts"))
 from cdp import start_chrome, stop_chrome, free_port, wait_http, fill_members
 

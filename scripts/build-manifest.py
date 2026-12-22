@@ -42,7 +42,10 @@ def compute(site=SITE):
     return {"version": version_of(hashes, vendor), "files": hashes, "vendor": vendor}
 
 def main():
-    old = json.loads(MANIFEST.read_text())["version"] if MANIFEST.exists() else None
+    try:
+        old = json.loads(MANIFEST.read_text())["version"]
+    except (OSError, ValueError, KeyError):   # missing, or left with merge conflict marks: write it afresh
+        old = None
     m = compute()
     if m["version"] != old:
         RELEASE.write_text("// Written by scripts/build-manifest.py: the day this release was built. Do not edit.\n"

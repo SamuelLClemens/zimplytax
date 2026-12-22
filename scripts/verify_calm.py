@@ -1,8 +1,9 @@
 """ZT-CALM proof, English and Hebrew at 375 px, with invented answers.
 1. The "?" of the Explain button stays inside a round circle with text at 100 and 200 percent.
-2. The forms page shifts less than 0.1 while the files are made on a slow line (5 loads each), and at 200 percent text.
+2. The forms page shifts less than 0.1 while the files are made on a slow line (5 loads each), at 200 percent text and when
+   a PDF fails; the download link is out of sight until ready; a stalled form list still leaves a page that says "Filling".
 3. "Delete everything" is drawn in the warning colour (text 4.5 to 1 or better, light and dark) and still asks first.
-4. The footer shows the date of the running release beside its version.
+4. The footer shows the date of the running release beside its version, in the right visual order in Hebrew.
 Usage: python3 -I scripts/verify_calm.py <site_dir> <out_dir>   (needs the tool sandbox off)"""
 import base64, json, subprocess, sys
 from pathlib import Path
@@ -96,6 +97,16 @@ try:
             want = WORDS[lang]["cal.longDate"].replace("{year}", str(y)).replace("{month}", WORDS[lang][f"cal.month.{mo}"]).replace("{day}", str(day))
         version = json.loads((SITE / "asset-manifest.json").read_text())["version"]
         ok(f"{lang}: the footer shows the version and its date", bool(want) and version in line and want in line, line)
+        # Where the version, the day and the year are drawn: left to right in English, right to left in Hebrew.
+        xs = json.loads(c.value("""((words) => { const line = document.getElementById('version'), nodes = [], w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) nodes.push(w.currentNode);
+          const all = nodes.map((n) => n.data).join('');
+          const x = (at) => { for (const n of nodes) { if (at < n.data.length) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + 1); const b = r.getBoundingClientRect(); return [Math.round(b.top), b.left]; } at -= n.data.length; } };
+          const day = all.lastIndexOf(words.date);
+          return JSON.stringify([x(all.indexOf(words.version)), x(day + words.date.indexOf(words.day)), x(day + words.date.indexOf(words.year))]); })(%s)"""
+          % json.dumps({"version": version, "date": want, "day": str(day), "year": str(y)} if want else {"version": version, "date": version, "day": version, "year": version})))
+        order = sorted(xs, key=lambda p: (p[0], p[1] if lang == "en" else -p[1]))
+        ok(f"{lang}: version, day and year are drawn in reading order", bool(want) and xs == order, xs)
         picture(f"footer-{lang}", "#version")
 
         # 3. The delete button.
@@ -143,6 +154,10 @@ try:
                 settle()
                 if n == 0:
                     picture(f"forms-filling-{lang}-{size}")
+                    early = json.loads(c.value("""(() => { const a = document.querySelector('#view .col a.btn.wide');
+                      return JSON.stringify(a ? { href: a.getAttribute('href'), visibility: getComputedStyle(a).visibility } : null); })()"""))
+                    ok(f"{lang} {size}%: no download button is shown before the file is ready",
+                       early is not None and (early["href"] is not None or early["visibility"] == "hidden"), early)
                 ready = c.wait_for("!!document.querySelector('#view a[download][href]')", 90)
                 c.sleep(600)
                 if n == 0:
@@ -155,8 +170,35 @@ try:
             print(f"INFO {lang} {size}%: forms page layout shift {shifts}", flush=True)
             ok(f"{lang} {size}%: forms page layout shift under 0.1", max(shifts) < 0.1, shifts)
 
-    bad = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown" or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]
+    errors = lambda: [e for e in c.events if e.get("method") == "Runtime.exceptionThrown" or (e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error")]
+    bad = errors()
     ok("no console errors", not bad, str(bad)[:300])
+
+    # Below, requests are broken on purpose, so these come after the console check.
+    failed_word = WORDS["en"]["forms.failed"].split("{")[0]
+    for name, pattern in (("a PDF fails", "*f1040.pdf"), ("the form list stalls", "*form-maps.json")):
+        c.call("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
+        start("en", "broken" + str(len(results)))
+        answer()
+        route("#/result")
+        c.value(WATCH)
+        if name == "a PDF fails":
+            c.call("Network.setBlockedURLs", urls=[pattern])
+            c.call("Network.emulateNetworkConditions", offline=False, latency=200, downloadThroughput=400000, uploadThroughput=90000)
+            c.value("location.hash = '#/forms'")
+            told = c.wait_for(f"(document.querySelector('#view [role=status]')?.textContent || '').startsWith({json.dumps(failed_word)})", 60)
+            c.sleep(600)
+            shift = round(c.value("window.__cls"), 4)
+            print(f"INFO {name}: layout shift {shift}", flush=True)
+            ok(f"{name}: the page says so and shifts less than 0.1", told and shift < 0.1, [told, shift])
+            picture("forms-failed")
+            c.call("Network.setBlockedURLs", urls=[])
+        else:
+            c.call("Fetch.enable", patterns=[{"urlPattern": pattern}])
+            c.value("location.hash = '#/forms'")
+            drawn = c.wait_for(f"(document.querySelector('#view [role=status]')?.textContent || '') === {json.dumps(WORDS['en']['forms.filling'])}", 10)
+            ok(f"{name}: the forms page still appears and says it is filling", drawn, c.value("document.getElementById('view').innerText.slice(0, 120)"))
+            c.call("Fetch.disable")
 finally:
     stop_chrome(chrome, prof, own)
     server.terminate()

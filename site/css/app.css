@@ -124,7 +124,7 @@ p { margin: 0 0 var(--sp-3); }
 .btn.ghost.warn, .btn.ghost.warn:active { color: var(--error); box-shadow: inset 0 0 0 2px var(--error); }
 .btn.warn:not(.ghost), .btn.warn:not(.ghost):active { background: var(--error); color: var(--bg); }
 /* Holds its place until the file it opens is ready. */
-.btn.waiting { visibility: hidden; }
+.waiting { visibility: hidden; }
 .actions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); }
 .link { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 

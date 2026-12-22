@@ -93,12 +93,22 @@ export function fillOne(pdfDoc, map, item, input) {
   return written;
 }
 
+// The forms of a return in the order they are printed, known before any PDF is read.
+export function formItems(option, input, figures) {
+  return selectForms(option, input, figures).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+}
+
+// What the screen lists for one of them. A second Form 2555 (the spouse's) has its own key.
+export function formEntry(item, maps) {
+  const map = maps[item.id];
+  return { id: item.key || item.id, title: map.title, who: item.who, edition: map.edition };
+}
+
 // ctx: { option, input, fbarRequired, loadBytes(url) -> Uint8Array, maps }.
 // Returns { combined, perForm: { id: bytes (fillable, for read-back) }, written, forms: [{id,title,edition}] }.
 export async function buildPdfs(ctx) {
   const { PDFDocument } = await import(PDFLIB);
-  const items = selectForms(ctx.option, ctx.input, ctx.figures)
-    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const items = formItems(ctx.option, ctx.input, ctx.figures);
   const sb = items.find((i) => i.id === "f1040sb");
   if (sb && sb.partIII && ctx.fbarRequired !== undefined) sb.partIII.fbar = ctx.fbarRequired;
   if (sb && sb.partIII && ctx.countries) sb.partIII.countries = ctx.countries;
@@ -109,13 +119,14 @@ export async function buildPdfs(ctx) {
   for (const item of items) {
     const map = ctx.maps[item.id];
     const doc = await PDFDocument.load(await ctx.loadBytes(map.file));
-    const key = item.key || item.id;   // a second Form 2555 (the spouse's) has its own key
+    const entry = formEntry(item, ctx.maps);
+    const key = entry.id;
     written[key] = fillOne(doc, map, item, ctx.input);
     perForm[key] = await doc.save();
     const copy = await PDFDocument.load(perForm[key]);
     copy.getForm().flatten();
     for (const page of await combined.copyPages(copy, copy.getPageIndices())) combined.addPage(page);
-    forms.push({ id: key, title: map.title, who: item.who, edition: map.edition });
+    forms.push(entry);
   }
   return { combined: await combined.save(), perForm, written, forms };
 }

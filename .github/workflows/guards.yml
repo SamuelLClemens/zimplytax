@@ -177,6 +177,9 @@ jobs:
       - name: Large text and Hebrew start proof (ZT-FIT)
         if: ${{ always() }}
         run: python3 -I scripts/verify_fit.py site "$RUNNER_TEMP/proof-fit"
+      - name: Calm fixes proof (ZT-CALM)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_calm.py site "$RUNNER_TEMP/proof-calm"
       - name: Lost start file proof (ZT-START)
         if: ${{ always() }}
         run: python3 -I scripts/verify_start.py site "$RUNNER_TEMP/proof-start"

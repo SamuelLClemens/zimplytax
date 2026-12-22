@@ -56,6 +56,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - 2026-12-19: Tax slices list edge cases: tax-year rollover, rounding, missing or partial income, any figure without a source link. Before launch run /security-review; keep entered financial data out of logs, URLs and analytics. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
 - 2026-12-20: proofs that move the clock override `Date.now` in the page (`verify_idle.py`); a top-level `const` in injected helper code fails on the second injection into the same document, so guard with `window.x ||=`. `c.go(reload=True)` reloads the current URL, not a new hash: navigate to the hash first.
 - 2026-12-20: `scripts/headers_server.py` now applies every path block of `site/_headers` (Cache-Control rules). Speed: `scripts/measure_vitals.py A B 5`, interleaved, quote medians with noise. Details: `docs/performance-delivery.md`.
+- 2026-12-22: `caffeinate` must outlast the whole local proof suite (about 25 minutes): when it expired, `verify_update.py` gave 14 false failures. On the forms page, what can be drawn without a download is drawn first, so nothing moves later (`scripts/verify_calm.py`).
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.

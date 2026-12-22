@@ -120,6 +120,11 @@ p { margin: 0 0 var(--sp-3); }
 .btn.wide { width: 100%; max-width: 360px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn.ghost, .btn.ghost:active { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+/* A button that removes something: outlined first, filled on the confirm step. */
+.btn.ghost.warn, .btn.ghost.warn:active { color: var(--error); box-shadow: inset 0 0 0 2px var(--error); }
+.btn.warn:not(.ghost), .btn.warn:not(.ghost):active { background: var(--error); color: var(--bg); }
+/* Holds its place until the file it opens is ready. */
+.waiting { visibility: hidden; }
 .actions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); }
 .link { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 
@@ -244,7 +249,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .explain-wrap { margin-bottom: var(--sp-3); }
 .link-btn.explain-btn { display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; color: var(--ink); background: var(--bg-2); border: 1px solid var(--control-border); border-radius: var(--r-l); padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2); position: relative; }
 .explain-btn[aria-expanded="true"] { background: var(--sky); color: #0F2F45; }
-.explain-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--sun); color: #241E45; display: grid; place-items: center; font-weight: 800; }
+.explain-mark { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--sun); color: #241E45; display: grid; place-items: center; font-weight: 800; }
 .bubble.explain { font-size: var(--fs-m); margin: var(--sp-2) 0 0; max-width: none; background: var(--bg-2); border-color: var(--sky); }
 .bubble.explain[hidden] { display: none; }
 .example { color: var(--ink-soft); font-style: italic; margin-bottom: 0; }

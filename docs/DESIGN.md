@@ -20,7 +20,7 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 - Spacing: `--sp-1..7` = 4, 8, 12, 16, 24, 32, 48 px (lines 28-34). Column width `--max` 760 px (line 42).
 - Radius: `--r-s` 10, `--r-m` 18, `--r-l` 28, `--r-pill` 999 (lines 36-39). Buttons are pills, fields and choices 18, speech bubbles 28.
 - Touch: `--tap` 48 px (line 41); every target at least 44 px both ways (audit F1, F2 fixed).
-- Motion: short and physical. Button press 0.08 s translate (`app.css:116-118`), guide `bob` 3.2 s (66-67), `pop` 0.6 s (187-188), confetti 1.9 to 2.65 s, only inside the guide band `.stage` and removed after 3.2 s (190-212), radio dot 0.1 s (243). Reduced motion kills all of it (`app.css:178-183, 218-223`). Any new motion needs the same reduced-motion rule.
+- Motion: short and physical. Button press 0.08 s translate (`app.css:116-118`), guide `bob` 3.2 s (66-67), `pop` 0.6 s (187-188), no confetti (removed in ZT-D4), radio dot 0.1 s (243). Reduced motion kills all of it (`app.css:178-183, 218-223`). Any new motion needs the same reduced-motion rule.
 - Modes: light first, dark under `prefers-color-scheme` (tokens line 45). Contrast 4.5:1 or better; measured lowest 4.98 light, 6.12 dark. `forced-colors` handled (`app.css:217`).
 - Copy tone: simple enough for a 5-year-old, short sentences, one idea per screen, an "explain it to me" bubble on every question, errors name the problem and the way out in the guide's voice. Words live in `site/data/i18n/<lang>.json` (`js/lib/i18n.js`); a missing key shows the key. Never hard-code visible text in JS or HTML.
 - Languages: owner target is English, Spanish, French, German, Russian, Chinese and Arabic (RTL), machine translation flagged. Today the code knows only `en` and `he` (`i18n.js:8-9`, Hebrew is a machine draft behind `?lang=he`, `docs/hebrew.md`). The other six are NOT built (unknown cost). Use logical properties (`inset-inline-start`, `padding-inline`, `text-align: start`) so RTL needs no rewrite; never size a box to English text length.
@@ -39,7 +39,7 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 
 | Part | Where | Notes |
 |---|---|---|
-| Primary button `.btn` (pill, hard shadow), `.btn.ghost`, `.btn.small`, `.btn.wide`, `.link` | `app.css:98-124` | One filled `.btn` per screen |
+| Primary button `.btn` (pill, hard shadow), `.btn.ghost`, `.btn.warn`, `.btn.small`, `.btn.wide`, `.link` | `app.css:98-124` | One filled `.btn` per screen. `.warn` (error colour) only on a button that removes something: outlined to ask, filled to confirm |
 | Practice banner, top bar, brand | `app.css:24, 33, 39` | Safe-area insets built in (215) |
 | Footer with language link | `app.css:158-175` | Links 44 px wide |
 | Update notice `.update` | `app.css:139-156`, `js/lib/update.js` | Never reloads over typed input |
@@ -51,7 +51,7 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 | Day calendar `.cal-*` | `app.css` "Calendar", `js/lib/calendar.js` | 44 px days, native buttons. Week starts on Sunday. The month is above its two buttons, in one row only from 27 rem, so 200% text fits at 375 px |
 | Frames `.alert-box` (coral) and `.note-box` (sky) | `app.css`, below the result rules | Coral only for what the person must do or check (FBAR, "Please look at these"). Everything else that needs a frame is `.note-box` |
 | Ways `.opt`, `.opt.best`, `.opt.off` | `app.css`, `js/screens/result.js` | Ways that cannot be used share one dashed card per reason, with full-strength text (no opacity) |
-| Result headline `.big.good/.owe`, `.best-way`, guide band `.stage`, confetti, `.cheer-note` | `app.css:189-210, 286-292`, `js/screens/result.js` | Confetti hidden under reduced motion |
+| Result headline `.big.good/.owe`, `.best-way`, guide band `.stage`, `.cheer-note` | `app.css:189-210, 286-292`, `js/screens/result.js` | No confetti; the guide stands still on money screens |
 | Review, forms, save, W-2, privacy, disclaimer, failed | `js/screens/*.js` | One module per screen |
 | Empty state ("no answers yet": title, lead, one `.btn`) | `js/screens/review.js:26-28` (same pattern on result and forms) | Honest, one action |
 | Error and focus patterns | `.text-in[aria-invalid]` (214), `.choice:has(input:focus-visible)` (211) | Focus ring on every Tab stop, measured 14 of 14 |

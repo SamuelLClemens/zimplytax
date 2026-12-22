@@ -7,7 +7,7 @@ import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { optimize } from "../tax/optimize.js";
 import { guide, setMood, stage } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
-import { buildPdfs } from "../forms/fill.js";
+import { buildPdfs, formItems, formEntry } from "../forms/fill.js";
 import { keepTitle, keepFormsIntro, keepFormsButton } from "../lib/keep.js";
 
 // The IRS mailing addresses are kept in the strings files, written as the IRS prints them in every language.
@@ -81,28 +81,44 @@ export async function forms() {
   const option = r.options.find((o) => o.id === r.winner);
   const owed = option.result.lines["37"];
   const status = h("p", { role: "status", class: "cal-count" }, t("forms.filling"));
-  const out = h("div", {});
   const mascot = guide("think", 96, "");
   const band = stage(mascot);
   const fbar = fbarSummary(answers.accounts);
-  const blank = h("ul", { class: "list" }, blankItems([]).map((b) => h("li", {}, b)));
+  const blank = h("ul", { class: "list" });
+  const listBlank = (ids) => blank.replaceChildren(...blankItems(ids).map((b) => h("li", {}, b)));
+  // The page is drawn complete: the forms of this return are known before a PDF is read, so their list and
+  // the room for the download button are there from the start and nothing below them moves.
+  const link = h("a", { class: "btn wide waiting" }, t("forms.download"));
+  const out = h("div", {});
+  // After a failure the list goes out of sight but keeps its room, so the page does not jump.
+  const fail = (err) => {
+    setMood(mascot, "calm");
+    status.textContent = t("forms.failed", { message: err.message });
+    out.classList.add("waiting");
+  };
+  const formTitle = (f) => {
+    const title = f.who === "spouse" ? t("forms.spouse", { title: f.title }) : f.title;
+    return f.edition !== "2026" ? t("forms.draftEdition", { title, edition: f.edition }) : title;
+  };
   (async () => {
-    try {
-      const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures,
-        maps: await (await fetch("data/form-maps.json")).json() });
-      const url = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
-      setMood(mascot, "cheer");
-      blank.replaceChildren(...blankItems(res.forms.map((f) => f.id)).map((b) => h("li", {}, b)));
-      status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
-      out.append(
-        h("a", { class: "btn wide", href: url, download: "zimplytax-2026-practice-forms.pdf" }, t("forms.download")),
-        h("h2", {}, t("forms.inFile")),
-        h("ul", { class: "list" }, res.forms.map((f) => h("li", {}, (() => { const title = f.who === "spouse" ? t("forms.spouse", { title: f.title }) : f.title; return f.edition !== "2026" ? t("forms.draftEdition", { title, edition: f.edition }) : title; })()))));
-    } catch (err) {
-      setMood(mascot, "calm");
-      status.textContent = t("forms.failed", { message: err.message });
-    }
-  })();
+    // Which forms are in the file needs no download, so the lists are drawn now. Only the titles wait.
+    const items = formItems(option, input.ret, figures);
+    const ids = items.map((item) => item.key || item.id);
+    listBlank(ids);
+    const rows = ids.map((id) => h("li", { class: "waiting" }, id));
+    out.append(link, h("h2", {}, t("forms.inFile")), h("ul", { class: "list" }, rows));
+    const maps = JSON.parse(new TextDecoder().decode(await loadBytes("data/form-maps.json")));
+    items.forEach((item, i) => {
+      rows[i].textContent = formTitle(formEntry(item, maps));
+      rows[i].classList.remove("waiting");
+    });
+    const res = await buildPdfs({ option, input: input.ret, fbarRequired: answers.accounts ? fbar.required : undefined, countries: (answers.accounts || []).map((a) => a.country), loadBytes, figures, maps });
+    link.href = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
+    link.download = "zimplytax-2026-practice-forms.pdf";
+    link.classList.remove("waiting");
+    setMood(mascot, "cheer");
+    status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
+  })().catch(fail);
   return h("section", { class: "result" },
     band,
     h("h1", { tabindex: "-1" }, t("forms.title")),

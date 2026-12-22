@@ -1,7 +1,8 @@
 // ZimplyTax entry: hash router, strings, update delivery and the version line.
 // Nothing here talks to any host other than this site (CSP connect-src 'self').
 import { clear, h } from "./lib/dom.js";
-import { loadStrings, t, pickLang, getLang, isRtl } from "./lib/i18n.js";
+import { loadStrings, t, pickLang, getLang, isRtl, longDate } from "./lib/i18n.js";
+import { RELEASE_DATE } from "./release.js";
 import { isDirty, markClean, watchInputs } from "./lib/dirty.js";
 import { getAnswers } from "./lib/answers.js";
 import { initUpdates } from "./lib/update.js";
@@ -72,11 +73,9 @@ async function render() {
 // check, is added as a short note: the running copy stays untouched either way.
 function showVersion(version, info = {}) {
   const line = document.getElementById("version");
-  let text = `${t("version.label")} ${version}`;
-  if (info.latest && info.latest !== version) {
-    text += info.failed ? ` (${t("version.failed")})` : ` (${t("version.newer")})`;
-  }
-  line.textContent = text;
+  // Each value is isolated, so Hebrew does not pull the day number of the date into the Latin release id.
+  line.replaceChildren(`${t("version.label")} `, h("bdi", {}, version), ", ", h("bdi", {}, longDate(RELEASE_DATE)));
+  if (info.latest && info.latest !== version) line.append(info.failed ? ` (${t("version.failed")})` : ` (${t("version.newer")})`);
 }
 
 // Answers live only in memory (saving is opt-in), so a reload would start the interview over.

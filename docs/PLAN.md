@@ -494,3 +494,5 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - pdf-lib has had no release since 2021: name a replacement or a fork before the 2027 season.
 - Forms page scrolls sideways at 200% text, 375 px (en 433 px, he 404 px).
 - `docs/SCORE-2026-12-14.md` adds up wrong: the rows give 112 (7.0), not 108.
+
+Suggestions, not planned: `docs/IDEAS.md`.

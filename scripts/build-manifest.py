@@ -5,12 +5,13 @@ The service worker reads the manifest's `version` (a hash of all file hashes) as
 name, so any content change ships to returning users automatically. Never bump by hand.
 scripts/check.py imports compute() from this file, so the guard and the builder cannot drift.
 """
-import hashlib, json
+import datetime, hashlib, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"              # Cloudflare Pages output directory: the only published folder
 MANIFEST = SITE / "asset-manifest.json"
+RELEASE = SITE / "js" / "release.js"   # the date in the footer; rewritten only when a shipped file changes
 INCLUDE = ["index.html", "sw.js", "css", "js", "data", "forms", "manifest.webmanifest", "icons"]
 EXCLUDE_SUFFIX = {".map"}
 EXCLUDE_NAME = {".DS_Store"}
@@ -41,7 +42,12 @@ def compute(site=SITE):
     return {"version": version_of(hashes, vendor), "files": hashes, "vendor": vendor}
 
 def main():
+    old = json.loads(MANIFEST.read_text())["version"] if MANIFEST.exists() else None
     m = compute()
+    if m["version"] != old:
+        RELEASE.write_text("// Written by scripts/build-manifest.py: the day this release was built. Do not edit.\n"
+                           f'export const RELEASE_DATE = "{datetime.date.today().isoformat()}";\n')
+        m = compute()
     MANIFEST.write_text(json.dumps(m, indent=1) + "\n")
     print(f"site/asset-manifest.json: {len(m['files'])} files, version {m['version']}")
 

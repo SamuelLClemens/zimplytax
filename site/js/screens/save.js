@@ -161,8 +161,8 @@ export async function save(route) {
       return "";
     }));
 
-  const sure = h("button", { type: "button", class: "btn small", hidden: true }, t("save.sure"));
-  const ask = h("button", { type: "button", class: "btn small ghost" }, t("save.delete"));
+  const sure = h("button", { type: "button", class: "btn small warn", hidden: true }, t("save.sure"));
+  const ask = h("button", { type: "button", class: "btn small ghost warn" }, t("save.delete"));
   const done = h("p", { class: "note", role: "status", hidden: true });
   const fail = h("p", { class: "field-error", role: "alert" });
   ask.addEventListener("click", () => { ask.hidden = true; sure.hidden = false; sure.focus(); });

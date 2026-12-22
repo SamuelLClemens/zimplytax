@@ -18,6 +18,13 @@
   --sky: #4CC9F0;
   --coral: #FF7A59;
   --focus: #0A84FF;
+  --danger: #B3261E;   /* a missing answer */
+  --good: #0B7A55;     /* result: money back */
+  --warn: #9A4A00;     /* result: money owed */
+  --on-mint: #241E45;  /* text on a mint fill (none yet) */
+  --on-sky: #0F2F45;   /* text on a sky fill */
+  --on-sun: #241E45;   /* the ? mark on its sun circle */
+  --paper: #FFFFFF;    /* behind the W-2 photo cut-out */
 
   --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fs-xs: 0.8125rem;
@@ -58,5 +65,12 @@
     --sun: #FFD166;
     --sun-ink: #2A1E00;
     --focus: #8CC8FF;
+    --danger: #FFB4A9;
+    --good: #5FE0B0;
+    --warn: #FFC27A;
+    --on-mint: #241E45;
+    --on-sky: #0F2F45;
+    --on-sun: #241E45;
+    --paper: #FFFFFF;
   }
 }

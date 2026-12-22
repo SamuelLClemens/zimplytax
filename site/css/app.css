@@ -249,8 +249,8 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .link-btn { appearance: none; background: none; border: 0; font: inherit; font-weight: 700; color: var(--primary); text-decoration: underline; cursor: pointer; min-height: var(--tap); padding: 0; }
 .explain-wrap { margin-bottom: var(--sp-3); }
 .link-btn.explain-btn { display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; color: var(--ink); background: var(--bg-2); border: 1px solid var(--control-border); border-radius: var(--r-l); padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2); position: relative; }
-.explain-btn[aria-expanded="true"] { background: var(--sky); color: #0F2F45; }
-.explain-mark { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--sun); color: #241E45; display: grid; place-items: center; font-weight: 800; }
+.explain-btn[aria-expanded="true"] { background: var(--sky); color: var(--on-sky); }
+.explain-mark { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--sun); color: var(--on-sun); display: grid; place-items: center; font-weight: 800; }
 .bubble.explain { font-size: var(--fs-m); margin: var(--sp-2) 0 0; max-width: none; background: var(--bg-2); border-color: var(--sky); }
 .bubble.explain[hidden] { display: none; }
 .example { color: var(--ink-soft); font-style: italic; margin-bottom: 0; }
@@ -307,8 +307,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .review .answer-row strong { font-size: var(--fs-s); overflow-wrap: anywhere; }
 .review .answer-row span { color: var(--ink-soft); font-size: var(--fs-s); text-align: end; overflow-wrap: anywhere; }
 .review .answer-row .go { font-style: normal; font-weight: 800; font-size: var(--fs-l); line-height: 1; color: var(--primary); }
-.review .answer-row .missing { color: #B3261E; font-weight: 700; }
-@media (prefers-color-scheme: dark) { .review .answer-row .missing { color: #FFB4A9; } }
+.review .answer-row .missing { color: var(--danger); font-weight: 700; }
 @media (hover: hover) { .review .answer-row a:hover { background: var(--bg); } }
 
 .result { text-align: start; }
@@ -316,9 +315,8 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .result .guide { margin: 0; }
 .result .big, .result .best-way { text-wrap: balance; }
 .big { font-size: var(--fs-xl); font-weight: 800; margin: 0 0 var(--sp-2); }
-.big.good { color: #0B7A55; }
-.big.owe { color: #9A4A00; }
-@media (prefers-color-scheme: dark) { .big.good { color: #5FE0B0; } .big.owe { color: #FFC27A; } }
+.big.good { color: var(--good); }
+.big.owe { color: var(--warn); }
 .practice-note { background: var(--sun); color: var(--sun-ink); border-radius: var(--r-m); padding: var(--sp-2) var(--sp-4); font-weight: 700; }
 .opts { list-style: none; padding: 0; display: grid; gap: var(--sp-3); }
 .opt { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-4); }
@@ -339,7 +337,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 /* W-2 photo helper (T6) */
 .photo-help { margin: var(--sp-3) 0; }
 .file-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.w2-crop { display: block; max-width: 100%; height: auto; margin: var(--sp-3) 0; border: 2px solid var(--line); border-radius: var(--r-m); background: #fff; }
+.w2-crop { display: block; max-width: 100%; height: auto; margin: var(--sp-3) 0; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--paper); }
 .w2 progress { width: 100%; }
 .note { color: var(--ink-soft); }
 .link-btn { min-height: var(--tap); }

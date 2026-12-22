@@ -1,0 +1,12 @@
+# Secret scan settings (gitleaks, https://github.com/gitleaks/gitleaks). Default rules stay on.
+[extend]
+useDefault = true
+
+# The asset manifest holds SHA-256 checksums of shipped files. The key "css/tokens.css" contains the word
+# "token", so the generic rule reads its checksum as a key. Only that exact line is allowed.
+[[allowlists]]
+description = "SHA-256 checksum of css/tokens.css in the asset manifest"
+# No "paths" here on purpose: gitleaks 8.30.1 then skips the whole file, even with condition = "AND".
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''^\s*"css/tokens\.css"\s*:\s*"[0-9a-f]{64}",?\s*$''']

@@ -34,6 +34,8 @@ Or the `.claude/launch.json` entry `zimplytax`.
    `~/Library/Caches/nomadic-audit/`): 375 and 1440 px, light and dark, offline reload, update flow, net log.
 4. Offline proof: load once, go offline, reload, finish a full fictional interview.
 5. Privacy proof: the network log of a full run shows only same-origin requests.
+6. Secret scan: `scripts/test_secret_scan.sh GITLEAKS` then `GITLEAKS git --redact --log-opts=--all .`, where GITLEAKS is
+   `~/Library/Caches/nomadic-audit/tools/gitleaks-8.30.1/gitleaks` (v8.30.1, pinned in `.github/workflows/secret-scan.yml`).
 
 ## 5. Release or deploy
 - Any shipped file change: `python3 scripts/build-manifest.py`.
@@ -48,6 +50,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 4. `site/asset-manifest.json` is a hot line: branches that change shipped files are stacked.
 
 ## 7. Traps and lessons (dated, newest last)
+- 2026-12-22: gitleaks skips a whole file when an allowlist has `paths`, even with `condition = "AND"`. Use `targetRules` plus a line `regexes`; `scripts/test_secret_scan.sh` proves it.
 - Entries before 2026-12-18 are undated.
 - Browser pane is always hidden: headless Chrome over CDP for screens.
 - Real taxpayer data never enters fixtures, tests, logs, screenshots or commits.

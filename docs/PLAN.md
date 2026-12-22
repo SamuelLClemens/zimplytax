@@ -110,7 +110,7 @@ IRS PDFs in `site/forms/2026/` (downloaded 2026-12-04 from https://www.irs.gov/p
 Source of Tesseract: npmjs.org tarballs, downloaded once at build time (not at run time). The reader runs in sparse-text mode (page segmentation 11).
 The user confirms every box, so a misread number is caught on the confirm screen.
 
-## Slice roadmap (one slice per session in `/Users/zim/Claude Code/ZimplyTax`, branch `feat/<n>-<name>`)
+## Slice roadmap (one slice per session in `~/Claude Code/ZimplyTax`, branch `feat/<n>-<name>`)
 Each slice: guards green, done criterion shown on the real screen (headless Chrome over CDP at 375
 and 1440) or in test output, PR, then `/handoff`.
 
@@ -163,7 +163,7 @@ Open, needs the owner or a source (not built until then):
 - G1: whether the PDF practice stamp (8 pt, grey, top left) is prominent enough. G2: F5, F7, F8 per-spouse questions, the rest of F4, U1 to U9.
 - F15: exchange-rate help for shekel amounts (needs a sourced rate).
 
-## Audit 2026-12-08 (report: `/Users/zim/Claude Code/reports/audit-2026-12-08/zimplytax.md`, outside the repo)
+## Audit 2026-12-08 (report: `~/Claude Code/reports/audit-2026-12-08/zimplytax.md`, outside the repo)
 Score 6.4 of 10. The findings are an auditor's claims, not yet confirmed. The report's "Plan to 10" has 12 slices, P1 to P12.
 - Running 2026-12-08: P2 (honest error screen, backlog F) and P4 (browser proofs and `check_form_maps.py` in CI), each in its own session.
 - P1 (Web Analytics off) is an owner step (desk item AU5).
@@ -174,7 +174,7 @@ Score 6.4 of 10. The findings are an auditor's claims, not yet confirmed. The re
 - ZT-12M shipped 2026-12-08 (PR 65): the person picks the 12 months in a row for the physical presence test (audit point L8). Owner decision, not reviewed by a lawyer. See `docs/engine.md` and `docs/tax-rules-2026.md`. UNCONFIRMED and not built: sliding the period up to 35 days (one draft source). Open for a later slice: asking the dates of US trips outside 2026.
 
 ## Plain words for the estimate page (ZT-WORDS, 2026-12-08)
-Texts only. Nothing is live and no screen changed. The file is `/Users/zim/Claude Code/reports/week-2026-12-08/legal-interview/zt-estimate-page-plain.md` (outside the repo). It holds the estimate and disclaimer texts as they read today, a plain-words version, three draft versions of a line about responsibility, and a list of claims the app cannot back up today.
+Texts only. Nothing is live and no screen changed. The file is `~/Claude Code/reports/week-2026-12-08/legal-interview/zt-estimate-page-plain.md` (outside the repo). It holds the estimate and disclaimer texts as they read today, a plain-words version, three draft versions of a line about responsibility, and a list of claims the app cannot back up today.
 - Waits for the owner's approval. The responsibility line is a legal item: owner decision, not reviewed by a lawyer. No recommendation is given.
 - After approval, a later slice puts the approved texts into `site/data/i18n/en.json` and `site/js/screens/result.js`, with a new manifest.
 
@@ -485,8 +485,9 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
 - **ZT-CALM** DONE 2026-12-22 (`feat/zt-calm`): "?" circle at 200%, steady forms page, delete warning, footer date. Proof `scripts/verify_calm.py`.
 - **ZT-DESIGN2 (2026-12-20, PR 126):** start page is a drawn sample form beside the guide, no benefit cards. Critic 78 (page before: 72); the owner chose to ship at 78.
-- **ZT-ONE** (second audit): the W-2 page asks one amount at a time.
+- **ZT-ONE** DONE 2026-12-22 (`feat/zt-one`): each of the five W-2 amounts has its own screen; Back keeps a typed amount. Proof `scripts/verify_one.py`.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
+- At 200% text on a phone the sticky Next button covers the amount field until the field gets focus (existing CSS, found 2026-12-22).
 - `/.well-known/security.txt` (contact address: owner).
 - `scripts/cdp.py`: stop Chrome when it does not answer in time.
 - Remove the test-only exports `unmappedLines`, `setStrings`, `readBack`, `memoryBackend`, and the duplicate block in `site/js/tax/optimize.js`.

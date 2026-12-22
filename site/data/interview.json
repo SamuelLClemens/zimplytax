@@ -125,31 +125,26 @@
     },
     {
       "id": "wages",
-      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "federalWithholding",
-      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "socialSecurityTaxWithheld",
-      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "medicareTaxWithheld",
-      "page": "w2",
       "group": "pay",
       "type": "money"
     },
     {
       "id": "medicareWages",
-      "page": "w2",
       "group": "pay",
       "type": "money"
     },

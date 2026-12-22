@@ -24,6 +24,9 @@ function explainBlock(q, onToggle, sfx = "") {
   return h("div", { class: "explain-wrap" }, btn, panel);
 }
 
+// "W-2" must not break at its hyphen at the end of a line.
+const keepWhole = (text) => text.split("W-2").flatMap((part, i) => (i ? [h("span", { class: "keep" }, "W-2"), part] : [part]));
+
 // A picked answer settles once. Only after a tap or a key, never when the page is drawn with an old answer.
 function settle(card) {
   card.classList.remove("settle");
@@ -154,6 +157,9 @@ export async function interview(params) {
   const onsubmit = (e) => { e.preventDefault(); if (store(false)) goNext(); };
   const saveLater = h("a", { class: "link", id: "save-later", href: "#/save?back=" + q.id + (editing ? "&edit=1" : ""),
     onclick: (e) => { if (!store(true)) e.preventDefault(); } }, t("interview.saveLater"));
+  // ZT-ONE: each amount has its own page, so going back must not drop what was just typed. A value that does not
+  // read as money is left out and never holds the person on the page. The side list links do the same.
+  const keepTyped = !shared && q.type === "money" ? () => { store(true); } : null;
   const body = shared
     ? rows.map((r) => h("div", { class: "member" },
         h("h2", { class: "member-title", id: "q-title" + r.sfx }, r.m.title),
@@ -165,7 +171,7 @@ export async function interview(params) {
       h("button", { type: "submit", class: "btn" }, t("interview.next")),
       h("div", { class: "link-row" },
         editing ? h("a", { class: "link", href: "#/review" }, t("interview.cancel"))
-          : prev ? h("a", { class: "link", href: "#/interview/" + prev.id }, t("interview.back"))
+          : prev ? h("a", { class: "link", href: "#/interview/" + prev.id, onclick: keepTyped }, t("interview.back"))
           : h("a", { class: "link", href: "#/" }, t("interview.backStart")),
         saveLater)));
 
@@ -175,23 +181,23 @@ export async function interview(params) {
     h("div", { class: "q-main" },
       trail(mascot, where),
       says,
-      h("h1", { tabindex: "-1", id: shared ? "page-title" : "q-title" }, shared ? t("page." + page.name + ".title") : q.title),
+      h("h1", { tabindex: "-1", id: shared ? "page-title" : "q-title" }, shared ? t("page." + page.name + ".title") : keepWhole(q.title)),
       shared ? h("p", { class: "lead small" }, t("page." + page.name + ".lead")) : explainBlock(q, onToggle),
       photo,
       form),
-    sideNotes(graph, answers, members));
+    sideNotes(graph, answers, members, keepTyped));
 }
 
 // Wide screens only (css/app.css hides it below 1100 px): what the person has answered so far, each a link to change it,
-// and the keys that work. Pure reading of the stored answers; it changes nothing.
-function sideNotes(graph, answers, members) {
+// and the keys that work. It changes nothing itself; onLeave is what the page does before it is left by one of these links.
+function sideNotes(graph, answers, members, onLeave) {
   const here = new Set(members.map((m) => m.id));
   const done = visibleQuestions(graph, answers).filter((x) => x.type !== "info" && !here.has(x.id) && isAnswered(x, answers));
   return h("aside", { class: "sofar", "aria-labelledby": "sofar-title" },
     h("h2", { id: "sofar-title" }, t("interview.sofar.title")),
     done.length
       ? h("ul", { class: "sofar-list" }, done.map((x) => h("li", {},
-          h("a", { href: "#/interview/" + x.id + "?edit=1", "aria-label": t("review.change", { name: x.title }) },
+          h("a", { href: "#/interview/" + x.id + "?edit=1", onclick: onLeave, "aria-label": t("review.change", { name: x.title }) },
             h("strong", {}, x.short || x.title), h("span", {}, describeAnswer(x, answers))))))
       : h("p", { class: "note" }, t("interview.sofar.none")),
     h("p", { class: "keys note" }, t("interview.keys")));

@@ -12,6 +12,7 @@
 
 ## Not done / known issues
 - The browser's own Back button still drops an amount that was typed and not sent (as before).
+- An amount left half typed through the side list is kept (as "Save and continue later" already does); Next then skips that box, and the review page lists it.
 - UNKNOWN: a real phone, a screen reader by hand, a native Hebrew reader.
 - The photo button sits between the question and the amount field, as on the old page.
 - The form-map checks need `/usr/bin/python3` on this Mac (it has pypdf).

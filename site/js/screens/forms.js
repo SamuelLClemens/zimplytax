@@ -69,7 +69,7 @@ export async function forms() {
   const r = optimize(input, figures);
   const option = r.options.find((o) => o.id === r.winner);
   const owed = option.result.lines["37"];
-  const status = h("p", { role: "status", class: "cal-count" }, t("forms.filling"));
+  const status = h("p", { role: "status", class: "cal-count", tabindex: "-1" }, t("forms.filling"));
   const mascot = guide("think", 96, "");
   const band = stage(mascot);
   const fbar = fbarSummary(answers.accounts);
@@ -109,13 +109,16 @@ export async function forms() {
     link.href = URL.createObjectURL(new Blob([res.combined], { type: "application/pdf" }));
     link.download = "zimplytax-2026-practice-forms.pdf";
     link.classList.remove("waiting");
-    setMood(mascot, "cheer");
+    setMood(mascot, found.some((f) => f.box === "stop") ? "calm" : "cheer");
     status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
   };
   function fill() {
+    // Try again goes away with the message, so keyboard focus moves to the status line.
+    const fromRetry = document.activeElement?.id === "forms-retry";
     problem.replaceChildren();
     out.classList.remove("waiting");
     status.textContent = t("forms.filling");
+    if (fromRetry) status.focus({ preventScroll: true });
     build().catch(fail);
   }
   if (blocked) status.textContent = t("find.blocked"); else fill();

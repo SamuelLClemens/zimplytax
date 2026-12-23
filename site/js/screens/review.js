@@ -38,15 +38,17 @@ function missingBox(rows, answers) {
 
 // What is still open once every question is answered. A failure here never hides the answers below.
 async function openItems(graph, answers, retry) {
+  let figures = null;
   try {
-    const figures = await loadFigures();
+    figures = await loadFigures();
     const input = toOptimizerInput(answers);
     const r = optimize(input, figures);
     return { found: findingsFor(r.options.find((o) => o.id === r.winner), input, answers, graph, figures) };
   } catch (err) {
-    const f = describeFailure(err);
+    // With the figures in hand, the fault is in working out the numbers: trying again would not help.
+    const f = describeFailure(err, figures ? "calc" : undefined);
     return { found: [], problem: h("section", { class: "alert-box", "data-failure": f.kind }, h("h2", {}, f.title),
-      h("p", {}, f.what), h("p", {}, f.kept), h("button", { type: "button", class: "btn small", onclick: retry }, t("failed.retry"))) };
+      h("p", {}, f.what), h("p", {}, f.kept), figures ? null : h("button", { type: "button", class: "btn small", onclick: retry }, t("failed.retry"))) };
   }
 }
 

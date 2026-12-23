@@ -45,7 +45,7 @@ export function w2(params) {
     job = readPicture(file, (s) => { status.textContent = s.text; bar.value = s.progress; });
     show(h("h1", { tabindex: "-1" }, t("w2.readingTitle")), status, bar,
       h("p", { class: "note" }, t("w2.firstTime")),
-      h("div", { class: "nav" }, h("button", { type: "button", class: "btn ghost", onclick: () => { job.cancel(); choose(); } }, t("w2.stop"))));
+      h("div", { class: "nav" }, h("button", { type: "button", class: "btn ghost", onclick: () => { job.cancel(); job = null; choose(); } }, t("w2.stop"))));
     const mine = job;
     mine.done.then(({ words, canvas }) => {
       if (job !== mine) return;
@@ -56,7 +56,7 @@ export function w2(params) {
       boxStep(cur, 0);
     }).catch((err) => {
       if (job !== mine || err.message === "cancelled") return;
-      choose(t("w2.couldNot"), () => pick(file));
+      choose(err.readerLoad ? `${t("w2.readerLoad")} ${t("failure.kept")} ${t("failure.load.next1")} ${t("failure.load.next2")}` : t("w2.couldNot"), () => pick(file));
     });
   }
 

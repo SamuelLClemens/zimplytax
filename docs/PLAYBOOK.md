@@ -61,6 +61,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - 2026-12-20: `scripts/headers_server.py` now applies every path block of `site/_headers` (Cache-Control rules). Speed: `scripts/measure_vitals.py A B 5`, interleaved, quote medians with noise. Details: `docs/performance-delivery.md`.
 - 2026-12-22: `caffeinate` must outlast the whole local proof suite (about 25 minutes): when it expired, `verify_update.py` gave 14 false failures. On the forms page, what can be drawn without a download is drawn first, so nothing moves later (`scripts/verify_calm.py`).
 - 2026-12-23: a save that lacks a new question opens on the check screen ("A few answers are still missing"), not on the question itself. Browser proofs follow that route, and wait for the end state instead of a fixed delay.
+- 2026-12-24: print pages in light colours only (dark tokens are `screen and` in `tokens.css`); check a printout with `printBackground=False` as well. In the local test server a failed `/js/vendor/` reply is cached for good, so a retry proof drops the connection instead of answering 404.
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.
@@ -78,6 +79,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
   - 2026-12-20: owner security decisions (ZT-S2): idle lock after 10 minutes (hidden or idle) that never loses typed input; new and re-saved records use 1,000,000 PBKDF2 iterations (older saves still open and are upgraded when opened); a one-line password manager hint on the save screen; locked forms PDF studied only (`docs/locked-pdf-study.md`, no code). Claude gives no legal advice; wording is the owner's to edit.
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/zimplytax/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
   - 2026-12-22: the W-2 photo button stays above the amount field on box 1.
+  - 2026-12-23 (ZT-SCOPE): income the app cannot calculate warns and does not block printing; no finding blocks printing, not even level stop; printed practice pages get no "Practice" mark. The switch is `LEVELS` in `site/js/lib/findings.js`. Every new engine flag needs a row there.
 - Open threads: locked PDF (owner picks library and passcode behaviour before any build).
 
 ## 10. End of session

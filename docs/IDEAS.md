@@ -39,3 +39,9 @@ forms screen and its printout now carry the warnings; the Hebrew pages print who
 
 Still open after ZT-SCOPE: the downloaded IRS PDF files carry no warning. Printing is not checked in a real
 print dialog.
+
+Found while building ZT-SCOPE (2026-12-24), not built:
+- W-2 screen: a reader failure that arrives after the person left the screen still scrolls the open screen to
+  the top (`site/js/screens/w2.js`; stop the handler when its screen is gone).
+- W-2 reader: the stall limit starts after the first reader script loads, so a hang there shows no message.
+- W-2 reader: the 90 second limit is not tried on a slow link; it may report a failure that a retry clears.

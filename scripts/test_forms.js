@@ -232,7 +232,7 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('couple: the two forms carry their own exclusion (132,900 and 60,000), one 1040 and one Form 1116', f2555[0].values['45'] === 132900 && f2555[1].values['45'] === 60000 && items.filter((i) => i.id === 'f1040').length === 1 && items.filter((i) => i.id === 'f1116').length <= 1);
   const only = optimize(c.input, figures).options.find((x) => x.id === 'Y');
   check('couple: when only you exclude there is one Form 2555', selectForms(only, c.input.ret, figures).filter((i) => i.id === 'f2555').length === 1);
-  check('couple: the screen lists the blank items of the second Form 2555', /\["f2555-spouse", "forms\.blank\.\d+"\]/.test(readText('site/js/screens/forms.js')) && JSON.parse(readText('site/data/i18n/en.json'))['forms.blank.4'].startsWith('On the second Form 2555'));
+  check('couple: the screen lists the blank items of the second Form 2555', /form: "f2555-spouse", key: "forms\.blank\.4"/.test(readText('site/js/lib/findings.js')) && JSON.parse(readText('site/data/i18n/en.json'))['forms.blank.4'].startsWith('On the second Form 2555'));
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

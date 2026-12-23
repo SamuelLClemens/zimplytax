@@ -156,7 +156,8 @@ try:
         # audit 2026-12-04, finding I: the "left blank" list names only forms that are in the file
         lists = json.loads(c.value("""(() => { const uls = [...document.querySelectorAll('#view ul.list')];
           const texts = (ul) => [...ul.querySelectorAll('li')].map((li) => li.textContent);
-          return JSON.stringify({ inFile: texts(uls[0]), blank: texts(uls[1]) }); })()"""))
+          const by = (boxed) => uls.filter((ul) => !!ul.closest('[data-box]') === boxed);
+          return JSON.stringify({ inFile: texts(by(false)[0]), blank: texts(document.querySelector('#view [data-box=blank] ul')) }); })()"""))
         named = [m.group(1) for m in (_re.match(r"On ((?:Form|Schedule) \S+):", t) for t in lists["blank"]) if m]
         missing = [n for n in named if not any(t == n or t.startswith(n + " ") or t.startswith(n + ",") for t in lists["inFile"])]
         ok(f"left-blank list names only forms in the file {w}", len(named) > 0 and not missing, f"named {named}, not in the file {missing}, file {lists['inFile']}")

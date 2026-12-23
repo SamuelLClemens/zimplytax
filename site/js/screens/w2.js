@@ -18,7 +18,7 @@ export function w2(params) {
   const show = (...nodes) => { clear(root).append(...nodes.filter(Boolean)); const head = root.querySelector("h1"); if (head) head.focus({ preventScroll: true }); window.scrollTo(0, 0); };
   let job = null;
 
-  function choose(note) {
+  function choose(note, retry) {
     const cam = h("input", { type: "file", accept: "image/*", capture: "environment", class: "file-in", id: "w2-cam", tabindex: "-1", "aria-label": t("w2.camLabel"), onchange: (e) => pick(e.target.files[0]) });
     const lib = h("input", { type: "file", accept: "image/*", class: "file-in", id: "w2-file", tabindex: "-1", "aria-label": t("w2.fileLabel"), onchange: (e) => pick(e.target.files[0]) });
     show(
@@ -26,6 +26,7 @@ export function w2(params) {
       h("p", { class: "lead" }, t("w2.lead")),
       confirmed.length ? h("p", { class: "note" }, t("w2.saved", { n: confirmed.length })) : null,
       note ? h("p", { class: "field-error", role: "alert" }, note) : null,
+      retry ? h("button", { type: "button", class: "btn small", id: "w2-retry", onclick: retry }, t("failed.retry")) : null,
       h("div", { class: "nav" },
         h("button", { type: "button", class: "btn", onclick: () => cam.click() }, t("w2.take")),
         h("button", { type: "button", class: "btn ghost", onclick: () => lib.click() }, t("w2.choose")),
@@ -55,7 +56,7 @@ export function w2(params) {
       boxStep(cur, 0);
     }).catch((err) => {
       if (job !== mine || err.message === "cancelled") return;
-      choose(t("w2.couldNot", { message: err.message }));
+      choose(t("w2.couldNot"), () => pick(file));
     });
   }
 

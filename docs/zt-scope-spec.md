@@ -9,6 +9,7 @@
 - `site/js/lib/findings.js` (pure) holds one row per flag code: level, fix question, lines left blank.
   It is the only source for warnings. Engine files stay unchanged, so tax figures cannot move.
 - Levels: `stop` (not covered), `look` (check it), `note`. `LEVELS[level].blocksPrint` is the switch.
+- `stop` covers income not computed (both people), dependent filer, married separately with itemizing, the earned income credit, Schedule 1-A and the Schedule 3-A draft. The last-state sentence is `look`: it asks the person to check a website.
 - Findings are computed at render time and never stored.
 - Readers: result screen, check screen (`#/review`), forms screen, and their printed pages.
 - The check screen shows, in order: missing answers, stop, look, estimated, blank items, answers.

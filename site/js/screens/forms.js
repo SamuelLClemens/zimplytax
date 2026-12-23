@@ -8,24 +8,13 @@ import { optimize } from "../tax/optimize.js";
 import { guide, setMood, stage } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import { buildPdfs, formItems, formEntry } from "../forms/fill.js";
+import { findingsFor, findingBoxes, blocksPrint } from "../lib/checklist.js";
+import { describeFailure } from "../lib/failure.js";
 import { keepTitle, keepFormsIntro, keepFormsButton } from "../lib/keep.js";
 
 // The IRS mailing addresses are kept in the strings files, written as the IRS prints them in every language.
 const address = (city) => [1, 2, 3, 4].map((i) => t("forms.addr." + city + "." + i));
 const money = (n) => "$" + n.toLocaleString("en-US");
-
-// Each item names the form it belongs to (a form id from data/form-maps.json), or null when it
-// applies to every file. Only the items whose form is in the file are shown.
-const BLANK = [
-  [null, "forms.blank.1"],
-  [null, "forms.blank.2"],
-  ["f2555", "forms.blank.3"],
-  ["f2555-spouse", "forms.blank.4"],
-  ["f1116", "forms.blank.5"],
-  ["f1040sb", "forms.blank.6"],
-  [null, "forms.blank.7"]
-];
-export const blankItems = (formIds) => BLANK.filter(([id]) => id === null || formIds.includes(id)).map(([, key]) => t(key));
 
 async function loadBytes(url) {
   const res = await fetch(url);
@@ -84,29 +73,33 @@ export async function forms() {
   const mascot = guide("think", 96, "");
   const band = stage(mascot);
   const fbar = fbarSummary(answers.accounts);
-  const blank = h("ul", { class: "list" });
-  const listBlank = (ids) => blank.replaceChildren(...blankItems(ids).map((b) => h("li", {}, b)));
+  // The FBAR and Form 8938 have their own worksheets on this page.
+  const found = findingsFor(option, input, answers, graph, figures).filter((f) => f.id !== "FORM_8938" && f.box !== "fbar");
+  const blocked = blocksPrint(found);
   // The page is drawn complete: the forms of this return are known before a PDF is read, so their list and
   // the room for the download button are there from the start and nothing below them moves.
   const link = h("a", { class: "btn wide waiting" }, t("forms.download"));
   const out = h("div", {});
   // After a failure the list goes out of sight but keeps its room, so the page does not jump.
+  const problem = h("div", {});
   const fail = (err) => {
     setMood(mascot, "calm");
-    status.textContent = t("forms.failed", { message: err.message });
+    const f = describeFailure(err);
+    status.textContent = f.title;
     out.classList.add("waiting");
+    problem.replaceChildren(h("p", {}, f.kept), h("p", {}, f.next[0]),
+      h("button", { type: "button", class: "btn small", id: "forms-retry", onclick: fill }, t("failed.retry")));
   };
   const formTitle = (f) => {
     const title = f.who === "spouse" ? t("forms.spouse", { title: f.title }) : f.title;
     return f.edition !== "2026" ? t("forms.draftEdition", { title, edition: f.edition }) : title;
   };
-  (async () => {
+  const build = async () => {
     // Which forms are in the file needs no download, so the lists are drawn now. Only the titles wait.
     const items = formItems(option, input.ret, figures);
     const ids = items.map((item) => item.key || item.id);
-    listBlank(ids);
     const rows = ids.map((id) => h("li", { class: "waiting" }, id));
-    out.append(link, h("h2", {}, t("forms.inFile")), h("ul", { class: "list" }, rows));
+    out.replaceChildren(link, h("h2", {}, t("forms.inFile")), h("ul", { class: "list" }, rows));
     const maps = JSON.parse(new TextDecoder().decode(await loadBytes("data/form-maps.json")));
     items.forEach((item, i) => {
       rows[i].textContent = formTitle(formEntry(item, maps));
@@ -118,16 +111,23 @@ export async function forms() {
     link.classList.remove("waiting");
     setMood(mascot, "cheer");
     status.textContent = t("forms.done", { n: res.forms.length, kb: Math.round(res.combined.length / 1024) });
-  })().catch(fail);
+  };
+  function fill() {
+    problem.replaceChildren();
+    out.classList.remove("waiting");
+    status.textContent = t("forms.filling");
+    build().catch(fail);
+  }
+  if (blocked) status.textContent = t("find.blocked"); else fill();
   return h("section", { class: "result" },
     band,
     h("h1", { tabindex: "-1" }, t("forms.title")),
     h("div", { class: "cols" },
     h("div", { class: "col" },
     h("p", { class: "practice-note" }, t("forms.practice")),
-    status, out,
-    h("h2", {}, t("forms.blankTitle")),
-    blank,
+    findingBoxes(found, graph, ["stop", "look", "estimated"]),
+    status, problem, out,
+    findingBoxes(found, graph, ["blank"]),
     h("h2", {}, t("forms.signTitle")),
     h("ol", { class: "list" },
       h("li", {}, t("forms.step1")),

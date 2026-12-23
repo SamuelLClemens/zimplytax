@@ -1,4 +1,5 @@
 import { part23Texts } from "./f2555-text.js";
+import { ROWS } from "../lib/findings.js";
 
 // Which forms a return needs, and the line values to print on each. Pure: no PDF code here.
 // option = one entry of optimize().options (the chosen method); input = the return input.
@@ -59,12 +60,10 @@ export function schedule8812Item(s, figures) {
 
 // Lines the engine says it did not work out stay blank on the form instead of printing a made-up 0.
 export function blankLines(flags) {
-  const rules = BLANK_IF_FLAG;
   const out = [];
-  for (const f of flags || []) for (const k of rules[f.code] || []) if (!out.includes(k)) out.push(k);
+  for (const f of flags || []) for (const k of (ROWS[f.code] && ROWS[f.code].blank) || []) if (!out.includes(k)) out.push(k);
   return out;
 }
-const BLANK_IF_FLAG = { EIC_NOT_COMPUTED: ["27a"], SCHEDULE_1A_NOT_COMPUTED: ["13a"], MEALS_LODGING_NOT_COMPUTED: ["25"] };
 
 function flat8812(s) {
   const v = {};

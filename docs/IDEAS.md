@@ -36,3 +36,6 @@ In the order to take them up. None is planned until the owner says so.
 
 Open from ZT-OTHER-INCOME: a "yes" about other income warns only and does not block printing. The forms
 screen and the downloaded PDF carry neither that warning nor the spouse one. The owner decides both.
+
+Found while checking ZT-OTHER-INCOME (also on main): in headless Chrome, the Hebrew result page printed to PDF is
+cut off at the left edge, warning sentences included. Not checked in a real print dialog.

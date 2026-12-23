@@ -26,6 +26,8 @@ def tokens(block):
 
 css = (ROOT / "tokens.css").read_text()
 dark_at = css.index("prefers-color-scheme: dark")
+# Paper is white: dark colours that reached print made the warnings pale and hard to read.
+screen_only = "@media screen and (prefers-color-scheme: dark)" in css
 light = tokens(css[:dark_at])
 dark = {**light, **tokens(css[dark_at:])}
 
@@ -37,7 +39,7 @@ TEXT = [("ink", "bg"), ("ink", "bg-2"), ("ink-soft", "bg"), ("ink-soft", "bg-2")
 NONTEXT = [("control-border", "bg"), ("control-border", "bg-2"),
            ("focus", "bg"), ("focus", "bg-2"), ("error", "bg"), ("error", "bg-2")]
 
-bad = []
+bad = [] if screen_only else ["dark colours must apply to the screen only, or printed warnings are unreadable"]
 for name, pal in (("light", light), ("dark", dark)):
     for pairs, need in ((TEXT, 4.5), (NONTEXT, 3.0)):
         for fg, bg in pairs:

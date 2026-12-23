@@ -50,7 +50,7 @@
   --max: 760px;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #1B1638;
     --bg-2: #262050;

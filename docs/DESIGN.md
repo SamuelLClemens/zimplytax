@@ -24,7 +24,7 @@ All values live in `site/css/tokens.css`. Never write a new hex colour, size or 
 - Radius: `--r-s` 10, `--r-m` 18, `--r-l` 28, `--r-pill` 999 (lines 36-39). Buttons are pills, fields and choices 18, speech bubbles 28.
 - Touch: `--tap` 48 px (line 41); every target at least 44 px both ways (audit F1, F2 fixed).
 - Motion: short and physical. Button press 0.08 s translate (`app.css:116-118`), guide `bob` 3.2 s (66-67), `pop` 0.6 s (187-188), no confetti (removed in ZT-D4), radio dot 0.1 s (243). Reduced motion kills all of it (`app.css:178-183, 218-223`). Any new motion needs the same reduced-motion rule.
-- Modes: light first, dark under `prefers-color-scheme` (tokens line 45). Contrast 4.5:1 or better; measured lowest 4.98 light, 6.12 dark. `forced-colors` handled (`app.css:217`).
+- Modes: light first, dark under `prefers-color-scheme` on screen only (print is always light). Contrast 4.5:1 or better; measured lowest 4.98 light, 6.12 dark. `forced-colors` handled (`app.css:217`).
 - Copy tone: simple enough for a 5-year-old, short sentences, one idea per screen, an "explain it to me" bubble on every question, errors name the problem and the way out in the guide's voice. Words live in `site/data/i18n/<lang>.json` (`js/lib/i18n.js`); a missing key shows the key. Never hard-code visible text in JS or HTML.
 - Languages: owner target is English, Spanish, French, German, Russian, Chinese and Arabic (RTL), machine translation flagged. Today the code knows only `en` and `he` (`i18n.js:8-9`, Hebrew is a machine draft behind `?lang=he`, `docs/hebrew.md`). The other six are NOT built (unknown cost). Use logical properties (`inset-inline-start`, `padding-inline`, `text-align: start`) so RTL needs no rewrite; never size a box to English text length.
 

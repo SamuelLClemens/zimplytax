@@ -1,7 +1,7 @@
 # Handoff: 2026-12-23 (ZT-OTHER-INCOME)
 
 ## Shipped
-- ZT-OTHER-INCOME | PR 133 | merge commit `ab49335` | live version `a804df54c3`. Every filer is asked about their own other income. "yes" warns on the result and the printed result page. No figure changes.
+- ZT-OTHER-INCOME | PR 133 | merge commit `ab49335` | live version `a804df54c3`. Every filer is asked about their own other income. "yes" warns on the result and the printed result page. No figure changes. English print is complete; in Hebrew print the warning is present but cut off (below).
 
 ## Verified
 - New tests fail on the old code (5 engine, 5 interview) and pass now.
@@ -26,4 +26,5 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: ~/Claude Code/ZimplyTax
+> This handoff is not on main yet: start the new branch from origin/claude/zt-other-income-handoff.
 > Read CLAUDE.md, docs/HANDOFF.md and the council ideas in docs/IDEAS.md. Build the slice the owner picks (first in order: ZT-SCOPE).

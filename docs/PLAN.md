@@ -485,7 +485,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
 - **ZT-CALM** DONE 2026-12-22 (`feat/zt-calm`): "?" circle at 200%, steady forms page, delete warning, footer date. Proof `scripts/verify_calm.py`.
 - **ZT-DESIGN2 (2026-12-20, PR 126):** start page is a drawn sample form beside the guide, no benefit cards. Critic 78 (page before: 72); the owner chose to ship at 78.
-- **ZT-OTHER-INCOME** (2026-12-23): every filer is asked about their own other income; "yes" warns on the result and does not block printing (owner decides later). Edge cases: a save or backup made before the question is asked it once and is never read as "no"; Back keeps the answer; a joint return can show both warnings; "no" changes no figure.
+- **ZT-OTHER-INCOME** (PR 133): every filer is asked about their own other income; "yes" warns on the result and does not block printing (owner decides later). Edge cases: a save or backup made before the question is asked it once and is never read as "no"; Back keeps the answer; a joint return can show both warnings; "no" changes no figure.
 - **ZT-ONE** DONE 2026-12-22 (`feat/zt-one`): each of the five W-2 amounts has its own screen; Back keeps a typed amount. Proof `scripts/verify_one.py`.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
 - At 200% text on a phone the sticky Next button covers the amount field until the field gets focus (existing CSS, found 2026-12-22).

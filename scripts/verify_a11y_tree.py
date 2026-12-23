@@ -25,7 +25,7 @@ def ok(name, cond, detail=""):
     results.append((name, bool(cond), detail))
 ANSWERS = {"status": "single", "taxpayerAge65": "no", "taxpayerBlind": "no", "canBeClaimedAsDependent": "no", "qualifyingChildren": "0",
     "otherDependents": "0", "wages": "120,000", "federalWithholding": "5000", "socialSecurityTaxWithheld": "7440", "medicareTaxWithheld": "1740",
-    "medicareWages": "120,000", "qualifiedTipsOrOvertime": "no", "taxableInterest": "0", "estimatedTaxPayments": "0", "taxHomeForeign": "yes",
+    "medicareWages": "120,000", "qualifiedTipsOrOvertime": "no", "taxableInterest": "0", "estimatedTaxPayments": "0", "otherIncome": "no", "taxHomeForeign": "yes",
     "citizenship": "citizen", "test": "bfr", "qualifyingDays": "365", "travelDaysLost": "0", "totalWorkdays": "250", "usWorkdays": "0",
     "claimHousing": "no", "israeliTax": "0", "ftcCarryover": "0", "foreignTrust": "no", "lastState": "other"}
 CHOICE = {"status", "citizenship", "test", "testPpt", "lastState", "housingLocation"}

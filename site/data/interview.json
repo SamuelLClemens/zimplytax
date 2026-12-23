@@ -170,6 +170,11 @@
       "type": "money"
     },
     {
+      "id": "otherIncome",
+      "group": "pay",
+      "type": "yesno"
+    },
+    {
       "id": "taxHomeForeign",
       "hard": true,
       "group": "days",

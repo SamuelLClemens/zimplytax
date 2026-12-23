@@ -9,7 +9,7 @@ Consolidated 2026-12-18 from the design sources listed in section 9. Newest sour
 - Design status (2026-12-17 second audit, `docs/AUDIT-2026-12-17-b.md`): overall 6.4 of 10 (was 5.9); design group 6.6; UX 5.4; code 7.1; fun and delight 7; psychology 6; C12 "design against the leader" 7.
 - The earlier 2026-12-16 design audit scored 16 of 20 and was judged too generous by the 2026-12-17 audit (section 9, Conflicts).
 - Shipped design slices: ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY, ZT-START (PRs 106 to 111; `docs/HANDOFF.md`, `docs/PLAN.md`). Tap-width fix F1 and F2 shipped 2026-12-16 (PR 103).
-- ZT-CALM and ZT-ONE shipped 2026-12-22; the start-page design loop ZT-DESIGN2 is briefed in the shared plan (section 7).
+- ZT-CALM and ZT-ONE shipped 2026-12-22; the start-page design loop ZT-DESIGN2 shipped on 2026-12-20 in PR 126 (critic 78, target 85).
 - Not design, never touched in a design slice: the tax engine (`site/js/tax/`), PDF maps and `site/js/forms/`, `site/forms/`, `site/data/tax-2026.json`, tax figures, tax or legal wording.
 - Not audited or UNKNOWN: a real phone, real people, a native Hebrew reader, axe-core, VoiceOver, FreeTaxUSA (blocks automated browsers), Hebrew and RTL appearance, and the six other target languages (not built).
 
@@ -127,7 +127,7 @@ Status is as read on 2026-12-18 (HANDOFF 2026-12-17, PLAN, shared plan). Check `
 | 0 | ZT-KEEP, ZT-HONEST, ZT-FIT, ZT-JOY, ZT-START | Warn before loss, honest progress and sources, large text and Hebrew fit, bear trail, lost start file | Proofs `verify_keep.py`, `verify_honest.py`, `verify_fit.py`, `verify_joy.py`, `verify_start.py` | SHIPPED 2026-12-17 |
 | 1 | ZT-CALM | No confetti on an amount to pay; "?" fits its circle at 200% text; forms page shift under 0.1; "Delete everything" looks like a warning; footer shows a date | CI proof: no confetti on an amount to pay, "?" inside its circle at 200% text, forms shift under 0.1 at 375 px, both languages | NEXT (HANDOFF) |
 | 2 | ZT-ONE | W-2 page asks one amount at a time | 375 px: one amount per page, result unchanged, proofs green | Shipped 2026-12-22 |
-| 3 | ZT-DESIGN2 | Start page through the design loop: replace three benefit cards, drawn self-hosted SVG icons, align headline, about 50 words, 65 or fewer characters per line at 1440 | Critic score 85 of 100; before and after screenshots 375 and 1440, light, dark and Hebrew RTL; measured values; owner desk has before score, three directions, chosen one, final score | Briefed, not started. Waits for or stacks on ZT-CALM and ZT-ONE (shared `app.css` and manifest). Order: fourth site after Zimpost, Mekonging, Better Volunteer (owner, 2026-12-18) |
+| 3 | ZT-DESIGN2 | Start page through the design loop: replace three benefit cards, drawn self-hosted SVG icons, align headline, about 50 words, 65 or fewer characters per line at 1440 | Critic score 85 of 100; before and after screenshots 375 and 1440, light, dark and Hebrew RTL; measured values; owner desk has before score, three directions, chosen one, final score | Shipped 2026-12-20 in PR 126; critic 78 against a target of 85 (owner chose to ship) |
 | 4 | DM-TOKENS (F7) | Add `--danger`, `--good`, `--warn`, `--on-mint`, `--on-sky` with dark values | `app.css` has no hex outside tokens; no visible change | Shipped 2026-12-22 |
 | 5 | DM-WIDE (F8) | Cap question text near 65 ch; optional guide and progress beside the form on wide screens | 65 or fewer characters at 1440, measured | Queued |
 | 6 | DM-SAVE (F5, F11) | Merge the two backup cards, collapse "Open a backup file" and "Delete everything" under "More", themed file picker | Fewer cards and targets than 5 and 17 measured; owner views first | Queued; owner view required; do last |
@@ -147,7 +147,6 @@ Tax, legal, disclaimer, refund-wording, consent and contract points go to Omer H
 - ZT17-4: make filing advice agree on every screen (banner, disclaimer, forms screen). Wording: Omer Hanegbi or Omri Siri.
 - ZT17-5: an automatic unencrypted draft on the device (privacy trade against losing answers).
 - ZT17-3: uptime check schedule or an outside monitor. Other ZT17 items (ZT17-1 to ZT17-8) are on the owner desk; their text was not read for this master.
-- Pick the start-page direction from the three pictures (ZT-DESIGN2).
 - Save screen restructure view (F5).
 - Hebrew: a native reader, register and wording; other six languages: build or not (unknown cost).
 - Unlock design: decision 1, the honest trade that someone with the phone and its passcode could open saved answers (`docs/unlock-design.md`); ZT-U0 needs the owner's devices.

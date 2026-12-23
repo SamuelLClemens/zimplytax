@@ -29,7 +29,7 @@ function check(name, cond, detail) {
 const base = {
   status: 'single', taxpayerAge65: false, taxpayerBlind: false, canBeClaimedAsDependent: false,
   qualifyingChildren: 0, otherDependents: 0, wages: 120000, federalWithholding: 5000,
-  socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0,
+  socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0, otherIncome: false,
   taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', usDays: rangeDays(2026, '2026-03-02', '2026-03-12'), qualifyingDays: 365,
   travelDaysLost: 0, totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0,
   accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }], foreignTrust: false, lastState: 'FL',

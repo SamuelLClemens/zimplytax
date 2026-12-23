@@ -26,7 +26,7 @@ def ok(name, cond, detail=""):
 # Invented answers, typed as the interview stores them. A full year abroad, one foreign account.
 FULL = {"status": "single", "taxpayerAge65": False, "taxpayerBlind": False, "canBeClaimedAsDependent": False, "qualifyingChildren": 0,
         "otherDependents": 0, "wages": 120000, "federalWithholding": 5000, "socialSecurityTaxWithheld": 7440, "medicareTaxWithheld": 1740,
-        "medicareWages": 120000, "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "taxHomeForeign": True,
+        "medicareWages": 120000, "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "otherIncome": False, "taxHomeForeign": True,
         "citizenship": "citizen", "test": "bfr", "qualifyingDays": 365, "travelDaysLost": 0, "totalWorkdays": 250, "usWorkdays": 0,
         "claimHousing": False, "israeliTax": 0, "ftcCarryover": 0, "foreignTrust": False, "lastState": "other", "usDays": [],
         "accounts": [{"name": "Example Bank", "country": "Israel", "maxBalance": 12000}]}

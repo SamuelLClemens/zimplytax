@@ -20,6 +20,8 @@ a { color: var(--primary); }
 .text-in:focus-visible, .field input[type="date"]:focus-visible, .trip input[type="date"]:focus-visible, .cal-day:focus-visible { border-radius: var(--r-m); }
 
 .skip { position: absolute; inset-inline-start: -9999px; top: 0; }
+/* Parked far off the page, the link widens the printed page and cuts off the other side in right-to-left print. */
+@media print { .skip { display: none; } }
 .skip:focus { inset-inline-start: var(--sp-4); top: var(--sp-4); background: var(--bg-2); padding: var(--sp-2) var(--sp-3); z-index: 10; }
 
 .practice {
@@ -330,6 +332,8 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .alert-box, .note-box { border: 2px solid var(--coral); border-radius: var(--r-m); padding: var(--sp-2) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); }
 .note-box { border-color: var(--sky); }
 .alert-box h2, .note-box h2 { margin-top: var(--sp-2); }
+/* A case the app does not cover: a calm frame, heavier than a note, never the coral of a slip to fix. */
+.note-box.stop-box { border-color: var(--ink); border-width: 3px; }
 .lost-note { font-weight: 700; padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; background: var(--bg-2); border: 2px solid var(--sky); border-radius: var(--r-m); }
 .trip label { display: grid; gap: var(--sp-2); font-weight: 700; }
 .trip input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--control-border); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }

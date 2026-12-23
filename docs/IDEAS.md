@@ -34,8 +34,8 @@ In the order to take them up. None is planned until the owner says so.
 9. Timeline and money pictures.
 10. Life events.
 
-Open from ZT-OTHER-INCOME: a "yes" about other income warns only and does not block printing. The forms
-screen and the downloaded PDF carry neither that warning nor the spouse one. The owner decides both.
+Closed by ZT-SCOPE (2026-12-23): the owner decided that other income warns and does not block printing; the
+forms screen and its printout now carry the warnings; the Hebrew pages print whole (headless Chrome).
 
-Found while checking ZT-OTHER-INCOME (also on main): in headless Chrome, the Hebrew result page printed to PDF is
-cut off at the left edge, warning sentences included. Not checked in a real print dialog.
+Still open after ZT-SCOPE: the downloaded IRS PDF files carry no warning. Printing is not checked in a real
+print dialog.

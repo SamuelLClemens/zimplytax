@@ -4,6 +4,22 @@ import { t } from "./i18n.js";
 
 const BASE = "js/vendor/tesseract-7.0.0/";
 const MAX_SIDE = 2400, MIN_SIDE = 1600;
+// A reader file that does not arrive gives no error, only silence. After this long with no news, say so.
+const STALL_MS = 90000;
+
+const loadError = () => Object.assign(new Error(t("w2.readerLoad")), { readerLoad: true });
+
+// Waits for the reader to start. make(alive, failed) returns the promise; alive() restarts the clock.
+function withWatch(make) {
+  return new Promise((resolve, reject) => {
+    let timer = 0, over = false;
+    const end = (done, value) => { if (over) return; over = true; clearTimeout(timer); done(value); };
+    const failed = () => end(reject, loadError());
+    const alive = () => { if (over) return; clearTimeout(timer); timer = setTimeout(failed, STALL_MS); };
+    alive();
+    make(alive, failed).then((w) => { if (over) w.terminate(); else end(resolve, w); }, failed);
+  });
+}
 
 let loading = null;
 function loadReader() {
@@ -13,7 +29,7 @@ function loadReader() {
       const s = document.createElement("script");
       s.src = BASE + "tesseract.min.js";
       s.onload = () => resolve();
-      s.onerror = () => { loading = null; reject(new Error(t("w2.readerLoad"))); };
+      s.onerror = () => { loading = null; reject(loadError()); };
       document.head.append(s);
     });
   }
@@ -54,11 +70,11 @@ export function readPicture(file, onStatus) {
     onStatus({ text: t("w2.loadingReader"), progress: 0 });
     await loadReader();
     const abs = (p) => new URL(BASE + p, document.baseURI).href.replace(/\/$/, "");
-    worker = await window.Tesseract.createWorker("eng", 1, {
+    worker = await withWatch((alive, failed) => window.Tesseract.createWorker("eng", 1, {
       workerPath: abs("worker.min.js"), corePath: abs("core"), langPath: abs("lang"),
-      gzip: true, workerBlobURL: false, cacheMethod: "none",
-      logger: (m) => { if (!cancelled) onStatus({ text: m.status === "recognizing text" ? t("w2.reading") : t("w2.loadingShort"), progress: m.progress || 0 }); },
-    });
+      gzip: true, workerBlobURL: false, cacheMethod: "none", errorHandler: failed,
+      logger: (m) => { alive(); if (!cancelled) onStatus({ text: m.status === "recognizing text" ? t("w2.reading") : t("w2.loadingShort"), progress: m.progress || 0 }); },
+    }));
     if (cancelled) throw new Error("cancelled");
     await worker.setParameters({ tessedit_pageseg_mode: "11" });   // sparse text: a form is boxes of short labels, not paragraphs
     const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));

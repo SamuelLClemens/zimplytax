@@ -115,6 +115,9 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 
 ## Flags
 
+Every code also needs a row in `site/js/lib/findings.js` (level, fix question, blank lines). That list is the
+only source for warnings on the screens; `scripts/test_findings.js` fails when a code has no row.
+
 | Code | Level | When |
 |---|---|---|
 | FEI_WORKSHEET_2025_TEXT | info | The FEI Tax Worksheet was completed |

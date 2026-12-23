@@ -227,7 +227,7 @@
   "w2.firstTime": "This happens on your device. The first time can take a minute.",
   "w2.stop": "Stop",
   "w2.readProgress": "Reading progress",
-  "w2.couldNot": "I could not read that picture ({message}). Try another picture, or type the numbers yourself.",
+  "w2.couldNot": "I could not read that picture. Try another picture, or type the numbers yourself.",
   "w2.badNumber": "Please type a number, like 1200. Type 0 if the box is empty.",
   "w2.whatShows": "What box {box} shows, in US dollars",
   "w2.yes": "Yes, that is right",
@@ -338,7 +338,6 @@
   "forms.inFile": "What is in the file",
   "forms.spouse": "{title} (your spouse)",
   "forms.draftEdition": "{title}, {edition} edition (the 2026 edition is not published yet), still a draft",
-  "forms.failed": "I could not make the forms: {message}",
   "forms.title": "Your forms",
   "forms.practice": "Practice version. The pages carry no mark, so check every line yourself before you sign and mail.",
   "forms.blankTitle": "What I left blank for you",
@@ -735,5 +734,13 @@
   "welcome.back.title": "Welcome back",
   "welcome.back.text": "Your answers are saved on this device, locked with your passcode. Open them and go on where you stopped.",
   "welcome.back.btn": "Continue where you stopped",
-  "review.opened": "Opened your answers saved on {date}."
+  "review.opened": "Opened your answers saved on {date}.",
+  "find.stop.title": "This app does not cover part of your case",
+  "find.stop.next": "You can change an answer, or ask a tax professional about the lines above before you send anything.",
+  "find.missing.title": "Still to answer",
+  "find.answers": "Your answers",
+  "find.none": "I have no warnings to show. Check every line against your own papers yourself.",
+  "find.who.you": "For you:",
+  "find.who.spouse": "For your spouse:",
+  "find.blocked": "I will not make the forms while a case above is open."
 }

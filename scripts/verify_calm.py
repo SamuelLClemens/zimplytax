@@ -175,9 +175,9 @@ try:
     ok("no console errors", not bad, str(bad)[:300])
 
     # Below, requests are broken on purpose, so these come after the console check.
-    failed_word = WORDS["en"]["forms.failed"].split("{")[0]
+    failed_word = WORDS["en"]["failure.load.title"]
     status = "(document.querySelector('#view [role=status]')?.textContent || '')"
-    blank = "document.querySelectorAll('#view .col > ul.list li').length"
+    blank = "document.querySelectorAll('#view [data-box=blank] li').length"
     for name, pattern in (("a PDF fails", "*f1040.pdf"), ("the form list fails", "*form-maps.json"), ("the form list stalls", "*form-maps.json")):
         c.call("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
         start("en", "broken" + str(len(results)))

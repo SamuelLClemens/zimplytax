@@ -60,6 +60,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - 2026-12-20: proofs that move the clock override `Date.now` in the page (`verify_idle.py`); a top-level `const` in injected helper code fails on the second injection into the same document, so guard with `window.x ||=`. `c.go(reload=True)` reloads the current URL, not a new hash: navigate to the hash first.
 - 2026-12-20: `scripts/headers_server.py` now applies every path block of `site/_headers` (Cache-Control rules). Speed: `scripts/measure_vitals.py A B 5`, interleaved, quote medians with noise. Details: `docs/performance-delivery.md`.
 - 2026-12-22: `caffeinate` must outlast the whole local proof suite (about 25 minutes): when it expired, `verify_update.py` gave 14 false failures. On the forms page, what can be drawn without a download is drawn first, so nothing moves later (`scripts/verify_calm.py`).
+- 2026-12-23: a save that lacks a new question opens on the check screen ("A few answers are still missing"), not on the question itself. Browser proofs follow that route, and wait for the end state instead of a fixed delay.
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.

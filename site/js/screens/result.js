@@ -1,13 +1,14 @@
 // The result: the optimizer's pick, the three ways side by side, and what to do next.
 import { h } from "../lib/dom.js";
 import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
-import { firstUnanswered, toOptimizerInput, fbarSummary, isVisible } from "../lib/interview.js";
+import { firstUnanswered, toOptimizerInput, isVisible } from "../lib/interview.js";
 import { guide, stage, once, announce } from "../lib/ui.js";
 import { failed } from "./failed.js";
 import { optimize } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
+import { findingsFor, findingBoxes } from "../lib/checklist.js";
 import { buildIcs } from "../lib/ics.js";
-import { money, flagText, optionLabel, optionReason, explainText } from "../lib/engine-text.js";
+import { money, optionLabel, optionReason, explainText } from "../lib/engine-text.js";
 
 function headline(winner) {
   return winner.net >= 0
@@ -70,18 +71,15 @@ export async function result() {
     return failed(err, "calc", { back: { href: "#/review", text: t("result.check") } });
   }
   const win = r.options.find((o) => o.id === r.winner);
-  const allFlags = [...win.result.flags, ...(win.form2555 ? win.form2555.flags : []), ...(win.spouseForm2555 ? win.spouseForm2555.flags : [])];
-  const flags = allFlags.filter((f) => f.level === "review");
-  const estimated = allFlags.filter((f) => f.level === "estimated");
-  const fbar = fbarSummary(answers.accounts);
-  const stateQ = graph.questions.find((q) => q.id === "stateNote");
+  const found = findingsFor(win, toOptimizerInput(answers), answers, graph, figures);
   const first = once("result");
   // Money screens are calm (owner decision, register B): the guide stays, still, with no paper and no bounce.
-  const band = stage(guide(win.net >= 0 ? "cheer" : "calm", 120, ""));
+  const band = stage(guide(win.net >= 0 && !found.some((f) => f.level === "stop") ? "cheer" : "calm", 120, ""));
   if (first) announce(t("result.ready"));
   return h("section", { class: "result" },
     band,
     h("h1", { tabindex: "-1" }, t("result.title")),
+    findingBoxes(found, graph, ["stop"]),
     headline(win),
     h("p", { class: "lead best-way" }, t("result.bestWay", { label: optionLabel(win) })),
     h("div", { class: "cols" },
@@ -92,14 +90,7 @@ export async function result() {
     h("div", { class: "col" },
     h("h2", {}, t("result.plain")),
     h("ul", { class: "list" }, r.explanation.map((e) => h("li", {}, explainText(e)))),
-    flags.length ? h("div", { class: "alert-box" }, h("h2", {}, t("result.look")),
-      h("ul", { class: "list" }, flags.map((f) => h("li", {}, flagText(f))))) : null,
-    estimated.length ? h("div", { class: "note-box estimated" }, h("h2", {}, t("result.estimated")),
-      h("p", {}, t("result.estimatedNote")),
-      h("ul", { class: "list" }, estimated.map((f) => h("li", {}, flagText(f))))) : null,
-    fbar.required ? h("div", { class: "alert-box" }, h("h2", {}, t("result.fbarTitle")),
-      h("p", {}, t("result.fbarText", { amount: money(fbar.total) }))) : null,
-    stateQ && isVisible(stateQ, answers) ? h("div", { class: "note-box" }, h("p", {}, stateQ.body)) : null,
+    findingBoxes(found, graph, ["look", "estimated", "fbar"]),
     h("div", { class: "note-box", id: "dates-box" }, h("h2", {}, t("result.calTitle")), h("p", {}, t("result.calText")),
       h("button", { type: "button", class: "btn small", id: "dates-btn", onclick: () => downloadDates(figures) }, t("result.calBtn"))))),
     h("div", { class: "actions" },

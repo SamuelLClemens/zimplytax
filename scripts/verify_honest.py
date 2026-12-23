@@ -46,7 +46,7 @@ STATE = """(() => {
     cards: all('.opt').map((e) => ({ off: e.classList.contains('off'), names: [...e.querySelectorAll('strong')].map((s) => s.textContent), why: [...e.querySelectorAll('.why')].map((s) => s.textContent), link: e.querySelector('a') && e.querySelector('a').getAttribute('href') })),
     low: all('.opt strong, .opt .why, .opt .amt, .opt a, .note-box p, .alert-box p, .best-way').filter((e) => ratio(e) < 4.5).map((e) => e.textContent.slice(0, 30) + ' ' + ratio(e).toFixed(2)),
     alerts: all('.alert-box').map((e) => ({ t: e.innerText.slice(0, 60), right: getComputedStyle(e).borderTopColor === coral })),
-    notes: all('.note-box').map((e) => ({ t: e.innerText.slice(0, 60), right: getComputedStyle(e).borderTopColor === sky })),
+    notes: all('.note-box:not(.stop-box)').map((e) => ({ t: e.innerText.slice(0, 60), right: getComputedStyle(e).borderTopColor === sky })),
     text: document.getElementById('view').innerText, sw: document.documentElement.scrollWidth,
     small: all('a, button, input:not([type=radio]), label.choice').filter((e) => e.offsetParent && !e.closest('.cal-grid')).map((e) => [(e.textContent || e.id).trim().slice(0, 24), e.getBoundingClientRect()]).filter((x) => x[1].height < 44 || x[1].width < 44).map((x) => x[0] + ' ' + Math.round(x[1].width) + 'x' + Math.round(x[1].height)) });
 })()"""

@@ -101,7 +101,7 @@ function check(name, cond, detail) {
   const answers = {
     status: 'single', taxpayerAge65: false, taxpayerBlind: false, canBeClaimedAsDependent: false,
     qualifyingChildren: 0, otherDependents: 0, wages: 120000, federalWithholding: 5000,
-    socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0,
+    socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0, otherIncome: false,
     taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', usDays: rangeDays(2026, '2026-03-02', '2026-03-12'), qualifyingDays: 365,
     travelDaysLost: 0, totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 0, ftcCarryover: 0,
     accounts: [{ name: 'Example Bank', country: 'Israel', maxBalance: 18000 }], foreignTrust: false, lastState: 'FL'
@@ -173,7 +173,7 @@ function check(name, cond, detail) {
   const single = {
     status: 'mfj', taxpayerAge65: false, taxpayerBlind: false, spouseAge65: false, spouseBlind: false, spouseOtherIncome: false, canBeClaimedAsDependent: false,
     qualifyingChildren: 0, otherDependents: 0, wages: 140000, federalWithholding: 0, socialSecurityTaxWithheld: 8680, medicareTaxWithheld: 2030, medicareWages: 140000,
-    qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0, taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', qualifyingDays: 365,
+    qualifiedTipsOrOvertime: false, taxableInterest: 0, estimatedTaxPayments: 0, otherIncome: false, taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', qualifyingDays: 365,
     usDays: [], travelDaysLost: 0, totalWorkdays: 250, usWorkdays: 0, claimHousing: false, israeliTax: 20000, ftcCarryover: 0, accounts: [], foreignTrust: false, lastState: 'FL'
   };
   const spouse = {
@@ -212,6 +212,28 @@ function check(name, cond, detail) {
   const sh = optimize(hProbe({ housingClaimant: 'you' }), figures).options.find((o) => o.id === 'B').result.flags.some((f) => f.code === 'HOUSING_SHARED_NOT_SPLIT');
   check('couple: housing shared by two people abroad is flagged for a professional', sh);
   check('couple: spouse other income is still flagged', optimize(toOptimizerInput({ ...couple, spouseOtherIncome: true }), figures).options[0].result.flags.some((f) => f.code === 'MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'));
+}
+
+// 6. ZT-OTHER-INCOME: every filer is asked about their own other income.
+{
+  const q = graph.questions.find((x) => x.id === 'otherIncome');
+  check('other income: a yes or no question with nothing pre-selected and no condition', !!q && q.type === 'yesno' && !q.showIf && !q.page && q.prefill === undefined && q.optional !== true && q.default === undefined);
+  const statuses = graph.questions.find((x) => x.id === 'status').options.map((o) => o.value);
+  check('other income: asked for every filing status', statuses.length > 0 && statuses.every((status) => ids({ status }).includes('otherIncome')), statuses.join(' '));
+  const full = {
+    status: 'single', taxpayerAge65: false, taxpayerBlind: false, canBeClaimedAsDependent: false, qualifyingChildren: 0, otherDependents: 0,
+    wages: 120000, federalWithholding: 5000, socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false,
+    taxableInterest: 0, estimatedTaxPayments: 0, taxHomeForeign: false, israeliTax: 0, ftcCarryover: 0, accounts: [], foreignTrust: false, lastState: 'FL'
+  };
+  const old = { ...full };
+  const before = JSON.stringify(old);
+  const open = firstUnanswered(graph, old);
+  check('other income: answers saved before this question are asked it once, and nothing else', !!open && open.id === 'otherIncome' && firstUnanswered(graph, { ...old, otherIncome: false }) === null && JSON.stringify(old) === before, open && open.id);
+  const flagged = (a) => optimize(toOptimizerInput(a), figures).options.filter((o) => o.available).map((o) => o.result.flags.some((f) => f.code === 'OTHER_INCOME_NOT_COMPUTED'));
+  check('other income: yes is flagged on every way compared, no is not', flagged({ ...full, otherIncome: true }).every((x) => x === true) && flagged({ ...full, otherIncome: false }).every((x) => x === false));
+  const couple = { ...full, status: 'mfj', spouseAge65: false, spouseBlind: false, spouseHasW2: false, spouseOtherIncome: true, otherIncome: true };
+  const both = optimize(toOptimizerInput(couple), figures).options[0].result.flags.map((f) => f.code);
+  check('other income: a joint return with yes for both people shows both warnings', both.includes('OTHER_INCOME_NOT_COMPUTED') && both.includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'), both.join(' '));
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

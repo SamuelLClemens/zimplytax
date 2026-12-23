@@ -40,6 +40,7 @@ const FLAG_LEVEL = {
   SCHEDULE_8812_LINE_21_2025_WORKSHEET: 'info',
   FORM_8959_2025_EDITION: 'info',
   DEPENDENT_FILER: 'review',
+  OTHER_INCOME_NOT_COMPUTED: 'review',
   MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED: 'review',
   MFS_SPOUSE_ITEMIZES: 'review',
   PART_IIB_INPUT_MISSING: 'review',
@@ -110,6 +111,7 @@ function readInput(input) {
     dependentFiler: input.canBeClaimedAsDependent === true,
     spouseItemizes: input.spouseItemizes === true,
     spouseOtherIncome: input.spouseOtherIncome === true,
+    otherIncome: input.otherIncome === true,
     mainHomeInUS: input.mainHomeInUSMoreThanHalfYear === true,
     hasForeignAccount: input.hasForeignAccount,
     foreignTrust: input.foreignTrust === true,
@@ -348,6 +350,7 @@ function reviewChecks(x, figures, flags) {
   if (x.excluded > x.wages) addFlag(flags, 'INPUT_INVALID');
   const persons = x.status === 'mfj' ? MFJ_PERSONS : 1;
   if (x.excluded > persons * fig(figures, 'feie.maximumExclusion')) addFlag(flags, 'EXCLUSION_ABOVE_FEIE_MAXIMUM');
+  if (x.otherIncome) addFlag(flags, 'OTHER_INCOME_NOT_COMPUTED');
   if (x.status === 'mfj' && x.spouseOtherIncome) addFlag(flags, 'MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED');
   if (x.mainHomeInUS && x.excluded === 0) addFlag(flags, 'EIC_NOT_COMPUTED');
   if (x.tipsOrOvertime) addFlag(flags, 'SCHEDULE_1A_NOT_COMPUTED');

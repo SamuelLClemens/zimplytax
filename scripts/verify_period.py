@@ -24,7 +24,7 @@ ANSWERS = {
     "status": "single", "taxpayerAge65": "no", "taxpayerBlind": "no", "canBeClaimedAsDependent": "no",
     "qualifyingChildren": "0", "otherDependents": "0", "wages": "120,000", "federalWithholding": "5000",
     "socialSecurityTaxWithheld": "7440", "medicareTaxWithheld": "1740", "medicareWages": "120,000", "qualifiedTipsOrOvertime": "no", "taxableInterest": "0",
-    "estimatedTaxPayments": "0", "taxHomeForeign": "yes", "citizenship": "citizen", "test": "ppt",
+    "estimatedTaxPayments": "0", "otherIncome": "no", "taxHomeForeign": "yes", "citizenship": "citizen", "test": "ppt",
 }
 CHOICES = ("status", "citizenship", "test", "testPpt", "lastState", "housingLocation", "periodChoice")
 try:

@@ -261,6 +261,7 @@ export function toOptimizerInput(answers) {
     spouseBlind: mfj && b("spouseBlind"),
     spouseOtherIncome: mfj && b("spouseOtherIncome"),
     spouseValidSsn: mfj && b("spouseValidSsn"),
+    otherIncome: b("otherIncome"),
     canBeClaimedAsDependent: b("canBeClaimedAsDependent"),
     hasForeignAccount: Array.isArray(answers.accounts) && answers.accounts.length > 0,
     foreignTrust: typeof answers.foreignTrust === "boolean" ? answers.foreignTrust : undefined,

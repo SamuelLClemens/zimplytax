@@ -48,7 +48,7 @@ M_EXPORT = "marker backup zed 9902"
 MARKERS = [M_WAGES, M_BANK, M_PASS, M_EXPORT]
 ANSWERS = {"status": "single", "taxpayerAge65": False, "taxpayerBlind": False, "canBeClaimedAsDependent": False, "qualifyingChildren": 0,
     "otherDependents": 0, "wages": int(M_WAGES), "federalWithholding": 5000, "socialSecurityTaxWithheld": 7440, "medicareTaxWithheld": 1740,
-    "medicareWages": 120000, "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "taxHomeForeign": True,
+    "medicareWages": 120000, "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "otherIncome": False, "taxHomeForeign": True,
     "citizenship": "citizen", "test": "bfr", "usDays": ["2026-03-02", "2026-03-03"], "qualifyingDays": 365, "travelDaysLost": 0,
     "totalWorkdays": 250, "usWorkdays": 0, "claimHousing": False, "israeliTax": 0, "ftcCarryover": 0,
     "accounts": [{"name": M_BANK, "country": "Israel", "maxBalance": 18000}], "foreignTrust": False, "lastState": "FL"}

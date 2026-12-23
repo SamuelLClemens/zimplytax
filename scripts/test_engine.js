@@ -127,6 +127,22 @@ for (const file of FIXTURES) {
   report(fx.id + ' (' + Object.keys(fx.expected).length + ' values)', problems);
 }
 
+// ZT-OTHER-INCOME: the filer's own other income raises a review flag for every filing status and changes no figure.
+{
+  const figures = readJson('site/data/tax-2026.json');
+  const base = readJson('scripts/golden/f03-single-no-feie.json').input;
+  for (const filingStatus of ['single', 'mfj', 'mfs', 'hoh', 'qss']) {
+    const yes = computeReturn({ ...base, filingStatus, otherIncome: true }, figures);
+    const no = computeReturn({ ...base, filingStatus, otherIncome: false }, figures);
+    const has = (r) => r.flags.some((f) => f.code === 'OTHER_INCOME_NOT_COMPUTED' && f.level === 'review');
+    const problems = [];
+    if (!has(yes)) problems.push('yes does not raise the flag');
+    if (has(no)) problems.push('no raises the flag');
+    if (JSON.stringify(yes.lines) !== JSON.stringify(no.lines)) problems.push('a form line changed');
+    report('other income of the filer, ' + filingStatus, problems);
+  }
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (failures > 0) {
   if (!isJsc) process.exitCode = 1;

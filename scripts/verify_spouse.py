@@ -26,7 +26,7 @@ ANSWERS = {
     "status": "mfj", "taxpayerAge65": "no", "taxpayerBlind": "no", "spouseAge65": "no", "spouseBlind": "no", "spouseHasW2": "yes", "spouseOtherIncome": "no",
     "canBeClaimedAsDependent": "no", "qualifyingChildren": "0", "otherDependents": "0", "wages": "140,000", "federalWithholding": "0",
     "socialSecurityTaxWithheld": "8680", "medicareTaxWithheld": "2030", "medicareWages": "140,000", "qualifiedTipsOrOvertime": "no", "taxableInterest": "0",
-    "estimatedTaxPayments": "0", "taxHomeForeign": "yes", "citizenship": "citizen", "test": "bfr", "qualifyingDays": "365",
+    "estimatedTaxPayments": "0", "otherIncome": "no", "taxHomeForeign": "yes", "citizenship": "citizen", "test": "bfr", "qualifyingDays": "365",
     "travelDaysLost": "0", "totalWorkdays": "250", "usWorkdays": "0", "claimHousing": "no", "israeliTax": "20000", "ftcCarryover": "0", "foreignTrust": "no", "lastState": "FL",
     "sp_wages": "60,000", "sp_federalWithholding": "0", "sp_socialSecurityTaxWithheld": "3720", "sp_medicareTaxWithheld": "870", "sp_medicareWages": "60,000",
     "sp_taxHomeForeign": "yes", "sp_citizenship": "citizen", "sp_test": "bfr", "sp_qualifyingDays": "365", "sp_travelDaysLost": "0", "sp_totalWorkdays": "250",

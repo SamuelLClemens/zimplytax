@@ -498,3 +498,8 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - `docs/SCORE-2026-12-14.md` adds up wrong: the rows give 112 (7.0), not 108.
 
 Suggestions, not planned: `docs/IDEAS.md`.
+
+## ZT-CASES gaps found (2026-12-24, open, owner to decide)
+- No Form 8960 (Net Investment Income Tax). Invented case: married filing separately, wages 124,000, interest 22,000: app says 216 owed, correct 1,014. Source: Instructions for Form 8960, "Section 911". No warning is shown.
+- Form 6251 is not attached when line 7 exceeds line 10 (invented case: single, wages 260,000, foreign tax credit; tax unchanged). Source: Instructions for Form 6251, "Who Must File".
+- ZT-CASES is stopped until these are decided. Work: branch `claude/zt-cases` (local, not pushed).

@@ -1,5 +1,13 @@
 # Handoff: 2026-12-24 (ZT-SCOPE)
 
+## ZT-CASES, stopped (2026-12-24)
+- Shipped: nothing. Not pushed, no PR, no app file changed.
+- Result: persons 1 to 4 and 6 to 8 match the independent figures on the compared lines, person 10 gives the expected warning, persons 5 and 9 differ (see `docs/PLAN.md`, "ZT-CASES gaps found").
+- Proof: `jsc -m scripts/test_cases.js` gives 4 failed checks, all for persons 5 and 9.
+- Not done: CI step, working and source links in the fixtures, real-app typing and PDF read-back, booklet, checker, guards.
+- Next: decide on the two gaps, rebase on main, then finish the list above.
+- Playbook changes: none.
+
 ## Shipped
 - ZT-SCOPE | PR 134 | merge commit `e4e4fab` | live version `4153b5dec4`. One findings list (`site/js/lib/findings.js`) feeds the result page, the check page, the forms page and their printouts. A calm stop says what is not covered. One check page replaces the old lists. No raw "Failed to fetch". Hebrew pages print whole. Dark-mode devices print in light colours. No tax figure changed.
 

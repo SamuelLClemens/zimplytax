@@ -81,6 +81,7 @@ export async function result() {
     h("h1", { tabindex: "-1" }, t("result.title")),
     findingBoxes(found, graph, ["stop"]),
     headline(win),
+    findingBoxes(found, graph, ["total"]),
     h("p", { class: "lead best-way" }, t("result.bestWay", { label: optionLabel(win) })),
     h("div", { class: "cols" },
     h("div", { class: "col" },

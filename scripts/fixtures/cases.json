@@ -84,7 +84,13 @@
       "45": 132900
      },
      "f1040sb": {}
-    }
+    },
+    "findings": [
+     {
+      "id": "AMT_OPTIONS_NOT_ASKED",
+      "box": "total"
+     }
+    ]
    }
   },
   {

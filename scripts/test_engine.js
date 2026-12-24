@@ -202,7 +202,7 @@ for (const file of FIXTURES) {
 {
   const figures = readJson('site/data/tax-2026.json');
   const run = (input) => computeReturn({ federalWithholding: 0, ...input }, figures);
-  const codes = (r) => r.flags.map((f) => f.code).filter((c) => c.startsWith('AMT_')).join();
+  const codes = (r) => r.flags.map((f) => f.code).filter((c) => c.startsWith('AMT_') && c !== 'AMT_OPTIONS_NOT_ASKED').join();
   const problems = [];
   const want = (name, r, lines) => {
     for (const [k, v] of Object.entries(lines)) {
@@ -239,6 +239,7 @@ for (const file of FIXTURES) {
   if (due.lines['17'] !== 34174 || due.lines['18'] !== 54504 + 34174 || due.lines['22'] !== 34174) problems.push('tax due: lines 17, 18, 22');
   // Line 7 not above line 10: nothing to attach, no flag.
   const low = w('single', 260000, { foreignTaxCredit: 10000, amtForeignTax: { ...ctx, foreignTax: 10000 } });
+  if (!low.flags.some((f) => f.code === 'AMT_OPTIONS_NOT_ASKED')) problems.push('no stock option warning where Form 6251 is not required');
   if (!(low.form6251['10'] === 44504 && low.form6251['11'] === 0) || codes(low) !== '') problems.push('line 10 above line 7: ' + codes(low));
   // A carryover: the minimum tax carryover is a different amount the app does not ask. No figure.
   const carry = w('single', 260000, { foreignTaxCredit: 54504, amtForeignTax: { ...ctx, foreignTax: 0, carryover: 60000 } });

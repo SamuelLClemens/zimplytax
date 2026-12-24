@@ -128,7 +128,7 @@ export async function forms() {
     h("div", { class: "cols" },
     h("div", { class: "col" },
     h("p", { class: "practice-note" }, t("forms.practice")),
-    findingBoxes(found, graph, ["stop", "look", "estimated"]),
+    findingBoxes(found, graph, ["stop", "total", "look", "estimated"]),
     status, problem, out,
     findingBoxes(found, graph, ["blank"]),
     h("h2", {}, t("forms.signTitle")),

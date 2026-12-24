@@ -80,7 +80,7 @@ export async function review() {
     missingBox(rows, answers),
     problem || null,
     !open && !problem && found.every((f) => f.box === "blank") ? h("p", { class: "note", "data-none": "" }, t("find.none")) : null,
-    findingBoxes(found, graph, ["stop", "look", "estimated", "fbar", "blank"]),
+    findingBoxes(found, graph, ["stop", "total", "look", "estimated", "fbar", "blank"]),
     h("h2", {}, t("find.answers")),
     h("div", { class: "groups" }, groups.map(({ g, qs }) => h("section", { class: "answer-group" },
       h("h2", {}, t("review.group." + g)),

@@ -22,6 +22,15 @@ import { computeForm1116 } from './ftc.js';
 const ORDER = ['B', 'A', 'C'];
 // Option names and the explanation sentences are strings-file keys (option.<id>, option.couple.<id>, explain.*).
 
+// The highest net wins; the first in the list keeps a tie, unless its total can lack the alternative minimum
+// tax (Form 6251 not worked out) and an equal one is complete.
+function best(options) {
+  const lacks = (o) => o.result.flags.some((f) => f.code.startsWith('AMT_NOT_COMPUTED'));
+  let winner = options[0];
+  for (const o of options) if (o.net > winner.net || (o.net === winner.net && lacks(winner) && !lacks(o))) winner = o;
+  return winner;
+}
+
 function runOption(id, input, figures, f, foreignWages) {
   const base = { ...input.ret, foreignTaxCredit: 0 };
   const exclude = id !== 'B';
@@ -128,8 +137,7 @@ function optimizeCouple(input, figures) {
     return coupleOption(id, input, figures, fY, fS, fwY, fwS);
   });
   const usable = options.filter((o) => o.available);
-  let winner = usable[0];
-  for (const o of usable) if (o.net > winner.net) winner = o;
+  const winner = best(usable);
   const explanation = [];
   explanation.push({ key: winner.net >= 0 ? 'explain.bestRefund' : 'explain.bestOwe', params: { label: winner.labelKey, amount: Math.abs(winner.net) } });
   for (const o of usable) {
@@ -162,8 +170,7 @@ export function optimize(rawInput, figures) {
     return runOption(id, input, figures, f, foreignWages);
   });
   const usable = options.filter((o) => o.available);
-  let winner = usable[0];
-  for (const o of usable) if (o.net > winner.net) winner = o;
+  const winner = best(usable);
   const explanation = [];
   explanation.push({ key: winner.net >= 0 ? 'explain.bestRefund' : 'explain.bestOwe', params: { label: winner.labelKey, amount: Math.abs(winner.net) } });
   for (const o of usable) {

@@ -223,6 +223,28 @@ for (const c of CASES) {
   report('Form 6251 through the optimizer', problems);
 }
 
+// Checker finding 2: two ways give the same total, one of them without the alternative minimum tax figure
+// (a carryover the app cannot work for Form 6251). The complete one is recommended.
+{
+  const problems = [];
+  const r = optimize({ ret: { filingStatus: 'single', wages: 150000, federalWithholding: 30000 }, feie: FEIE, israeliTax: 7500, ftcCarryover: 60000 }, figures);
+  const missing = (o) => o.result.flags.some((f) => f.code.startsWith('AMT_NOT_COMPUTED'));
+  const win = r.options.find((o) => o.id === r.winner);
+  const b = r.options.find((o) => o.id === 'B');
+  if (!missing(b)) problems.push('option B should lack the minimum tax figure');
+  if (missing(win)) problems.push('recommended ' + r.winner + ' lacks the minimum tax figure');
+  if (win.net !== b.net || win.net !== 30000) problems.push('net ' + win.net + ' and ' + b.net);
+  report('an equal complete way beats one missing Form 6251', problems);
+}
+
+// Checker finding 1: the app asks about no stock options, so every return with pay says so beside the total.
+{
+  const problems = [];
+  const r = optimize({ ret: { filingStatus: 'single', wages: 150000, federalWithholding: 30000 }, feie: FEIE, israeliTax: 0 }, figures);
+  for (const o of r.options) if (!o.result.flags.some((f) => f.code === 'AMT_OPTIONS_NOT_ASKED')) problems.push('no options warning on ' + o.id);
+  report('every total with pay carries the stock option warning', problems);
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (failures > 0) {
   if (!isJsc) process.exitCode = 1;

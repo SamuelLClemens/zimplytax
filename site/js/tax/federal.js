@@ -12,6 +12,7 @@
 // dollar. Percentages are applied in integers and rounded half up.
 
 import { STATUSES, fig, taxOnIncome, CENTS_PER_DOLLAR } from './tax-function.js';
+import { computeForm1116 } from './ftc.js';
 
 export { taxOnIncome, checkBrackets, taxTableRow } from './tax-function.js';
 
@@ -51,7 +52,14 @@ const FLAG_LEVEL = {
   NIIT_NOT_COMPUTED: 'review',
   NIIT_SPOUSE_STATUS_UNCLEAR: 'review',
   NIIT_SPOUSE_ASSUMED_US: 'review',
-  NIIT_NOT_COMPUTED_SPOUSE: 'review'
+  NIIT_NOT_COMPUTED_SPOUSE: 'review',
+  AMT_APPLIES: 'info',
+  AMT_FORM_1116_NOT_IN_PDF: 'review',
+  AMT_NOT_COMPUTED: 'review',
+  AMT_NOT_COMPUTED_SPOUSE: 'review',
+  AMT_NOT_COMPUTED_SEPARATE: 'review',
+  AMT_NOT_COMPUTED_CARRYOVER: 'review',
+  AMT_NOT_COMPUTED_CREDIT: 'review'
 };
 
 function addFlag(flags, code) {
@@ -103,6 +111,7 @@ function readInput(input) {
     spouseStatusUnclearForNiit: input.spouseStatusUnclearForNiit === true,
     spouseStatusKnownUsForNiit: input.spouseStatusKnownUsForNiit === true,
     ftc: nonNegative(input.foreignTaxCredit, 'foreignTaxCredit'),
+    amtForeignTax: input.amtForeignTax || null,
     children: count(input.qualifyingChildren, 'qualifyingChildren'),
     others: count(input.otherDependents, 'otherDependents'),
     hasBoxes4And6: input.socialSecurityTaxWithheld !== undefined || input.medicareTaxWithheld !== undefined,
@@ -392,6 +401,71 @@ function form8960(lines, x, figures, flags) {
   return f;
 }
 
+// Alternative minimum tax on an amount of line 6 size: the lower rate up to the breakpoint, the upper rate
+// above it. The amount subtracted is the difference of the two rates on the breakpoint (Form 6251, line 7).
+function amtOn(amount, status, figures) {
+  const low = fig(figures, 'alternativeMinimumTax.lowerRatePct');
+  const high = fig(figures, 'alternativeMinimumTax.upperRatePct');
+  const breakpoint = fig(figures, 'amtUpperRateThreshold.' + status);
+  if (amount <= breakpoint) return percentOf(amount, low);
+  return percentOf(amount * high - breakpoint * (high - low), 1);
+}
+
+// Form 6251 (2026). Returns the lines, or null where the figure cannot be worked out (a flag says why).
+// The form is attached only when line 7 is more than line 10 (Instructions, Who Must File). The app takes no
+// item on lines 2b to 3, so line 4 is line 11b less the deductions the minimum tax allows. It assumes no
+// incentive stock options, no private activity bond interest and no simplified limitation election.
+// x.amtForeignTax = the inputs of Form 1116, worked again with minimum tax amounts for line 8.
+function form6251(L, s1a, x, figures, flags) {
+  if (x.otherIncome || (x.status === 'mfj' && x.spouseOtherIncome)) {
+    addFlag(flags, x.otherIncome ? 'AMT_NOT_COMPUTED' : 'AMT_NOT_COMPUTED_SPOUSE');
+    return null;
+  }
+  const f = { '1a': L['14'] - (s1a ? s1a['43'] : 0) };
+  f['1b'] = L['11b'] - f['1a'];
+  f['2a'] = L['12e'];
+  f['4'] = f['1b'] + f['2a'];
+  const exemption = fig(figures, 'amtExemption.' + x.status);
+  const start = fig(figures, 'amtPhaseOutThreshold.' + x.status);
+  const rate = fig(figures, 'alternativeMinimumTax.exemptionPhaseOutRatePct');
+  // A separate return past the point where the exemption is gone adds an amount to line 4 (26 U.S.C.
+  // 55(d)(3)) that is not worked out here.
+  if (x.status === 'mfs' && f['4'] > start + (exemption * PERCENT) / rate) {
+    addFlag(flags, 'AMT_NOT_COMPUTED_SEPARATE');
+    return null;
+  }
+  f['5'] = Math.max(0, exemption - percentOf(Math.max(0, f['4'] - start), rate));
+  f['6'] = Math.max(0, f['4'] - f['5']);
+  const excluded = f['6'] > 0 ? Math.max(0, x.excluded - x.disallowed) : 0;
+  f['7'] = f['6'] === 0 ? 0 : Math.max(0, amtOn(f['6'] + excluded, x.status, figures) - amtOn(excluded, x.status, figures));
+  f['10'] = Math.max(0, L['16'] - x.ftc);
+  if (f['7'] <= f['10']) {
+    f['11'] = 0;
+    return f;
+  }
+  const ctx = x.amtForeignTax;
+  let credit = 0;
+  if (ctx) {
+    // The carryover for the minimum tax is its own amount, which the app does not ask: none is used.
+    const amt1116 = computeForm1116({ lines: { '11b': f['4'], '14': 0, '16': f['7'] } }, { ...ctx, carryover: 0 });
+    credit = amt1116.credit;
+    if (ctx.carryover > 0 && amt1116.lines['14'] < amt1116.lines['23'] && f['7'] - credit > f['10']) {
+      addFlag(flags, 'AMT_NOT_COMPUTED_CARRYOVER');
+      return null;
+    }
+  } else if (x.ftc > 0) {
+    addFlag(flags, 'AMT_NOT_COMPUTED_CREDIT');
+    return null;
+  }
+  f['8'] = credit;
+  f['9'] = f['7'] - credit;
+  f['11'] = Math.max(0, f['9'] - f['10']);
+  addFlag(flags, 'AMT_APPLIES');
+  // The second Form 1116 is attached unless its credit is the same as the regular one (Instructions, line 8).
+  if (ctx && credit !== x.ftc) addFlag(flags, 'AMT_FORM_1116_NOT_IN_PDF');
+  return f;
+}
+
 function reviewChecks(x, figures, flags) {
   if (x.excluded > x.wages) addFlag(flags, 'INPUT_INVALID');
   const persons = x.status === 'mfj' ? MFJ_PERSONS : 1;
@@ -432,7 +506,8 @@ export function computeReturn(input, figures) {
   // Tax
   const ws = feiWorksheet(L['15'], x, figures, flags);
   L['16'] = ws ? ws['6'] : (x.excluded > 0 ? 0 : tax(L['15'], x.status, figures, flags));
-  L['17'] = 0;
+  const f6251 = form6251(L, s1a, x, figures, flags);
+  L['17'] = f6251 ? f6251['11'] : 0;
   L['18'] = L['16'] + L['17'];
 
   // Credits
@@ -497,6 +572,7 @@ export function computeReturn(input, figures) {
     schedule1A: s1a,
     form8959: f8959,
     form8960: f8960,
+    form6251: f6251,
     scheduleB: schedB,
     flags,
     needsReview: flags.some((f) => f.level === 'review')

@@ -204,6 +204,25 @@ for (const c of CASES) {
   report('Form 8960 through the optimizer', problems);
 }
 
+// Form 6251 through the optimizer: line 8 takes the same Form 1116 inputs as the regular credit.
+{
+  const problems = [];
+  const want = (name, f, lines) => { for (const [k, v] of Object.entries(lines)) if (!f || f[k] !== v) problems.push(name + ' line ' + k + ': ' + (f && f[k]) + ' not ' + v); };
+  // Exclusion plus credit, single, wages 400,000, Israeli tax 100,000. Line 4 = 400,000 - 132,900 = 267,100;
+  // line 6 = 267,100 - 90,100 = 177,000; line 7 = (309,900 x 28% - 4,890) - 132,900 x 26% = 81,882 - 34,554 = 47,328.
+  const one = optimize({ ret: { filingStatus: 'single', wages: 400000, federalWithholding: 0 }, feie: FEIE, israeliTax: 100000 }, figures);
+  const c = one.options.find((o) => o.id === 'C');
+  want('single C', c.result.form6251, { '4': 267100, '6': 177000, '7': 47328, '8': 47328, '11': 0 });
+  // Couple, both exclude, wages 400,000 and tax 60,000 each. Line 4 = 800,000 - 265,800 = 534,200; line 6 = 394,000;
+  // line 7 = (659,800 x 28% - 4,890) - (265,800 x 28% - 4,890) = 110,320. Tax on excluded pay is not creditable:
+  // 60,000 x 132,900 / 400,000 = 19,935 each, so line 8 = 120,000 - 39,870 = 80,130.
+  const two = optimize({ ret: { filingStatus: 'mfj', wages: 800000, federalWithholding: 0 }, youWages: 400000,
+    feie: FEIE, israeliTax: 60000, spouse: { feie: FEIE, wages: 400000, israeliTax: 60000 } }, figures);
+  const both = two.options.find((o) => o.id === 'YS');
+  want('couple YS', both.result.form6251, { '4': 534200, '5': 140200, '6': 394000, '7': 110320, '8': 80130, '9': 30190, '11': 0 });
+  report('Form 6251 through the optimizer', problems);
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (failures > 0) {
   if (!isJsc) process.exitCode = 1;

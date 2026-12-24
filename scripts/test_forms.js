@@ -164,6 +164,17 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('8960: every line has a field', unmappedLines(maps.f8960, only.f8960.values).length === 0 && unmappedLines(maps.f1040s2, both.f1040s2.values).length === 0);
 }
 
+// 7d. Form 6251: attached only when required; tax it adds goes to Schedule 2 lines 2 and 3, and line 21 stays empty.
+{
+  const ctx = { foreignWages: 260000, excluded: 0, grossIncomeAllSources: 260000, foreignTax: 10000, carryover: 0 };
+  const input = { filingStatus: 'single', wages: 260000, federalWithholding: 0, medicareWages: 0, foreignTaxCredit: 54504, amtForeignTax: ctx };
+  const due = forms(asOption(input), input);
+  check('6251: filled, in the map, line 11 is 34,174', due.f6251 && due.f6251.values['11'] === 34174 && unmappedLines(maps.f6251, due.f6251.values).length === 0, JSON.stringify(due.f6251 && due.f6251.values));
+  check('Schedule 2, AMT only: lines 2 and 3, no line 21', JSON.stringify(due.f1040s2.values) === JSON.stringify({ 2: 34174, 3: 34174 }) && unmappedLines(maps.f1040s2, due.f1040s2.values).length === 0, JSON.stringify(due.f1040s2.values));
+  const none = { filingStatus: 'single', wages: 60000, federalWithholding: 0 };
+  check('6251: not attached when line 7 is not above line 10', !forms(asOption(none), none).f6251);
+}
+
 // 8. Schedule 8812 Yes/No boxes: each answer follows from the numbers printed on the form.
 {
   const boxesOf = (n) => { const input = golden(n + '.json'); return forms(asOption(input), input) .f1040s8; };

@@ -31,14 +31,15 @@ function runOption(id, input, figures, f, foreignWages) {
   let form1116 = null;
   let final = first;
   if (id !== 'A' && (input.israeliTax > 0 || input.ftcCarryover > 0)) {
-    form1116 = computeForm1116(first, {
+    const ctx = {
       foreignWages,
       excluded: base.excludedForeignEarnedIncome,
       grossIncomeAllSources: (input.ret.wages || 0) + (input.ret.taxableInterest || 0),
       foreignTax: input.israeliTax,
       carryover: input.ftcCarryover
-    });
-    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit }, figures);
+    };
+    form1116 = computeForm1116(first, ctx);
+    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit, amtForeignTax: ctx }, figures);
   }
   const net = final.lines['33'] - final.lines['24c'];
   return { id, labelKey: 'option.' + id, available: true, net, refund: final.lines['35a'], owed: final.lines['37'],
@@ -85,15 +86,16 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
   if (taxY + taxS > 0 || input.ftcCarryover > 0) {
     // One joint Form 1116. Line 12 (foreign tax on excluded pay) is worked out for each spouse on his or her own pay.
     const allocable = (eY > 0 && fwY > 0 ? whole((taxY * eY) / fwY) : 0) + (eS > 0 && fwS > 0 ? whole((taxS * eS) / fwS) : 0);
-    form1116 = computeForm1116(first, {
+    const ctx = {
       foreignWages: fwY + fwS,
       excluded: eY + eS,
       grossIncomeAllSources: (input.ret.wages || 0) + (input.ret.taxableInterest || 0),
       foreignTax: taxY + taxS,
       carryover: input.ftcCarryover,
       taxAllocableToExcluded: allocable
-    });
-    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit }, figures);
+    };
+    form1116 = computeForm1116(first, ctx);
+    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit, amtForeignTax: ctx }, figures);
   }
   for (const code of ['SPOUSE_RESIDENCY_UNCLEAR', 'HOUSING_SHARED_NOT_SPLIT']) {
     const on = code === 'SPOUSE_RESIDENCY_UNCLEAR' ? input.spouse.residencyUnclear : input.spouse.housingSharedBothAbroad;

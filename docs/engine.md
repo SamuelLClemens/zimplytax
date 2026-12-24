@@ -231,3 +231,6 @@ Owner decision 2026-12-08 (not reviewed by a lawyer): the person may pick the 12
 - Form 2555 text: line 16 shows the chosen dates, line 18 lists only the trips inside the period and inside 2026; days outside 2026 have no dates, so the forms screen asks the person to add them.
 - Limits: `travelDaysLost` counts every such day, also one outside the period (the safe side). The bona fide residence path is unchanged.
 - Tests: `scripts/test_period.js` (CI), proof on screen `scripts/verify_period.py` (375 and 1440 px).
+
+## Form 6251 (alternative minimum tax)
+`form6251` in `site/js/tax/federal.js` returns lines 1a to 11 or null with an `AMT_*` flag. Line 11 goes to Schedule 2 lines 2 and 3 and Form 1040 line 17, before the credit limit worksheet and before the method is chosen. Line 8 repeats `computeForm1116` with line 4 as taxable income, no deductions and line 7 as the tax; `optimize.js` passes its inputs as `amtForeignTax`.

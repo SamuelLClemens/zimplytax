@@ -59,6 +59,9 @@ jobs:
       - name: Findings list tests
         if: ${{ always() && hashFiles('scripts/test_findings.js') != '' }}
         run: node scripts/test_findings.js
+      - name: Ten invented example people (forms, lines and warnings)
+        if: ${{ always() && hashFiles('scripts/test_cases.js') != '' }}
+        run: node scripts/test_cases.js
       - name: Form 8938 check tests
         if: ${{ always() && hashFiles('scripts/test_form8938.js') != '' }}
         run: node scripts/test_form8938.js

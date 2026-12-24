@@ -231,8 +231,9 @@ def check_i18n_parity():
     return check_i18n.check_i18n_parity()
 
 # ZT-D6: the first visit downloads every precached file, so growth is a decision, not an accident.
+# 2026-12-24: raised from 2,000,000 for the 101 KB Form 6251 PDF, needed offline (measured total 2,098 KB).
 BUDGET = {   # bytes, measured 2026-12-20: precache 1,749 KB, app.css 26 KB, index.html 7 KB; about 15 percent headroom
-    "precache total": 2_000_000,
+    "precache total": 2_200_000,
     "site/css/app.css": 32_000,
     "site/css/tokens.css": 4_000,
     "site/index.html": 12_000,

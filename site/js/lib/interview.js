@@ -278,6 +278,8 @@ export function toOptimizerInput(answers) {
     ret.spouseForm2555Info = sp.info;
     out.spouse = { feie: sp.feie, wages: sn("wages"), israeliTax: sn("israeliTax"),
       residencyUnclear: answers[SP + "taxHomeForeign"] === true && answers[SP + "citizenship"] === "other",
+      // Only an answered question counts: the spouse is asked about status only when living abroad.
+      statusKnownUs: spouseAbroad && ["citizen", "greencard-treaty", "greencard-other"].includes(answers[SP + "citizenship"]),
       housingSharedBothAbroad: youAbroad && spouseAbroad && answers.claimHousing === true };
   }
   return out;

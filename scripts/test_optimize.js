@@ -182,6 +182,28 @@ for (const c of CASES) {
   report('couple: Form 8959 uses the total for the tax and the largest W-2 for the withholding test', problems);
 }
 
+// Form 8960 through the optimizer: the exclusion options add back Form 2555 line 42 (not line 45), the couple adds
+// both spouses, and a spouse with unclear status stops the figure.
+{
+  const problems = [];
+  const housing = { ...FEIE, claimHousing: true, housingExpenses: 40000, housingLocation: 'other' };
+  const one = optimize({ ret: { filingStatus: 'mfs', wages: 160000, taxableInterest: 20000, federalWithholding: 0 }, feie: housing, israeliTax: 0 }, figures);
+  const a = one.options.find((o) => o.id === 'A');
+  const line = a.form2555.lines;
+  if (!(line['45'] > line['42'])) problems.push('case has no housing exclusion: ' + line['42'] + '/' + line['45']);
+  const magi = a.result.lines['11b'] + line['42'];
+  if (!a.result.form8960 || a.result.form8960['13'] !== magi) problems.push('one person: line 13 ' + JSON.stringify(a.result.form8960) + ', expected ' + magi);
+  const b = one.options.find((o) => o.id === 'B');
+  if (b.result.form8960['13'] !== 180000) problems.push('no exclusion: line 13 ' + b.result.form8960['13']);
+  const couple = (extra) => optimize({ ret: { filingStatus: 'mfj', wages: 260000, taxableInterest: 10000, federalWithholding: 0 }, youWages: 130000,
+    feie: FEIE, israeliTax: 0, spouse: { feie: FEIE, wages: 130000, israeliTax: 0, ...extra } }, figures);
+  const both = couple({}).options.find((o) => o.id === 'YS');
+  if (!both.result.form8960 || both.result.form8960['13'] !== 270000 || both.result.form8960['17'] !== 380) problems.push('couple: ' + JSON.stringify(both.result.form8960));
+  const unclear = couple({ residencyUnclear: true }).options.find((o) => o.id === 'YS');
+  if (unclear.result.form8960 !== null || !unclear.result.flags.some((f) => f.code === 'NIIT_SPOUSE_STATUS_UNCLEAR')) problems.push('unclear spouse: must stop');
+  report('Form 8960 through the optimizer', problems);
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (failures > 0) {
   if (!isJsc) process.exitCode = 1;

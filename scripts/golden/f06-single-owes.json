@@ -17,8 +17,9 @@
     "FEI Tax Worksheet: line 1 = 51,500; 2c = 132,900; line 3 = 184,400.",
     "Line 4 (TCW): single 24% over 105,700, base 17,966: 17,966 + 24% x (184,400 - 105,700) = 17,966 + 24% x 78,700 = 17,966 + 18,888 = 36,854.",
     "Line 5 (TCW): 17,966 + 24% x 27,200 = 24,494.",
-    "Line 6 = 36,854 - 24,494 = 12,360. Line 16 = 12,360. Line 22 = 12,360. Line 24c = 12,360.",
-    "Line 25a = 5,000. Line 33 = 5,000. Line 33 is less than 24c, so line 34 = 0 and line 37 = 12,360 - 5,000 = 7,360.",
+    "Line 6 = 36,854 - 24,494 = 12,360. Line 16 = 12,360. Line 22 = 12,360.",
+    "Form 8960: MAGI = 67,600 + 132,900 excluded = 200,500; over 200,000 by 500; interest 500; line 17 = 3.8% x 500 = 19. Line 23 = 19. Line 24c = 12,379.",
+    "Line 25a = 5,000. Line 33 = 5,000. Line 33 is less than 24c, so line 34 = 0 and line 37 = 12,379 - 5,000 = 7,379.",
     "Schedule B: interest 500 is not over 1,500 and there is no foreign account, so Schedule B is not required.",
     "Form 8959: wages 200,000 are not over the 200,000 single threshold, so no review flag."
   ],
@@ -30,14 +31,16 @@
     "feiWorksheet.5": 24494,
     "feiWorksheet.6": 12360,
     "lines.16": 12360,
-    "lines.24c": 12360,
+    "form8960.17": 19,
+    "lines.23": 19,
+    "lines.24c": 12379,
     "lines.33": 5000,
     "lines.34": 0,
     "lines.35a": 0,
-    "lines.37": 7360,
+    "lines.37": 7379,
     "scheduleB.required": false
   },
   "expectedReviewFlags": [],
-  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT"],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "NIIT_APPLIES"],
   "expectedNeedsReview": false
 }

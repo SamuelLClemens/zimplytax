@@ -32,6 +32,9 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 | `federalWithholding` | number | W-2 box 2 (line 25a) |
 | `estimatedTaxPayments` | number | Line 26 |
 | `excludedForeignEarnedIncome` | number | Form 2555 line 45 (FEIE plus housing exclusion), both spouses if MFJ. Plain input in T2 |
+| `foreignIncomeExclusionForMagi` | number | Form 2555 line 42 less its share of line 44, both spouses if MFJ; added back to MAGI on Form 8960. Defaults to `excludedForeignEarnedIncome` (right only without a housing exclusion; `optimize` always passes it) |
+| `spouseStatusKnownUsForNiit` | boolean | MFJ: the spouse answered citizen or green card; no assumption warning |
+| `spouseStatusUnclearForNiit` | boolean | MFJ: the spouse may be a nonresident alien; raises NIIT_SPOUSE_STATUS_UNCLEAR when it could change Form 8960 |
 | `disallowedDeductionsRelatedToExcludedIncome` | number | FEI Tax Worksheet line 2b |
 | `foreignTaxCredit` | number | Schedule 3 line 1 (from Form 1116). Plain input in T2 |
 | `qualifyingChildren` | integer | Schedule 8812 line 4 (under 17 with the required SSN) |
@@ -57,6 +60,7 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
   feiWorksheet: { '1','2a','2b','2c','3','4','5','6' } | null,   // null when not completed
   schedule8812: { '1'..'14', '27', partIIA: {...} | null, partIIB: {...} | null } | null,
   creditLimitWorksheetA: { '1'..'5' } | null,
+  form8960: { '1','8','12'..'17' } | null,                      // attached when MAGI is over the threshold
   schedule3A: { '1a','1b','2','3','4','5','6','8' } | null,      // null when line 32a is 0
   scheduleB: { required, partIRequired, partIIIRequired, '4' },
   flags: [{ code, level: 'review' | 'info', message }],
@@ -134,6 +138,11 @@ only source for warnings on the screens; `scripts/test_findings.js` fails when a
 | SENIOR_DEDUCTION_SPOUSE_SSN | info | The spouse is 65 or older but a valid SSN was not confirmed (`spouseValidSsn`), so the spouse part is not claimed |
 | ADDITIONAL_MEDICARE_WITHHOLDING_UNKNOWN | review | Form 8959 is needed but `medicareTaxWithheld` (box 6) was not given; line 25c is 0 |
 | FORM_8959_2025_EDITION | info | Form 8959 is filled on the 2025 edition (the 2026 edition is not published) |
+| NIIT_APPLIES | info | Form 8960 line 17 is above 0; line 23 includes it |
+| NIIT_NOT_COMPUTED | review | Other income: no Form 8960 figure (the tax is not in the totals) |
+| NIIT_SPOUSE_STATUS_UNCLEAR | review | Joint return, spouse status unclear, interest above 0 and MAGI over 125,000: no Form 8960 figure |
+| NIIT_NOT_COMPUTED_SPOUSE | review | Only the spouse has other income: as above |
+| NIIT_SPOUSE_ASSUMED_US | review | Joint return, spouse status not answered as US, interest above 0 and MAGI over 125,000: warning beside the total |
 | DEPENDENT_FILER | review | The filer can be claimed as a dependent |
 | MFS_SPOUSE_ITEMIZES | review | MFS and the spouse itemizes |
 | PART_IIB_INPUT_MISSING | review | Schedule 8812 Part II-B is needed but W-2 boxes 4 and 6 were not given |

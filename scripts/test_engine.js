@@ -29,7 +29,8 @@ const FIXTURES = [
   'f19-mfj-additional-medicare-withheld-no-tax.json',
   'f20-single-medicare-rounding-no-form-8959.json',
   'f21-single-box5-zero-no-phantom-payment.json',
-  'f22-mfj-part-iib-additional-medicare-worksheet.json'
+  'f22-mfj-part-iib-additional-medicare-worksheet.json',
+  'f23-mfs-feie-interest-niit.json'
 ];
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
@@ -141,6 +142,60 @@ for (const file of FIXTURES) {
     if (JSON.stringify(yes.lines) !== JSON.stringify(no.lines)) problems.push('a form line changed');
     report('other income of the filer, ' + filingStatus, problems);
   }
+}
+
+// Form 8960 (Net Investment Income Tax): each threshold at, one above and below; MAGI; what cannot lower or raise it.
+{
+  const figures = readJson('site/data/tax-2026.json');
+  const run = (input) => computeReturn({ federalWithholding: 0, ...input }, figures);
+  const has = (r, code) => r.flags.some((f) => f.code === code);
+  for (const [filingStatus, limit] of [['single', 200000], ['hoh', 200000], ['mfj', 250000], ['qss', 250000], ['mfs', 125000]]) {
+    const problems = [];
+    const interest = 50000;
+    for (const magi of [limit - 1000, limit]) {
+      const r = run({ filingStatus, wages: magi - interest, taxableInterest: interest });
+      if (r.form8960 !== null || has(r, 'NIIT_APPLIES')) problems.push('MAGI ' + magi + ': Form 8960 must not be there');
+    }
+    const one = run({ filingStatus, wages: limit + 1 - interest, taxableInterest: interest });
+    if (!one.form8960 || one.form8960['15'] !== 1 || one.form8960['17'] !== 0) problems.push('1 above: ' + JSON.stringify(one.form8960));
+    const above = run({ filingStatus, wages: limit + 10000 - interest, taxableInterest: interest });
+    if (!above.form8960 || above.form8960['17'] !== 380) problems.push('10,000 above: line 17 ' + JSON.stringify(above.form8960));
+    const small = run({ filingStatus, wages: limit + 10000, taxableInterest: 1000 });
+    if (!small.form8960 || small.form8960['16'] !== 1000 || small.form8960['17'] !== 38) problems.push('interest below the excess: ' + JSON.stringify(small.form8960));
+    const none = run({ filingStatus, wages: limit + 10000, taxableInterest: 0 });
+    const extra = none.form8959 ? none.form8959['18'] : 0;
+    if (!none.form8960 || none.form8960['17'] !== 0 || none.lines['23'] !== extra || has(none, 'NIIT_APPLIES')) problems.push('no investment income: ' + JSON.stringify(none.form8960));
+    report('Form 8960 thresholds, ' + filingStatus, problems);
+  }
+  const problems = [];
+  const base = readJson('scripts/golden/f23-mfs-feie-interest-niit.json').input;
+  const credit = run({ ...base, foreignTaxCredit: 90000 });
+  if (credit.lines['22'] !== 0 || credit.lines['23'] !== 798) problems.push('foreign tax credit changed it: ' + credit.lines['23']);
+  // Housing: line 45 (150,000 excluded) would add too much; MAGI takes the income exclusion (line 42) only.
+  const housing = run({ filingStatus: 'mfs', wages: 150000, taxableInterest: 10000, excludedForeignEarnedIncome: 150000, foreignIncomeExclusionForMagi: 110000 });
+  if (housing.form8960 !== null || housing.lines['23'] !== housing.form8959['18']) problems.push('MAGI 120,000 with housing: ' + JSON.stringify(housing.form8960));
+  for (const k of ['otherIncome', 'spouseOtherIncome']) {
+    const r = run({ filingStatus: 'mfj', wages: 300000, taxableInterest: 10000, [k]: true });
+    if (r.form8960 !== null || !has(r, k === 'otherIncome' ? 'NIIT_NOT_COMPUTED' : 'NIIT_NOT_COMPUTED_SPOUSE')) problems.push(k + ': must stop without a figure');
+  }
+  const unclear = { filingStatus: 'mfj', wages: 140000, taxableInterest: 10000, spouseStatusUnclearForNiit: true };
+  if (run(unclear).form8960 !== null || !has(run(unclear), 'NIIT_SPOUSE_STATUS_UNCLEAR')) problems.push('unclear spouse above 125,000: must stop');
+  if (has(run({ ...unclear, wages: 90000 }), 'NIIT_SPOUSE_STATUS_UNCLEAR')) problems.push('unclear spouse under 125,000: no stop');
+  if (has(run({ ...unclear, taxableInterest: 0 }), 'NIIT_SPOUSE_STATUS_UNCLEAR')) problems.push('unclear spouse, no interest: no stop');
+  const joint = { filingStatus: 'mfj', wages: 115000, taxableInterest: 10000 };
+  if (has(run(joint), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint at 125,000: no spouse note');
+  if (!has(run({ ...joint, wages: 115001 }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint at 125,001: spouse note missing');
+  if (has(run({ ...joint, wages: 300000, taxableInterest: 0 }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint without interest: no spouse note');
+  if (has(run({ ...joint, filingStatus: 'mfs', wages: 200000 }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('separate return: no spouse note');
+  // Joint, 200,000 wages, 30,000 interest: no Form 8960 as a US couple, but 1,140 as married filing separately.
+  const a = run({ ...joint, wages: 200000, taxableInterest: 30000 });
+  if (a.form8960 !== null || !has(a, 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint 200,000 + 30,000: warning missing');
+  if (has(run({ ...joint, wages: 200000, spouseStatusKnownUsForNiit: true }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('spouse answered US: no warning');
+  const spouseOnly = run({ ...joint, spouseOtherIncome: true });
+  if (!has(spouseOnly, 'NIIT_NOT_COMPUTED_SPOUSE') || has(spouseOnly, 'NIIT_NOT_COMPUTED')) problems.push('spouse-only other income: own flag');
+  const both = run({ filingStatus: 'single', wages: 250000, taxableInterest: 10000, medicareTaxWithheld: 4075 });
+  if (both.lines['23'] !== 450 + 380) problems.push('both taxes: line 23 ' + both.lines['23']);
+  report('Form 8960: credit, housing, stops, both additional taxes', problems);
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

@@ -274,6 +274,27 @@
    }
   },
   {
+    "id": "net-investment-income-tax",
+    "what": "Net Investment Income Tax: rate and income levels",
+    "figures": [
+      "netInvestmentIncomeTax.ratePerMille",
+      "netInvestmentIncomeTaxThreshold.mfj",
+      "netInvestmentIncomeTaxThreshold.qss",
+      "netInvestmentIncomeTaxThreshold.mfs",
+      "netInvestmentIncomeTaxThreshold.single",
+      "netInvestmentIncomeTaxThreshold.hoh"
+    ],
+    "tokens": [
+      "3.8%"
+    ],
+    "sources": {
+      "IRS": "https://www.irs.gov/taxtopics/tc559",
+      "U.S. Government Publishing Office": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap2A-sec1411.htm",
+      "NerdWallet": "https://www.nerdwallet.com/article/taxes/net-investment-income-tax",
+      "Wikipedia": "https://en.wikipedia.org/wiki/Net_investment_income_tax"
+    }
+  },
+  {
    "id": "additional-medicare",
    "what": "Additional Medicare Tax: rate and pay levels",
    "figures": [

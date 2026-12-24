@@ -101,16 +101,34 @@
  },
  "f1040s2": {
   "file": "forms/2026/f1040s2.pdf",
-  "title": "Schedule 2 (Additional Medicare Tax only)",
+  "title": "Schedule 2 (Net Investment Income Tax and Additional Medicare Tax only)",
   "edition": "2026",
   "text": {
+   "6": "f1_17[0]",
+   "15": "f2_07[0]",
    "17b": "f2_12[0]",
    "17d": "f2_14[0]",
    "20": "f2_19[0]",
    "21": "f2_20[0]"
   }
  },
- "f8959": {
+ "f8960": {
+    "file": "forms/2026/f8960.pdf",
+    "title": "Form 8960 (Parts I to III, interest only)",
+    "edition": "2026",
+    "text": {
+      "1": "f1_3[0]",
+      "8": "f1_15[0]",
+      "12": "f1_22[0]",
+      "13": "f1_23[0]",
+      "14": "f1_24[0]",
+      "15": "f1_25[0]",
+      "16": "f1_26[0]",
+      "17": "f1_27[0]"
+    },
+    "labels": {}
+  },
+  "f8959": {
   "file": "forms/2026/f8959.pdf",
   "title": "Form 8959 (Parts I, IV and V)",
   "edition": "2025 (the 2026 edition is not published yet)",

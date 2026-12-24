@@ -16,8 +16,9 @@ export function selectForms(option, input, figures) {
   const out = [{ id: "f1040", values: v1040, blank: blankLines(r.flags) }];
   if (r.schedule1 && (r.schedule1["8d"] !== 0 || r.lines["8"] !== 0)) out.push({ id: "f1040s1", values: r.schedule1 });
   if (r.schedule1A) out.push({ id: "f1040s1a", values: flatValues(r.schedule1A, ["1", "2b", "2e", "3", "37", "38", "39", "40", "41", "42a", "42b", "43", "44"]) });
-  if (r.lines["23"] > 0) out.push({ id: "f1040s2", values: { "17b": r.lines["23"], "17d": r.lines["23"], "20": r.lines["23"], "21": r.lines["23"] } });
+  if (r.lines["23"] > 0) out.push({ id: "f1040s2", values: schedule2(r) });
   if (r.form8959) out.push({ id: "f8959", values: flatValues(r.form8959, ["1", "4", "5", "6", "7", "18", "19", "20", "21", "22", "24"]) });
+  if (r.form8960) out.push({ id: "f8960", values: flatValues(r.form8960, ["1", "8", "12", "13", "14", "15", "16", "17"]) });
   if (r.lines["20"] > 0) out.push({ id: "f1040s3", values: { 1: r.lines["20"], 8: r.lines["20"] } });
   if (r.scheduleB && r.scheduleB.required) {
     out.push({ id: "f1040sb", values: r.scheduleB.partIRequired ? { 2: r.scheduleB["4"], 4: r.scheduleB["4"] } : {},
@@ -33,6 +34,18 @@ export function selectForms(option, input, figures) {
   if (option.spouseForm2555 && option.spouseForm2555.lines) out.push({ id: "f2555", key: "f2555-spouse", who: "spouse", values: option.spouseForm2555.lines, blank: blankLines(option.spouseForm2555.flags), texts: part23Texts(input && input.spouseForm2555Info) });
   if (r.schedule8812) out.push(schedule8812Item(r.schedule8812, figures));
   return out;
+}
+
+// Schedule 2: the Net Investment Income Tax is line 6 (part of line 15), Additional Medicare Tax is line 17b.
+// Line 21 adds both and is Form 1040 line 23. The lines of a tax that is not due stay empty.
+function schedule2(r) {
+  const niit = r.form8960 ? r.form8960["17"] : 0;
+  const medicare = r.form8959 ? r.form8959["18"] : 0;
+  const v = {};
+  if (niit > 0) Object.assign(v, { 6: niit, 15: niit });
+  if (medicare > 0) Object.assign(v, { "17b": medicare, "17d": medicare, "20": medicare });
+  v["21"] = r.lines["23"];
+  return v;
 }
 
 // Only the lines the form prints, in the order given (a line the engine never reached is absent).

@@ -151,6 +151,19 @@ check('Schedule 1: only line 8d is made positive', JSON.stringify(maps.f1040s1.p
   check('1-A: tips or overtime leave Schedule 1-A out and 13a blank', !forms(asOption(tips), tips).f1040s1a && forms(asOption(tips), tips).f1040.blank.includes('13a'));
 }
 
+// 7c. Form 8960: Schedule 2 keeps the two taxes apart (NIIT on lines 6 and 15, Additional Medicare Tax on 17b).
+{
+  const of = (input) => forms(asOption(input), input);
+  const only = of(golden('f23-mfs-feie-interest-niit.json'));
+  check('8960: lines 1 to 17 are filled', only.f8960 && only.f8960.values['1'] === 22000 && only.f8960.values['13'] === 146000 && only.f8960.values['17'] === 798, JSON.stringify(only.f8960 && only.f8960.values));
+  check('Schedule 2, NIIT only: lines 6, 15 and 21, no Medicare line', JSON.stringify(only.f1040s2.values) === JSON.stringify({ 6: 798, 15: 798, 21: 798 }), JSON.stringify(only.f1040s2.values));
+  const both = of(golden('f05-mfs-feie-interest.json'));
+  check('Schedule 2, both taxes: 6 = 95, 17b = 315, 21 = 410', both.f1040s2.values['6'] === 95 && both.f1040s2.values['17b'] === 315 && both.f1040s2.values['20'] === 315 && both.f1040s2.values['21'] === 410 && both.f1040.values['23'] === 410, JSON.stringify(both.f1040s2.values));
+  const zero = of({ filingStatus: 'mfj', wages: 260000, taxableInterest: 0, federalWithholding: 0, medicareWages: 0 });
+  check('8960: attached when MAGI is over the threshold with no investment income, Schedule 2 untouched', zero.f8960 && zero.f8960.values['17'] === 0 && !zero.f1040s2);
+  check('8960: every line has a field', unmappedLines(maps.f8960, only.f8960.values).length === 0 && unmappedLines(maps.f1040s2, both.f1040s2.values).length === 0);
+}
+
 // 8. Schedule 8812 Yes/No boxes: each answer follows from the numbers printed on the form.
 {
   const boxesOf = (n) => { const input = golden(n + '.json'); return forms(asOption(input), input) .f1040s8; };

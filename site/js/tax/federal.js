@@ -46,7 +46,11 @@ const FLAG_LEVEL = {
   PART_IIB_INPUT_MISSING: 'review',
   FTC_EXCEEDS_TAX: 'review',
   INPUT_INVALID: 'review',
-  EXCLUSION_ABOVE_FEIE_MAXIMUM: 'review'
+  EXCLUSION_ABOVE_FEIE_MAXIMUM: 'review',
+  NIIT_APPLIES: 'info',
+  NIIT_NOT_COMPUTED: 'review',
+  NIIT_SPOUSE_STATUS_UNCLEAR: 'review',
+  NIIT_SPOUSE_ASSUMED_US: 'info'
 };
 
 function addFlag(flags, code) {
@@ -92,6 +96,10 @@ function readInput(input) {
     estimated: nonNegative(input.estimatedTaxPayments, 'estimatedTaxPayments'),
     excluded: nonNegative(input.excludedForeignEarnedIncome, 'excludedForeignEarnedIncome'),
     disallowed: nonNegative(input.disallowedDeductionsRelatedToExcludedIncome, 'disallowedDeductionsRelatedToExcludedIncome'),
+    // Form 8960 MAGI adds back the foreign earned income exclusion only (Form 2555 line 42 less its share of line 44),
+    // not the housing exclusion. Without the field it is the whole exclusion, which is right when there is no housing.
+    niitAddBack: nonNegative(input.foreignIncomeExclusionForMagi ?? input.excludedForeignEarnedIncome, 'foreignIncomeExclusionForMagi'),
+    spouseStatusUnclearForNiit: input.spouseStatusUnclearForNiit === true,
     ftc: nonNegative(input.foreignTaxCredit, 'foreignTaxCredit'),
     children: count(input.qualifyingChildren, 'qualifyingChildren'),
     others: count(input.otherDependents, 'otherDependents'),
@@ -346,6 +354,39 @@ function form8959(x, figures, flags) {
   return f;
 }
 
+// Form 8960, Net Investment Income Tax (26 U.S.C. 1411). Taxable interest is the only investment income the app
+// takes, so lines 2 to 7 and 9 to 11 are empty. The form is attached when MAGI (line 13) is over the threshold.
+// Where the figure could be wrong there is no figure: a flag says so instead.
+function form8960(lines, x, figures, flags) {
+  if (x.otherIncome || (x.status === 'mfj' && x.spouseOtherIncome)) {
+    addFlag(flags, 'NIIT_NOT_COMPUTED');
+    return null;
+  }
+  const f = { '1': x.interest };
+  f['8'] = f['1'];
+  f['12'] = f['8'];
+  f['13'] = lines['11b'] + x.niitAddBack;
+  // A spouse who may be a nonresident alien counts as married filing separately for this tax unless the couple
+  // elects otherwise, so the joint figure can be wrong once the income passes the separate-return amount.
+  if (x.status === 'mfj' && x.spouseStatusUnclearForNiit && x.interest > 0 &&
+      f['13'] > fig(figures, 'netInvestmentIncomeTaxThreshold.mfs')) {
+    addFlag(flags, 'NIIT_SPOUSE_STATUS_UNCLEAR');
+    return null;
+  }
+  // The interview does not ask every spouse about status (no W-2, or not living abroad), so say what was assumed.
+  if (x.status === 'mfj' && x.interest > 0 && f['13'] > fig(figures, 'netInvestmentIncomeTaxThreshold.mfs')) {
+    addFlag(flags, 'NIIT_SPOUSE_ASSUMED_US');
+  }
+  f['14'] = fig(figures, 'netInvestmentIncomeTaxThreshold.' + x.status);
+  if (f['13'] <= f['14']) return null;
+  f['15'] = f['13'] - f['14'];
+  f['16'] = Math.min(f['12'], f['15']);
+  const rate = fig(figures, 'netInvestmentIncomeTax.ratePerMille');
+  f['17'] = Math.floor((f['16'] * rate + MILLE / HALF) / MILLE);
+  if (f['17'] > 0) addFlag(flags, 'NIIT_APPLIES');
+  return f;
+}
+
 function reviewChecks(x, figures, flags) {
   if (x.excluded > x.wages) addFlag(flags, 'INPUT_INVALID');
   const persons = x.status === 'mfj' ? MFJ_PERSONS : 1;
@@ -404,7 +445,9 @@ export function computeReturn(input, figures) {
   L['21'] = L['19'] + L['20'];
   L['22'] = Math.max(0, L['18'] - L['21']);
   const f8959 = form8959(x, figures, flags);
-  L['23'] = f8959 ? f8959['18'] : 0;
+  // Line 23 is added after the credits on line 22, so no credit (foreign tax credit included) lowers either tax.
+  const f8960 = form8960(L, x, figures, flags);
+  L['23'] = (f8959 ? f8959['18'] : 0) + (f8960 ? f8960['17'] : 0);
   L['24a'] = L['22'] + L['23'];
   L['24b'] = 0;
   L['24c'] = L['24a'] + L['24b'];
@@ -448,6 +491,7 @@ export function computeReturn(input, figures) {
     schedule3A: s3a,
     schedule1A: s1a,
     form8959: f8959,
+    form8960: f8960,
     scheduleB: schedB,
     flags,
     needsReview: flags.some((f) => f.level === 'review')

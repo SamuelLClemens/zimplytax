@@ -26,6 +26,7 @@ function runOption(id, input, figures, f, foreignWages) {
   const base = { ...input.ret, foreignTaxCredit: 0 };
   const exclude = id !== 'B';
   base.excludedForeignEarnedIncome = exclude ? f.excludedForeignEarnedIncome : 0;
+  base.foreignIncomeExclusionForMagi = exclude ? incomeExclusionForMagi(f) : 0;
   const first = computeReturn(base, figures);
   let form1116 = null;
   let final = first;
@@ -58,12 +59,23 @@ function whole(n) {
   return Math.floor(n + 0.5);
 }
 
+// Form 2555 line 42 less the part of line 44 that belongs to it (line 43 = lines 36 + 42): the amount Form 8960 adds
+// back to MAGI. The housing exclusion (line 36) is not added back.
+function incomeExclusionForMagi(f) {
+  const l = f.lines || {};
+  const all = l['43'] || 0;
+  if (all <= 0) return 0;
+  return Math.max(0, (l['42'] || 0) - whole(((l['44'] || 0) * (l['42'] || 0)) / all));
+}
+
 function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
   const exY = id === 'Y' || id === 'YS';
   const exS = id === 'S' || id === 'YS';
   const eY = exY ? fY.excludedForeignEarnedIncome : 0;
   const eS = exS ? fS.excludedForeignEarnedIncome : 0;
-  const base = { ...input.ret, foreignTaxCredit: 0, excludedForeignEarnedIncome: eY + eS };
+  const base = { ...input.ret, foreignTaxCredit: 0, excludedForeignEarnedIncome: eY + eS,
+    foreignIncomeExclusionForMagi: (exY ? incomeExclusionForMagi(fY) : 0) + (exS ? incomeExclusionForMagi(fS) : 0),
+    spouseStatusUnclearForNiit: !!input.spouse.residencyUnclear };
   const first = computeReturn(base, figures);
   const taxY = input.israeliTax;
   const taxS = input.spouse.israeliTax;

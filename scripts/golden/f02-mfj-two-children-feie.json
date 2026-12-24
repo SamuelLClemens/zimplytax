@@ -78,6 +78,6 @@
     "scheduleB.partIIIRequired": true
   },
   "expectedReviewFlags": [],
-  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "CREDIT_LIMIT_WORKSHEET_2025_TEXT", "ACTC_NOT_ALLOWED_WITH_FORM_2555"],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "CREDIT_LIMIT_WORKSHEET_2025_TEXT", "ACTC_NOT_ALLOWED_WITH_FORM_2555", "NIIT_SPOUSE_ASSUMED_US"],
   "expectedNeedsReview": false
 }

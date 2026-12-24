@@ -68,5 +68,12 @@ check('an unknown code is never dropped', unknown.some((f) => f.id === 'SOMETHIN
 const all = listFindings({ option: { result: { flags: Object.keys(ROWS).map(flag) } }, answers, graph, fbar: { required: true, total: 1 }, f8938: { verdict: 'check', yearEnd: 1, anyTime: 2 }, formIds: [] });
 check('twenty and more findings are all listed', all.filter((f) => f.box === 'stop' || f.box === 'look').length >= 20, String(all.length));
 
+// Form 8960 warnings sit with the stops, above the total.
+const niit = listFindings({ option: { result: { flags: ['NIIT_NOT_COMPUTED', 'NIIT_NOT_COMPUTED_SPOUSE', 'NIIT_SPOUSE_ASSUMED_US'].map(flag) } }, answers, graph, formIds: [] });
+const row = (id) => niit.find((f) => f.id === id);
+check('the three NIIT warnings are stops', niit.filter((f) => f.id.startsWith('NIIT_') && f.box === 'stop').length === 3);
+check('spouse-only other income opens the spouse question', row('NIIT_NOT_COMPUTED_SPOUSE').fix === 'spouseOtherIncome' && row('NIIT_NOT_COMPUTED').fix === 'otherIncome');
+check('the not-computed texts say the 3.8% tax is not included', ['flag.NIIT_NOT_COMPUTED', 'flag.NIIT_NOT_COMPUTED_SPOUSE'].every((k) => en[k].includes('do not include the 3.8%') && he[k].includes('3.8%')));
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (node && failures) process.exitCode = 1;

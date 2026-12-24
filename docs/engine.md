@@ -33,6 +33,7 @@ All amounts are US dollars. Cents are allowed; each amount is rounded to whole d
 | `estimatedTaxPayments` | number | Line 26 |
 | `excludedForeignEarnedIncome` | number | Form 2555 line 45 (FEIE plus housing exclusion), both spouses if MFJ. Plain input in T2 |
 | `foreignIncomeExclusionForMagi` | number | Form 2555 line 42 less its share of line 44, both spouses if MFJ; added back to MAGI on Form 8960. Defaults to `excludedForeignEarnedIncome` (right only without a housing exclusion; `optimize` always passes it) |
+| `spouseStatusKnownUsForNiit` | boolean | MFJ: the spouse answered citizen or green card; no assumption warning |
 | `spouseStatusUnclearForNiit` | boolean | MFJ: the spouse may be a nonresident alien; raises NIIT_SPOUSE_STATUS_UNCLEAR when it could change Form 8960 |
 | `disallowedDeductionsRelatedToExcludedIncome` | number | FEI Tax Worksheet line 2b |
 | `foreignTaxCredit` | number | Schedule 3 line 1 (from Form 1116). Plain input in T2 |
@@ -140,7 +141,8 @@ only source for warnings on the screens; `scripts/test_findings.js` fails when a
 | NIIT_APPLIES | info | Form 8960 line 17 is above 0; line 23 includes it |
 | NIIT_NOT_COMPUTED | review | Other income: no Form 8960 figure (the tax is not in the totals) |
 | NIIT_SPOUSE_STATUS_UNCLEAR | review | Joint return, spouse status unclear, interest above 0 and MAGI over 125,000: no Form 8960 figure |
-| NIIT_SPOUSE_ASSUMED_US | info | Joint return, interest above 0 and MAGI over 125,000: the figure assumes the spouse is a US citizen or resident |
+| NIIT_NOT_COMPUTED_SPOUSE | review | Only the spouse has other income: as above |
+| NIIT_SPOUSE_ASSUMED_US | review | Joint return, spouse status not answered as US, interest above 0 and MAGI over 125,000: warning beside the total |
 | DEPENDENT_FILER | review | The filer can be claimed as a dependent |
 | MFS_SPOUSE_ITEMIZES | review | MFS and the spouse itemizes |
 | PART_IIB_INPUT_MISSING | review | Schedule 8812 Part II-B is needed but W-2 boxes 4 and 6 were not given |

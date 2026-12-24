@@ -10,7 +10,7 @@
     "excludedForeignEarnedIncome": 192900,
     "qualifyingChildren": 2,
     "otherDependents": 0,
-    "hasForeignAccount": true
+    "hasForeignAccount": true, "spouseStatusKnownUsForNiit": true
   },
   "derivation": [
     "Sources: 2026 Form 1040 https://www.irs.gov/pub/irs-pdf/f1040.pdf; 2026 Schedule 8812 https://www.irs.gov/pub/irs-pdf/f1040s8.pdf; Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf; FEI Tax Worksheet and Credit Limit Worksheet A from the 2025 instructions https://www.irs.gov/instructions/i1040gi and https://www.irs.gov/pub/irs-pdf/i1040s8.pdf; 2026 Schedule B https://www.irs.gov/pub/irs-pdf/f1040sb.pdf",
@@ -78,6 +78,6 @@
     "scheduleB.partIIIRequired": true
   },
   "expectedReviewFlags": [],
-  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "CREDIT_LIMIT_WORKSHEET_2025_TEXT", "ACTC_NOT_ALLOWED_WITH_FORM_2555", "NIIT_SPOUSE_ASSUMED_US"],
+  "expectedInfoFlags": ["FEI_WORKSHEET_2025_TEXT", "CREDIT_LIMIT_WORKSHEET_2025_TEXT", "ACTC_NOT_ALLOWED_WITH_FORM_2555"],
   "expectedNeedsReview": false
 }

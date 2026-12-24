@@ -75,7 +75,8 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
   const eS = exS ? fS.excludedForeignEarnedIncome : 0;
   const base = { ...input.ret, foreignTaxCredit: 0, excludedForeignEarnedIncome: eY + eS,
     foreignIncomeExclusionForMagi: (exY ? incomeExclusionForMagi(fY) : 0) + (exS ? incomeExclusionForMagi(fS) : 0),
-    spouseStatusUnclearForNiit: !!input.spouse.residencyUnclear };
+    spouseStatusUnclearForNiit: !!input.spouse.residencyUnclear,
+    spouseStatusKnownUsForNiit: !!input.spouse.statusKnownUs };
   const first = computeReturn(base, figures);
   const taxY = input.israeliTax;
   const taxS = input.spouse.israeliTax;

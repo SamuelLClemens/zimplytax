@@ -50,7 +50,8 @@ const FLAG_LEVEL = {
   NIIT_APPLIES: 'info',
   NIIT_NOT_COMPUTED: 'review',
   NIIT_SPOUSE_STATUS_UNCLEAR: 'review',
-  NIIT_SPOUSE_ASSUMED_US: 'info'
+  NIIT_SPOUSE_ASSUMED_US: 'review',
+  NIIT_NOT_COMPUTED_SPOUSE: 'review'
 };
 
 function addFlag(flags, code) {
@@ -100,6 +101,7 @@ function readInput(input) {
     // not the housing exclusion. Without the field it is the whole exclusion, which is right when there is no housing.
     niitAddBack: nonNegative(input.foreignIncomeExclusionForMagi ?? input.excludedForeignEarnedIncome, 'foreignIncomeExclusionForMagi'),
     spouseStatusUnclearForNiit: input.spouseStatusUnclearForNiit === true,
+    spouseStatusKnownUsForNiit: input.spouseStatusKnownUsForNiit === true,
     ftc: nonNegative(input.foreignTaxCredit, 'foreignTaxCredit'),
     children: count(input.qualifyingChildren, 'qualifyingChildren'),
     others: count(input.otherDependents, 'otherDependents'),
@@ -359,7 +361,8 @@ function form8959(x, figures, flags) {
 // Where the figure could be wrong there is no figure: a flag says so instead.
 function form8960(lines, x, figures, flags) {
   if (x.otherIncome || (x.status === 'mfj' && x.spouseOtherIncome)) {
-    addFlag(flags, 'NIIT_NOT_COMPUTED');
+    // The warning opens the question that was answered yes.
+    addFlag(flags, x.otherIncome ? 'NIIT_NOT_COMPUTED' : 'NIIT_NOT_COMPUTED_SPOUSE');
     return null;
   }
   const f = { '1': x.interest };
@@ -373,8 +376,10 @@ function form8960(lines, x, figures, flags) {
     addFlag(flags, 'NIIT_SPOUSE_STATUS_UNCLEAR');
     return null;
   }
-  // The interview does not ask every spouse about status (no W-2, or not living abroad), so say what was assumed.
-  if (x.status === 'mfj' && x.interest > 0 && f['13'] > fig(figures, 'netInvestmentIncomeTaxThreshold.mfs')) {
+  // The interview does not ask every spouse about status (no W-2, or not living abroad). A joint return with a
+  // nonresident spouse counts as married filing separately here unless elected otherwise (Instructions for Form
+  // 8960), and the app does not split the income, so the total carries a warning.
+  if (x.status === 'mfj' && !x.spouseStatusKnownUsForNiit && x.interest > 0 && f['13'] > fig(figures, 'netInvestmentIncomeTaxThreshold.mfs')) {
     addFlag(flags, 'NIIT_SPOUSE_ASSUMED_US');
   }
   f['14'] = fig(figures, 'netInvestmentIncomeTaxThreshold.' + x.status);

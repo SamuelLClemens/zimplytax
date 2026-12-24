@@ -176,7 +176,7 @@ for (const file of FIXTURES) {
   if (housing.form8960 !== null || housing.lines['23'] !== housing.form8959['18']) problems.push('MAGI 120,000 with housing: ' + JSON.stringify(housing.form8960));
   for (const k of ['otherIncome', 'spouseOtherIncome']) {
     const r = run({ filingStatus: 'mfj', wages: 300000, taxableInterest: 10000, [k]: true });
-    if (r.form8960 !== null || !has(r, 'NIIT_NOT_COMPUTED')) problems.push(k + ': must stop without a figure');
+    if (r.form8960 !== null || !has(r, k === 'otherIncome' ? 'NIIT_NOT_COMPUTED' : 'NIIT_NOT_COMPUTED_SPOUSE')) problems.push(k + ': must stop without a figure');
   }
   const unclear = { filingStatus: 'mfj', wages: 140000, taxableInterest: 10000, spouseStatusUnclearForNiit: true };
   if (run(unclear).form8960 !== null || !has(run(unclear), 'NIIT_SPOUSE_STATUS_UNCLEAR')) problems.push('unclear spouse above 125,000: must stop');
@@ -187,6 +187,12 @@ for (const file of FIXTURES) {
   if (!has(run({ ...joint, wages: 115001 }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint at 125,001: spouse note missing');
   if (has(run({ ...joint, wages: 300000, taxableInterest: 0 }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint without interest: no spouse note');
   if (has(run({ ...joint, filingStatus: 'mfs', wages: 200000 }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('separate return: no spouse note');
+  // Joint, 200,000 wages, 30,000 interest: no Form 8960 as a US couple, but 1,140 as married filing separately.
+  const a = run({ ...joint, wages: 200000, taxableInterest: 30000 });
+  if (a.form8960 !== null || !has(a, 'NIIT_SPOUSE_ASSUMED_US')) problems.push('joint 200,000 + 30,000: warning missing');
+  if (has(run({ ...joint, wages: 200000, spouseStatusKnownUsForNiit: true }), 'NIIT_SPOUSE_ASSUMED_US')) problems.push('spouse answered US: no warning');
+  const spouseOnly = run({ ...joint, spouseOtherIncome: true });
+  if (!has(spouseOnly, 'NIIT_NOT_COMPUTED_SPOUSE') || has(spouseOnly, 'NIIT_NOT_COMPUTED')) problems.push('spouse-only other income: own flag');
   const both = run({ filingStatus: 'single', wages: 250000, taxableInterest: 10000, medicareTaxWithheld: 4075 });
   if (both.lines['23'] !== 450 + 380) problems.push('both taxes: line 23 ' + both.lines['23']);
   report('Form 8960: credit, housing, stops, both additional taxes', problems);

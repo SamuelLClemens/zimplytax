@@ -75,5 +75,10 @@ check('the three NIIT warnings are stops', niit.filter((f) => f.id.startsWith('N
 check('spouse-only other income opens the spouse question', row('NIIT_NOT_COMPUTED_SPOUSE').fix === 'spouseOtherIncome' && row('NIIT_NOT_COMPUTED').fix === 'otherIncome');
 check('the not-computed texts say the 3.8% tax is not included', ['flag.NIIT_NOT_COMPUTED', 'flag.NIIT_NOT_COMPUTED_SPOUSE'].every((k) => en[k].includes('do not include the 3.8%') && he[k].includes('3.8%')));
 
+// The stock option warning has its own box, drawn beside the total on the result and forms screens.
+const iso = listFindings({ option: { result: { flags: [flag('AMT_OPTIONS_NOT_ASKED')] } }, answers, graph, formIds: [] });
+check('the stock option warning sits beside the total, not with the stops', iso.some((f) => f.id === 'AMT_OPTIONS_NOT_ASKED' && f.box === 'total'), JSON.stringify(iso));
+check('its text says it is not in the total, in both languages', en['flag.AMT_OPTIONS_NOT_ASKED'].includes('not in this total') && !!he['flag.AMT_OPTIONS_NOT_ASKED']);
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (node && failures) process.exitCode = 1;

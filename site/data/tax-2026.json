@@ -10,6 +10,7 @@
     "housingLimitsIsrael": { "status": "ESTIMATED", "independentSources": 1, "totalSourcesRecorded": 1, "belowOwnerBar": true, "sources": ["https://www.irs.gov/pub/irs-drop/n-26-25.pdf", "https://www.irs.gov/irb/2026-17_IRB"], "reason": "Only Notice 2026-25 lists the Israeli city limits. The IRB page and the notice PDF are one document. The Form 2555 instructions point to the notice and add no figures. No second primary document and no independent restatement was found (KPMG, Bloomberg and Law360 items do not show the Israel rows). Hand-read again on 2026-12-20 (ZT-D5b): Internal Revenue Bulletin 2026-17 prints the same rows (same publisher); both KPMG PDFs omit Israel; one tax firm page prints Tel Aviv only." },
     "scheduleB": { "status": "SOURCED", "independentSources": 3, "totalSourcesRecorded": 3, "belowOwnerBar": true, "sources": ["https://www.irs.gov/pub/irs-pdf/f1040sb.pdf", "https://www.irs.gov/instructions/i1040sb", "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040"] },
     "netInvestmentIncomeTax": {"status": "SOURCED", "independentSources": 4, "totalSourcesRecorded": 4, "belowOwnerBar": true, "sources": ["https://www.irs.gov/instructions/i8960", "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap2A-sec1411.htm", "https://www.nerdwallet.com/article/taxes/net-investment-income-tax", "https://en.wikipedia.org/wiki/Net_investment_income_tax"], "note": "The amounts are written into 26 U.S.C. 1411 and are not indexed for inflation."},
+    "alternativeMinimumTax": {"status": "ESTIMATED", "independentSources": 2, "totalSourcesRecorded": 4, "belowOwnerBar": true, "sources": ["https://www.irs.gov/pub/irs-drop/rp-25-32.pdf", "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm", "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partVI-sec55.htm", "https://taxfoundation.org/data/all/federal/2026-tax-brackets/"], "note": "Exemption and breakpoint amounts: IRS (Rev. Proc. 2025-32, section 4.10) and Tax Foundation only; the separate-return exemption 70,100 is printed by the IRS only and is half the joint amount (26 U.S.C. 55(d)(1)(C)). Rates and phase-out have three publishers."},
     "additionalMedicare": { "status": "SOURCED", "independentSources": 3, "totalSourcesRecorded": 3, "belowOwnerBar": true, "sources": ["https://www.irs.gov/pub/irs-pdf/f8959.pdf", "https://www.irs.gov/instructions/i8959", "https://www.irs.gov/businesses/small-businesses-self-employed/questions-and-answers-for-the-additional-medicare-tax"], "note": "The 2025 editions apply because the thresholds are written into the statute and are not indexed for inflation (Form 8959 instructions)." },
     "form8938": { "status": "SOURCED", "independentSources": 3, "totalSourcesRecorded": 3, "belowOwnerBar": true, "sources": ["https://www.irs.gov/instructions/i8938", "https://www.irs.gov/businesses/corporations/do-i-need-to-file-form-8938-statement-of-specified-foreign-financial-assets", "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/section-1.6038D-2"], "note": "Instructions revision 11/2021 is the current revision. Thresholds are not indexed." },
     "additionalStandardDeduction": { "status": "SOURCED", "independentSources": 4, "totalSourcesRecorded": 4, "belowOwnerBar": true, "sources": ["https://www.irs.gov/taxtopics/tc551", "https://support.taxact.com/support/1379", "https://www.creditkarma.com/tax/library/tax-filing-basics/how-does-the-standard-deduction-work/", "https://www.fidelity.com/learning-center/smart-money/standard-deduction"] },
@@ -149,6 +150,32 @@
     "mfs": { "value": 125000, "source": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap2A-sec1411.htm" },
     "single": { "value": 200000, "source": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap2A-sec1411.htm" },
     "hoh": { "value": 200000, "source": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap2A-sec1411.htm" }
+  },
+  "alternativeMinimumTax": {
+    "lowerRatePct": { "value": 26, "source": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partVI-sec55.htm" },
+    "upperRatePct": { "value": 28, "source": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partVI-sec55.htm" },
+    "exemptionPhaseOutRatePct": { "value": 50, "source": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm" }
+  },
+  "amtExemption": {
+    "mfj": { "value": 140200, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "qss": { "value": 140200, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "mfs": { "value": 70100, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "single": { "value": 90100, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "hoh": { "value": 90100, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" }
+  },
+  "amtPhaseOutThreshold": {
+    "mfj": { "value": 1000000, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "qss": { "value": 1000000, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "mfs": { "value": 500000, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "single": { "value": 500000, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "hoh": { "value": 500000, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" }
+  },
+  "amtUpperRateThreshold": {
+    "mfj": { "value": 244500, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "qss": { "value": 244500, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "mfs": { "value": 122250, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "single": { "value": 244500, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" },
+    "hoh": { "value": 244500, "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" }
   },
   "additionalMedicareThreshold": {
     "mfj": { "value": 250000, "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf" },

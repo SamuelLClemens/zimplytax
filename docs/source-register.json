@@ -295,6 +295,62 @@
     }
   },
   {
+    "id": "amt-rates",
+    "what": "Alternative minimum tax: the two rates",
+    "figures": [
+      "alternativeMinimumTax.lowerRatePct",
+      "alternativeMinimumTax.upperRatePct"
+    ],
+    "tokens": [],
+    "sources": {
+      "IRS": "https://www.irs.gov/pub/irs-pdf/f6251.pdf",
+      "U.S. Government Publishing Office": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partVI-sec55.htm",
+      "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/"
+    }
+  },
+  {
+    "id": "amt-phase-out",
+    "what": "Alternative minimum tax: exemption phase-out",
+    "figures": [
+      "alternativeMinimumTax.exemptionPhaseOutRatePct",
+      "amtPhaseOutThreshold.mfj",
+      "amtPhaseOutThreshold.qss",
+      "amtPhaseOutThreshold.mfs",
+      "amtPhaseOutThreshold.single",
+      "amtPhaseOutThreshold.hoh"
+    ],
+    "note": "P.L. 119-21 section 70107 prints 50 percent and 1,000,000. 500,000 for single and separate filers follows from 26 U.S.C. 55(d) (50 percent of the joint amount); Tax Foundation prints 500,000 and 1,000,000.",
+    "tokens": [],
+    "sources": {
+      "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "U.S. Government Publishing Office": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+      "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/"
+    }
+  },
+  {
+    "id": "amt-amounts",
+    "what": "Alternative minimum tax: exemptions and the 28 percent breakpoint",
+    "figures": [
+      "amtExemption.mfj",
+      "amtExemption.qss",
+      "amtExemption.mfs",
+      "amtExemption.single",
+      "amtExemption.hoh",
+      "amtUpperRateThreshold.mfj",
+      "amtUpperRateThreshold.qss",
+      "amtUpperRateThreshold.mfs",
+      "amtUpperRateThreshold.single",
+      "amtUpperRateThreshold.hoh"
+    ],
+    "tokens": [],
+    "sources": {
+      "IRS": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "Tax Foundation": "https://taxfoundation.org/data/all/federal/2026-tax-brackets/"
+    },
+    "label": "flag.AMT_APPLIES",
+    "reason": "Read on 2026-12-24: Rev. Proc. 2025-32 prints every 2026 amount. Tax Foundation prints 90,100, 140,200, 244,500 and 122,250, not the separate-return exemption 70,100, which is half the joint amount under 26 U.S.C. 55(d)(1)(C). No third publisher found in a page that could be read (Tax Policy Center, Fidelity and Savant answered 403; Kitces and Wikipedia do not print the amounts)."
+  },
+  {
    "id": "additional-medicare",
    "what": "Additional Medicare Tax: rate and pay levels",
    "figures": [

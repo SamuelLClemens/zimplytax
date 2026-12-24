@@ -16,6 +16,8 @@ export const LEVELS = {
 const stop = (fix, blank) => ({ level: "stop", box: "stop", fix, blank });
 const look = (fix) => ({ level: "look", box: "look", fix });
 const estimated = (fix) => ({ level: "note", box: "estimated", fix });
+// Drawn right beside the total: what the total does not check.
+const beside = (fix) => ({ level: "look", box: "total", fix });
 const hidden = (blank) => ({ level: "note", box: null, blank });
 
 export const ROWS = {
@@ -39,6 +41,14 @@ export const ROWS = {
   NIIT_SPOUSE_STATUS_UNCLEAR: stop("sp_citizenship"),
   NIIT_APPLIES: look(null),
   NIIT_SPOUSE_ASSUMED_US: stop(null),
+  AMT_APPLIES: look(null),
+  AMT_OPTIONS_NOT_ASKED: beside(null),
+  AMT_FORM_1116_NOT_IN_PDF: stop(null),
+  AMT_NOT_COMPUTED: stop("otherIncome"),
+  AMT_NOT_COMPUTED_SPOUSE: stop("spouseOtherIncome"),
+  AMT_NOT_COMPUTED_SEPARATE: stop(null),
+  AMT_NOT_COMPUTED_CARRYOVER: stop(null),
+  AMT_NOT_COMPUTED_CREDIT: stop(null),
   SPOUSE_RESIDENCY_UNCLEAR: look("sp_citizenship"),
   HOUSING_SHARED_NOT_SPLIT: look("housingClaimant"),
   NO_FOREIGN_TAX_HOME: look("taxHomeForeign"),
@@ -72,7 +82,7 @@ export const BLANK = [
   { key: "forms.blank.7" }
 ];
 
-export const BOXES = ["stop", "look", "estimated", "fbar", "blank"];
+export const BOXES = ["stop", "total", "look", "estimated", "fbar", "blank"];
 
 // option: the chosen way from optimize(). fbar: fbarSummary(). f8938: form8938Check(). formIds: the forms in
 // the file. Returns [{ id, level, box, key, params, who, fix }]; params amounts are numbers (the screen formats

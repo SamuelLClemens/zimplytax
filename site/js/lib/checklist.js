@@ -30,6 +30,7 @@ function line(f, graph) {
 
 const BOX = {
   stop: { cls: "note-box stop-box", title: "find.stop.title" },
+  total: { cls: "note-box", title: "find.total.title" },
   look: { cls: "alert-box", title: "result.look" },
   estimated: { cls: "note-box estimated", title: "result.estimated", lead: "result.estimatedNote" },
   fbar: { cls: "alert-box", title: "result.fbarTitle" },

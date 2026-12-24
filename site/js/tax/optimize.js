@@ -22,6 +22,15 @@ import { computeForm1116 } from './ftc.js';
 const ORDER = ['B', 'A', 'C'];
 // Option names and the explanation sentences are strings-file keys (option.<id>, option.couple.<id>, explain.*).
 
+// The highest net wins; the first in the list keeps a tie, unless its total can lack the alternative minimum
+// tax (Form 6251 not worked out) and an equal one is complete.
+function best(options) {
+  const lacks = (o) => o.result.flags.some((f) => f.code.startsWith('AMT_NOT_COMPUTED'));
+  let winner = options[0];
+  for (const o of options) if (o.net > winner.net || (o.net === winner.net && lacks(winner) && !lacks(o))) winner = o;
+  return winner;
+}
+
 function runOption(id, input, figures, f, foreignWages) {
   const base = { ...input.ret, foreignTaxCredit: 0 };
   const exclude = id !== 'B';
@@ -31,14 +40,15 @@ function runOption(id, input, figures, f, foreignWages) {
   let form1116 = null;
   let final = first;
   if (id !== 'A' && (input.israeliTax > 0 || input.ftcCarryover > 0)) {
-    form1116 = computeForm1116(first, {
+    const ctx = {
       foreignWages,
       excluded: base.excludedForeignEarnedIncome,
       grossIncomeAllSources: (input.ret.wages || 0) + (input.ret.taxableInterest || 0),
       foreignTax: input.israeliTax,
       carryover: input.ftcCarryover
-    });
-    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit }, figures);
+    };
+    form1116 = computeForm1116(first, ctx);
+    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit, amtForeignTax: ctx }, figures);
   }
   const net = final.lines['33'] - final.lines['24c'];
   return { id, labelKey: 'option.' + id, available: true, net, refund: final.lines['35a'], owed: final.lines['37'],
@@ -85,15 +95,16 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
   if (taxY + taxS > 0 || input.ftcCarryover > 0) {
     // One joint Form 1116. Line 12 (foreign tax on excluded pay) is worked out for each spouse on his or her own pay.
     const allocable = (eY > 0 && fwY > 0 ? whole((taxY * eY) / fwY) : 0) + (eS > 0 && fwS > 0 ? whole((taxS * eS) / fwS) : 0);
-    form1116 = computeForm1116(first, {
+    const ctx = {
       foreignWages: fwY + fwS,
       excluded: eY + eS,
       grossIncomeAllSources: (input.ret.wages || 0) + (input.ret.taxableInterest || 0),
       foreignTax: taxY + taxS,
       carryover: input.ftcCarryover,
       taxAllocableToExcluded: allocable
-    });
-    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit }, figures);
+    };
+    form1116 = computeForm1116(first, ctx);
+    final = computeReturn({ ...base, foreignTaxCredit: form1116.credit, amtForeignTax: ctx }, figures);
   }
   for (const code of ['SPOUSE_RESIDENCY_UNCLEAR', 'HOUSING_SHARED_NOT_SPLIT']) {
     const on = code === 'SPOUSE_RESIDENCY_UNCLEAR' ? input.spouse.residencyUnclear : input.spouse.housingSharedBothAbroad;
@@ -126,8 +137,7 @@ function optimizeCouple(input, figures) {
     return coupleOption(id, input, figures, fY, fS, fwY, fwS);
   });
   const usable = options.filter((o) => o.available);
-  let winner = usable[0];
-  for (const o of usable) if (o.net > winner.net) winner = o;
+  const winner = best(usable);
   const explanation = [];
   explanation.push({ key: winner.net >= 0 ? 'explain.bestRefund' : 'explain.bestOwe', params: { label: winner.labelKey, amount: Math.abs(winner.net) } });
   for (const o of usable) {
@@ -160,8 +170,7 @@ export function optimize(rawInput, figures) {
     return runOption(id, input, figures, f, foreignWages);
   });
   const usable = options.filter((o) => o.available);
-  let winner = usable[0];
-  for (const o of usable) if (o.net > winner.net) winner = o;
+  const winner = best(usable);
   const explanation = [];
   explanation.push({ key: winner.net >= 0 ? 'explain.bestRefund' : 'explain.bestOwe', params: { label: winner.labelKey, amount: Math.abs(winner.net) } });
   for (const o of usable) {

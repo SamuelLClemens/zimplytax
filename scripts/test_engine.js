@@ -198,6 +198,64 @@ for (const file of FIXTURES) {
   report('Form 8960: credit, housing, stops, both additional taxes', problems);
 }
 
+// Form 6251 (2026 form, Rev. Proc. 2025-32, P.L. 119-21 section 70107). Figures worked out by hand.
+{
+  const figures = readJson('site/data/tax-2026.json');
+  const run = (input) => computeReturn({ federalWithholding: 0, ...input }, figures);
+  const codes = (r) => r.flags.map((f) => f.code).filter((c) => c.startsWith('AMT_') && c !== 'AMT_OPTIONS_NOT_ASKED').join();
+  const problems = [];
+  const want = (name, r, lines) => {
+    for (const [k, v] of Object.entries(lines)) {
+      const got = r.form6251 && r.form6251[k];
+      if (got !== v) problems.push(name + ' line ' + k + ': ' + got + ' not ' + v);
+    }
+  };
+  const w = (filingStatus, wages, more) => run({ filingStatus, wages, ...more });
+  want('at the exemption', w('single', 90100), { '5': 90100, '6': 0, '7': 0, '11': 0 });
+  want('1 above', w('single', 90101), { '6': 1, '7': 0 });
+  want('26% up to 244,500', w('single', 334600), { '6': 244500, '7': 63570 });
+  want('28% above', w('single', 334700), { '6': 244600, '7': 63598 });
+  want('separate, 26%', w('mfs', 192350), { '5': 70100, '6': 122250, '7': 31785 });
+  want('separate, 28%', w('mfs', 192450), { '6': 122350, '7': 31813 });
+  want('phase-out starts', w('single', 500000), { '5': 90100 });
+  want('phase-out 50%', w('single', 600000), { '5': 40100 });
+  want('phased out', w('hoh', 680200), { '5': 0 });
+  want('joint start', w('mfj', 1000000), { '5': 140200 });
+  want('qss phased out', w('qss', 1280400), { '5': 0 });
+  want('separate near the end', w('mfs', 600000), { '5': 20100 });
+  want('separate end', w('mfs', 640200), { '5': 0 });
+  const high = w('mfs', 640201);
+  if (high.form6251 !== null || codes(high) !== 'AMT_NOT_COMPUTED_SEPARATE') problems.push('separate above 640,200: ' + codes(high));
+  want('senior deduction added back', w('single', 100000, { taxpayerAge65: true }), { '1a': 18150, '1b': 81850, '2a': 18150, '4': 100000 });
+  want('Form 2555 stacking', w('single', 260000, { excludedForeignEarnedIncome: 132900 }), { '4': 127100, '6': 37000, '7': 9620 });
+  // Invented case 9: tax unchanged, form required.
+  const ctx = { foreignWages: 260000, excluded: 0, grossIncomeAllSources: 260000, foreignTax: 80000, carryover: 0 };
+  const nine = w('single', 260000, { foreignTaxCredit: 54504, amtForeignTax: ctx });
+  want('case 9', nine, { '1a': 16100, '1b': 243900, '2a': 16100, '4': 260000, '5': 90100, '6': 169900, '7': 44174, '8': 44174, '9': 0, '10': 0, '11': 0 });
+  if (nine.lines['17'] !== 0 || nine.lines['24c'] !== 540 || codes(nine) !== 'AMT_APPLIES,AMT_FORM_1116_NOT_IN_PDF') problems.push('case 9 return: ' + nine.lines['24c'] + ' ' + codes(nine));
+  // Credit for minimum tax lower than the regular one: tax is due on line 17.
+  const due = w('single', 260000, { foreignTaxCredit: 54504, amtForeignTax: { ...ctx, foreignTax: 10000 } });
+  want('tax due', due, { '8': 10000, '9': 34174, '10': 0, '11': 34174 });
+  if (due.lines['17'] !== 34174 || due.lines['18'] !== 54504 + 34174 || due.lines['22'] !== 34174) problems.push('tax due: lines 17, 18, 22');
+  // Line 7 not above line 10: nothing to attach, no flag.
+  const low = w('single', 260000, { foreignTaxCredit: 10000, amtForeignTax: { ...ctx, foreignTax: 10000 } });
+  if (!low.flags.some((f) => f.code === 'AMT_OPTIONS_NOT_ASKED')) problems.push('no stock option warning where Form 6251 is not required');
+  if (!(low.form6251['10'] === 44504 && low.form6251['11'] === 0) || codes(low) !== '') problems.push('line 10 above line 7: ' + codes(low));
+  // A carryover: the minimum tax carryover is a different amount the app does not ask. No figure.
+  const carry = w('single', 260000, { foreignTaxCredit: 54504, amtForeignTax: { ...ctx, foreignTax: 0, carryover: 60000 } });
+  if (carry.form6251 !== null || carry.lines['17'] !== 0 || codes(carry) !== 'AMT_NOT_COMPUTED_CARRYOVER') problems.push('carryover: ' + codes(carry));
+  // A carryover that cannot change the answer (this year's tax already fills the limit).
+  const full = w('single', 260000, { foreignTaxCredit: 54504, amtForeignTax: { ...ctx, carryover: 5000 } });
+  want('carryover, limit full', full, { '8': 44174, '11': 0 });
+  const noCtx = w('single', 260000, { foreignTaxCredit: 54504 });
+  if (noCtx.form6251 !== null || codes(noCtx) !== 'AMT_NOT_COMPUTED_CREDIT') problems.push('credit without its inputs: ' + codes(noCtx));
+  for (const [k, code] of [['otherIncome', 'AMT_NOT_COMPUTED'], ['spouseOtherIncome', 'AMT_NOT_COMPUTED_SPOUSE']]) {
+    const r = w('mfj', 300000, { [k]: true });
+    if (r.form6251 !== null || r.lines['17'] !== 0 || codes(r) !== code) problems.push(k + ': ' + codes(r));
+  }
+  report('Form 6251: exemption, rates, phase-out, stacking, credit, stops', problems);
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (failures > 0) {
   if (!isJsc) process.exitCode = 1;

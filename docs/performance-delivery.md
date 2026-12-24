@@ -24,6 +24,7 @@ Noise is the median absolute deviation of each side. No speed claim: the change 
 ## Budget guard
 `check_budget` in `scripts/check.py`: precached files total, `app.css`, `tokens.css`, `index.html`, one form PDF. Current precache is
 1.75 MB (1.2 MB of it the ten form PDFs), ceiling 2.0 MB.
+2026-12-24: the Form 6251 PDF (101 KB) took the total to 2,098 KB; ceiling raised to 2.2 MB, because the form must work offline.
 
 ## Not done, and why
 - Per-form lazy PDFs: the ten PDFs are 1.2 of the 1.75 MB, but the product promise is a full offline run after one visit and the install

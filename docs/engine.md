@@ -234,4 +234,4 @@ Owner decision 2026-12-08 (not reviewed by a lawyer): the person may pick the 12
 
 ## Form 6251 (alternative minimum tax)
 `form6251` in `site/js/tax/federal.js` returns lines 1a to 11 or null with an `AMT_*` flag. Line 11 goes to Schedule 2 lines 2 and 3 and Form 1040 line 17, before the credit limit worksheet and before the method is chosen. Line 8 repeats `computeForm1116` with line 4 as taxable income, no deductions and line 7 as the tax; `optimize.js` passes its inputs as `amtForeignTax`.
-- Lines 2g and 2i are not asked: every return with pay raises `AMT_OPTIONS_NOT_ASKED`, shown beside the total. Among equal totals, one that lacks the Form 6251 figure is not recommended.
+- Lines 2g and 2i are not asked: every return (with or without pay) raises `AMT_OPTIONS_NOT_ASKED`, shown beside the total. Among equal totals, one that lacks the Form 6251 figure is not recommended.

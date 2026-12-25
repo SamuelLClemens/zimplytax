@@ -418,8 +418,8 @@ function amtOn(amount, status, figures) {
 // incentive stock options, no private activity bond interest and no simplified limitation election.
 // x.amtForeignTax = the inputs of Form 1116, worked again with minimum tax amounts for line 8.
 function form6251(L, s1a, x, figures, flags) {
-  // Lines 2g and 2i are not asked, so every return with pay says so beside its total.
-  if (x.wages > 0) addFlag(flags, 'AMT_OPTIONS_NOT_ASKED');
+  // Lines 2g and 2i are not asked, so every return says so beside its total, with or without pay.
+  addFlag(flags, 'AMT_OPTIONS_NOT_ASKED');
   if (x.otherIncome || (x.status === 'mfj' && x.spouseOtherIncome)) {
     addFlag(flags, x.otherIncome ? 'AMT_NOT_COMPUTED' : 'AMT_NOT_COMPUTED_SPOUSE');
     return null;

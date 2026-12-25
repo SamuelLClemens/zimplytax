@@ -4,7 +4,7 @@ import { loadGraph, loadFigures, getAnswers } from "../lib/answers.js";
 import { firstUnanswered, toOptimizerInput, isVisible } from "../lib/interview.js";
 import { guide, stage, once, announce } from "../lib/ui.js";
 import { failed } from "./failed.js";
-import { optimize } from "../tax/optimize.js";
+import { optimize, lacksAmt } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
 import { findingsFor, findingBoxes } from "../lib/checklist.js";
 import { buildIcs } from "../lib/ics.js";
@@ -19,7 +19,8 @@ function headline(winner) {
 function optionCard(o, isWinner) {
   return h("li", { class: "opt" + (isWinner ? " best" : "") },
     h("strong", {}, optionLabel(o), isWinner ? h("span", { class: "tag" }, t("result.best")) : null),
-    h("span", { class: "amt" }, t(o.net >= 0 ? "result.optBack" : "result.optOwe", { amount: money(Math.abs(o.net)) })));
+    h("span", { class: "amt" }, t(o.net >= 0 ? "result.optBack" : "result.optOwe", { amount: money(Math.abs(o.net)) })),
+    lacksAmt(o) ? h("span", { class: "opt-missing" }, t("result.optNoAmt")) : null);
 }
 
 // Ways that are not possible for the same reason share one card, so the reason is said once. When the person can

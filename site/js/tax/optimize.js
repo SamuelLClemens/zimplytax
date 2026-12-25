@@ -24,10 +24,11 @@ const ORDER = ['B', 'A', 'C'];
 
 // The highest net wins; the first in the list keeps a tie, unless its total can lack the alternative minimum
 // tax (Form 6251 not worked out) and an equal one is complete.
+export const lacksAmt = (o) => o.result.flags.some((f) => f.code.startsWith('AMT_NOT_COMPUTED'));
+
 function best(options) {
-  const lacks = (o) => o.result.flags.some((f) => f.code.startsWith('AMT_NOT_COMPUTED'));
   let winner = options[0];
-  for (const o of options) if (o.net > winner.net || (o.net === winner.net && lacks(winner) && !lacks(o))) winner = o;
+  for (const o of options) if (o.net > winner.net || (o.net === winner.net && lacksAmt(winner) && !lacksAmt(o))) winner = o;
   return winner;
 }
 

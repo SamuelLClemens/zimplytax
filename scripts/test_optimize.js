@@ -2,7 +2,7 @@
 // taxpayers only; every expected value is hand-calculated (derivations in comments).
 // Run: `jsc -m scripts/test_optimize.js` or `node scripts/test_optimize.js` from the repo root.
 
-import { optimize } from '../site/js/tax/optimize.js';
+import { optimize, lacksAmt } from '../site/js/tax/optimize.js';
 import { computeReturn } from '../site/js/tax/federal.js';
 
 const isJsc = typeof read === 'function' && typeof process === 'undefined';
@@ -228,11 +228,11 @@ for (const c of CASES) {
 {
   const problems = [];
   const r = optimize({ ret: { filingStatus: 'single', wages: 150000, federalWithholding: 30000 }, feie: FEIE, israeliTax: 7500, ftcCarryover: 60000 }, figures);
-  const missing = (o) => o.result.flags.some((f) => f.code.startsWith('AMT_NOT_COMPUTED'));
   const win = r.options.find((o) => o.id === r.winner);
   const b = r.options.find((o) => o.id === 'B');
-  if (!missing(b)) problems.push('option B should lack the minimum tax figure');
-  if (missing(win)) problems.push('recommended ' + r.winner + ' lacks the minimum tax figure');
+  // The option cards use the same rule to say what an option leaves out.
+  if (!lacksAmt(b)) problems.push('option B should lack the minimum tax figure');
+  if (lacksAmt(win)) problems.push('recommended ' + r.winner + ' lacks the minimum tax figure');
   if (win.net !== b.net || win.net !== 30000) problems.push('net ' + win.net + ' and ' + b.net);
   report('an equal complete way beats one missing Form 6251', problems);
 }
@@ -243,6 +243,17 @@ for (const c of CASES) {
   const r = optimize({ ret: { filingStatus: 'single', wages: 150000, federalWithholding: 30000 }, feie: FEIE, israeliTax: 0 }, figures);
   for (const o of r.options) if (!o.result.flags.some((f) => f.code === 'AMT_OPTIONS_NOT_ASKED')) problems.push('no options warning on ' + o.id);
   report('every total with pay carries the stock option warning', problems);
+}
+
+// PR 136 recheck: zero pay is a total too, so it carries the same warning. No figure moves.
+{
+  const problems = [];
+  const r = optimize({ ret: { filingStatus: 'single', wages: 0, federalWithholding: 0 }, feie: FEIE, israeliTax: 0 }, figures);
+  for (const o of r.options.filter((x) => x.available)) {
+    if (!o.result.flags.some((f) => f.code === 'AMT_OPTIONS_NOT_ASKED')) problems.push('no options warning on ' + o.id);
+    if (o.net !== 0) problems.push('net ' + o.net + ' on ' + o.id);
+  }
+  report('a total with zero pay carries the stock option warning', problems);
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

@@ -63,6 +63,7 @@
   "result.best": "Best for you",
   "result.optBack": "Back to you: {amount}",
   "result.optOwe": "To pay: {amount}",
+  "result.optNoAmt": "Not included: the alternative minimum tax (Form 6251).",
   "result.missing.title": "A few answers are still missing",
   "result.missing.lead": "I need them before I can work out your tax.",
   "result.check": "Check my answers",

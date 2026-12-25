@@ -63,6 +63,7 @@
   "result.best": "הטוב ביותר בשבילכם",
   "result.optBack": "החזר אליכם: {amount}",
   "result.optOwe": "לתשלום: {amount}",
+  "result.optNoAmt": "לא כלול: מס המינימום החלופי (Form 6251).",
   "result.missing.title": "עדיין חסרות כמה תשובות",
   "result.missing.lead": "אני צריך אותן לפני שאוכל לחשב את המס שלכם.",
   "result.check": "בדקו את התשובות שלי",

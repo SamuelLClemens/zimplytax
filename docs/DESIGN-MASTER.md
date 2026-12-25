@@ -30,7 +30,7 @@ Source of values: `site/css/tokens.css` (never write a new hex, size or radius i
 | Motion | Short and physical, on the welcome and help screens only (guide `bob`, button press); no confetti anywhere (ZT-D4). Any new motion needs a reduced-motion rule. |
 | Contrast | 4.5:1 or better on readable text; measured lowest 4.98 light, 6.12 dark. `forced-colors` handled. |
 | Copy | Simple enough for a 5-year-old, short sentences, one idea per screen, an "explain it to me" bubble on every question, errors name the problem and the way out. All visible text lives in `site/data/i18n/<lang>.json`, never hard-coded. |
-| Languages | Target: English, Spanish, French, German, Russian, Chinese, Arabic (RTL), machine translation flagged. Built today: `en` and `he` only (Hebrew is an unread machine draft behind `?lang=he`, `docs/hebrew.md`). Use logical properties so RTL needs no rewrite. |
+| Languages | English and Hebrew only (owner, 2026-12-25; the other six are dropped). Built: `en` and `he` (Hebrew is an unread machine draft behind `?lang=he`, `docs/hebrew.md`). Use logical properties so RTL needs no rewrite. |
 
 Brand non-negotiables (`CLAUDE.md`, `docs/DESIGN.md` section 2):
 - Privacy is the product: no outside host, script, font, icon library or analytics; CSP `connect-src 'self'`, no inline scripts; `scripts/check.py` fails on an outside request.

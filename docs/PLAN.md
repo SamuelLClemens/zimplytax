@@ -15,8 +15,16 @@ Started 2026-12-03. Tax year 2026 (returns filed in early 2027). Sourced figures
 | States | None in v1 (first state is Florida, no income tax). The app checks the last US state and warns for states that keep taxing people abroad (CA, NY, VA, SC, NM) |
 | Saving | Opt-in, passcode-locked, on the device only; one-tap delete |
 | Look | Bright and playful: guide character, big buttons, soft colours, small celebrations, light and dark |
-| Language | English in v1; strings in `data/i18n/en.json` so Hebrew can follow |
+| Language | English and Hebrew only (owner, 2026-12-25) |
 | Visibility | Live now with a "Practice version, not for filing yet" banner until G1 and G2 are signed |
+
+## Owner decisions of 2026-12-25 (grill)
+- Purpose: a private helper for the owner and their family, not a product to sell. English and Hebrew only; the other six languages are dropped.
+- Order: 1. tax correctness (PR 136 merged as `16f78a9`; next, a test of the family's kind of case: W-2 salary from a US employer, living in Israel); 2. a real phone test by the owner (about 10 minutes, one small step at a time); 3. ZT-TRACE (where each number came from); 4. the start page.
+- The owner prepares their own 2026 return with the app, with a second check (a tax person or another tool). A CPA or enrolled agent check comes later, nothing paid now; the practice banner stays.
+- Success: another family member finishes their own return without help.
+- Timing (later the same day): two projects work at once. Zimpost and be4now go first; ZimplyTax takes the next free place.
+- Follow-ups from the PR 136 recheck: (a) a "Best for you" option that leaves out the alternative minimum tax can still win, shown only with its stop warning; the option cards should say what is missing. (b) Zero pay gets no options warning (found by reading the code, not run). (c) On a phone, the forms page "you owe" sits far below the warning.
 
 ## Goals
 1. One interview produces every federal form this user needs, filled in.
@@ -285,11 +293,9 @@ Measured 2026-12-12 by the council: Lighthouse phone 99 and desktop 100 on all f
 - `guards.yml` now has a `concurrency` block: a new push cancels the older run of the same pull request.
 
 ## Later
-- ZT-START SHIPPED 2026-12-17: when a start file is lost, the page says so in plain words with a "Try again" button, in both languages, after 8 seconds or at once when only the words are lost. No script and no CSP change. Proof `scripts/verify_start.py`.
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.
-- ZT-STAMP: DONE (2026-12-08, owner decision): grey stamp removed from the form pages; banner stays on every screen. PR 64.
 - ZT-SPOUSE shipped 2026-12-08: a joint return asks the spouse the same questions (ids `sp_*`), works out an own Form 2555 for each spouse and one joint Form 1116 (owner decision L9 "Ask each person"). See `docs/tax-rules-2026.md` "Married couples". Backlog F5, F7, F8 (per-spouse questions) are done by this. Open: the joint Form 1116 is ESTIMATED; separate housing computation; spouse who is neither citizen nor green card holder; the W-2 picture button for the spouse; spouse other income; per-spouse tips and overtime.
 
 ## Audit 2026-12-09 harvest (slice ZT-AUD-A; plan in `docs/AUDIT-2026-12-09.md`)
@@ -320,7 +326,7 @@ Only code the master can ship alone is listed. C5 top, C7, C8 and C10 wait for p
 - ZT-M6: C13 and C14, count dead code and duplicate blocks, and fuzz every value from the link and storage (`#` parameters, saved JSON) with a test that never crashes the page. 7 to 9.
 - ZT-M7: C16, lift the two stale source pointers in `tax-2026.json` (`sourceStatus`, `defaultHousingDaily`) once the owner answers the ZT-A5 desk item.
 - ZT-M1: DONE 2026-12-14 (`docs/proof-flow.md`, `scripts/measure_flow.py`). C11 6, C15 6.
-- ZT-M8: DONE 2026-12-14 (`docs/proof-flow.md`): 15 screens, 38 taps (was 29 and 65), `page` tag in `interview.json`, C11 8. Original plan: C11 6 to 8. Group the money questions whose usual answer is 0 onto one screen with 0 prefilled and a one-tap "all zero"; target at most 40 taps in the same run. Needs golden and interview proofs to stay green; touches `interview.json`, so check the engine golden tests.
+- ZT-M8: DONE 2026-12-14 (`docs/proof-flow.md`): 15 screens, 38 taps (was 29 and 65), `page` tag in `interview.json`, C11 8.
 - ZT-M2: DONE 2026-12-14 (`docs/proof-flow.md`): calendar 1,340 px (was 4,711), review 2,040 px (was 4,141), no horizontal scroll, insets clear. C6 7 to 9.
 - ZT-M5: DONE 2026-12-14: 49 live requests, all same host, no beacon (`scripts/capture_live_net.py`). C4 7 to 8 (E2 header decision still open for 9).
 - ZT-M9 (new): the calendar shows the month of the days just added (today it stays on January). Small UX fix in `site/js/lib/calendar.js`; ships with the next code slice.
@@ -420,7 +426,6 @@ Expected average (ESTIMATED): today 6.6 over 15 scored; code only: about 8.0; wi
 
 ## ZT-M6 rest record (2026-12-15)
 - DONE: `scripts/verify_fuzz.py` (in `guards.yml`): 406 combinations of hostile `?lang=` values and `#/...` routes at 375 px, no script error, heading drawn, no sideways scroll, language only en or he, nothing from the address became markup. Unknown paths answer HTTP 404 live (measured with curl on /nope, /interview/wages, /js/nope.js, /data/x.json). Dependency age note: `docs/dependencies.md`. C14 8 to ESTIMATED 9 (E2 header decision still open for the owner).
-- Fixed: a flaky check in `verify_return.py` (the saved-date note was cleared when the review screen rendered twice; it now stays and has an id). It had turned the `main` run of PR 92 red.
 
 ## ZT-M10 record (2026-12-15)
 - DONE (`docs/MEASURE-2026-12-15.md`): first screen cut from 74 to 58 words (limit 60, checked in CI by `verify_return.py`), welcome screen no longer waits for storage before drawing, audit items J (money fields show 120,000) and L (explain bubble) confirmed already shipped. C11 8 to ESTIMATED 9, C12 point 8 now yes (10 of 10 by the M4 rule).
@@ -483,10 +488,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - **ZT-D4 follow-up, editorial headings** (idea, 2026-12-18): a self-hosted serif (EB Garamond, OFL, about 46 KB) for headings and the result amount, system sans for body text, with lining tabular figures; the result notices reduced to one tint; amounts in a right-hand column. Needs a dependency entry in `docs/dependencies.md` and the owner's choice. ZT-D4 shipped the calm register without a font.
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
-- **ZT-CALM** DONE 2026-12-22 (`feat/zt-calm`): "?" circle at 200%, steady forms page, delete warning, footer date. Proof `scripts/verify_calm.py`.
-- **ZT-DESIGN2 (2026-12-20, PR 126):** start page is a drawn sample form beside the guide, no benefit cards. Critic 78 (page before: 72); the owner chose to ship at 78.
 - **ZT-OTHER-INCOME** (PR 133): every filer is asked about their own other income; "yes" warns on the result and does not block printing (owner decides later). Edge cases: a save or backup made before the question is asked it once and is never read as "no"; Back keeps the answer; a joint return can show both warnings; "no" changes no figure.
-- **ZT-ONE** DONE 2026-12-22 (`feat/zt-one`): each of the five W-2 amounts has its own screen; Back keeps a typed amount. Proof `scripts/verify_one.py`.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
 - At 200% text on a phone the sticky Next button covers the amount field until the field gets focus (existing CSS, found 2026-12-22).
 - `/.well-known/security.txt` (contact address: owner).

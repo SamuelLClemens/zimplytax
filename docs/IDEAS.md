@@ -26,7 +26,7 @@ In the order to take them up. None is planned until the owner says so.
 1. ZT-SCOPE: one findings list, a calm stop, one check before printing, a retry for "Failed to fetch".
 2. ZT-CASES: ten worked cases for the reviewer.
 3. Start page, round two.
-4. ZT-TRACE: tap a figure to see how it was reached.
+4. ZT-TRACE: tap a figure to see how it was reached. Planned (owner, 2026-12-25): after the phone test, before the start page (`docs/PLAN.md`).
 5. What-if view.
 6. "I am not sure" on every question.
 7. Side-by-side years.

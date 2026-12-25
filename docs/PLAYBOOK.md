@@ -78,6 +78,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
   - 2026-12-20: owner security decisions (ZT-S2): idle lock after 10 minutes (hidden or idle) that never loses typed input; new and re-saved records use 1,000,000 PBKDF2 iterations (older saves still open and are upgraded when opened); a one-line password manager hint on the save screen; locked forms PDF studied only (`docs/locked-pdf-study.md`, no code). Claude gives no legal advice; wording is the owner's to edit.
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/zimplytax/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
   - 2026-12-22: the W-2 photo button stays above the amount field on box 1.
+  - 2026-12-25: owner grill: a private helper for the owner and family, English and Hebrew only. Order: tax correctness, a phone test, ZT-TRACE, the start page. ZimplyTax works after Zimpost and be4now (`docs/PLAN.md`).
 - Open threads: locked PDF (owner picks library and passcode behaviour before any build).
 
 ## 10. End of session

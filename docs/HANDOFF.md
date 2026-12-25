@@ -23,8 +23,11 @@
 - Should "yes" (own or spouse) block printing, and appear on the forms screen and PDF?
 - Older owner items: OWNER DESK, section "ZimplyTax, 2026-12-17", plus DNS record (`docs/old-address.md`), Hebrew reader, E2 header, HSTS.
 
+## Update 2026-12-25 (docs only)
+- Owner decisions of 2026-12-25 and three follow-ups from the PR 136 recheck are in `docs/PLAN.md` ("Owner decisions of 2026-12-25") and in playbook section 9. English and Hebrew only.
+- ZimplyTax waits for a free place: Zimpost and be4now work first. Ask the CEO session before new work.
+
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
-> Open in: ~/Claude Code/ZimplyTax
-> This handoff is not on main yet: start the new branch from origin/claude/zt-other-income-handoff.
-> Read CLAUDE.md, docs/HANDOFF.md and the council ideas in docs/IDEAS.md. Build the slice the owner picks (first in order: ZT-SCOPE).
+> Open in: ~/Claude Code/ZimplyTax. Start the branch from origin/main.
+> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. Next in order: a tax correctness test of the family's kind of case (W-2 salary from a US employer, living in Israel), then the owner's phone test, then ZT-TRACE, then the start page.

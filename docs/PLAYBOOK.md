@@ -79,6 +79,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/zimplytax/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
   - 2026-12-22: the W-2 photo button stays above the amount field on box 1.
   - 2026-12-25: owner grill: a private helper for the owner and family, English and Hebrew only. Order: tax correctness, a phone test, ZT-TRACE, the start page. ZimplyTax works after Zimpost and be4now (`docs/PLAN.md`).
+  - 2026-12-28 (owner, relayed by the CEO chat): "nothing can get lost". Every release keeps all saved entries and settings on installed copies. Prove it by an upgrade from the version that is live, and say so in the report.
 - Open threads: locked PDF (owner picks library and passcode behaviour before any build).
 
 ## 10. End of session

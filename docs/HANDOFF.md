@@ -19,6 +19,13 @@ Merge state: read it from git and GitHub, not from this file.
 - All guards, and the engine, case and form tests.
 - ZT-1116: four returns at 65, 292 figures, equal to a separate calculation from the IRS papers. No return under 65 changes.
 
+## ZT-DIV-1: paused by the CEO chat, 2026-12-28. Nothing is pushed. Next steps, in this order
+1. Read the faults of the separate check (`docs/zt-dividends-plan.md`, ZT-DIV-1) and fix them.
+2. Run `scripts/verify_bring.py site OUT` (never run yet) and look at its pictures and print files.
+3. Prove the upgrade from the live version (manifest `84a1d60db1`): a save made there, with other income "yes", opens after
+   the update with every answer and setting, and is asked the list once. `verify_update.py`, plus this case if it is missing.
+4. Run the other browser proofs and the secret scan. Then one push, a PR, merge on green, check live, report to the CEO chat.
+
 ## Not done / known issues
 - Form 1116 line 12 when only one spouse excludes: open for a tax professional.
 - The second calculation used the 2025 instructions for Forms 1116 and 6251.
@@ -33,4 +40,4 @@ Merge state: read it from git and GitHub, not from this file.
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: ~/Claude Code/ZimplyTax. Start the branch from origin/main.
-> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. **Start no slice before the CEO chat says go (its message, 2026-12-28).** Then, from docs/zt-dividends-plan.md (section 3): ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3, then the owner's phone test.
+> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. **Start no slice before the CEO chat says go (its message, 2026-12-28).** First finish ZT-DIV-1 on `feat/zt-div-1` (steps above). Then, from docs/zt-dividends-plan.md (section 3): ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3, then the owner's phone test.

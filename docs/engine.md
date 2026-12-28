@@ -22,7 +22,8 @@ person must look at are returned as flags, never thrown.
 ## Input
 
 All amounts are US dollars. Cents are allowed; each amount is rounded to whole dollars first
-(50 cents and up round up). Omitted amounts are 0.
+(50 cents and up round up). Omitted amounts are 0. A couple's joint line is the rounded total: when the two
+exclusions, each rounded, add up to $1 more than the joint pay, `optimize.js` drops that dollar.
 
 | Field | Type | Meaning |
 |---|---|---|

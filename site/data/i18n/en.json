@@ -790,8 +790,10 @@
   "trace.part.refundable": "Child credit that can be paid out to you",
   "trace.part.benefit": "Part of that credit you cannot get (Schedule 3-A)",
   "trace.part.paid": "Payments and money credited to you",
+  "trace.part.afterCreditsOnly": "Tax after credits",
   "trace.part.totalTax": "All the tax I counted",
   "trace.note.stop": "The sum stops at zero. It cannot go below that.",
+  "trace.note.twoForms": "Your two Forms 2555 add up to {amount} more than this. Each form is rounded to whole dollars by itself, and this line is rounded once.",
   "trace.note.noTaxable": "No income is left to tax.",
   "trace.note.rates": "The 2026 tax rates turn {amount} of taxed income into this income tax.",
   "trace.note.above": "The pay you left out still counts for the rate. So the {amount} that is taxed starts at the rates that come after that pay."

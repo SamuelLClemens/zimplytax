@@ -16,7 +16,11 @@ export function traceSteps(option) {
     steps.push({ id, line, total, parts: parts.filter((p, i) => i === 0 || p.amount !== 0), notes });
   const stop = (sum) => (sum < 0 ? [{ key: "stop" }] : []);
 
-  step("income", "11b", [part("wages", L["1z"], "1z"), part("interest", L["2b"], "2b"), part("excluded", L["8"], "8")]);
+  // Two Forms 2555 are each in whole dollars, so together they can say $1 more than line 8 (docs/engine.md).
+  const { form2555: you, spouseForm2555: spouse } = option;
+  const twoForms = you && spouse ? you.excludedForeignEarnedIncome + spouse.excludedForeignEarnedIncome + L["8"] : 0;
+  step("income", "11b", [part("wages", L["1z"], "1z"), part("interest", L["2b"], "2b"), part("excluded", L["8"], "8")],
+    twoForms === 1 ? [{ key: "twoForms", params: { amount: twoForms } }] : []);
   step("taxable", "15", [part("income", L["11b"], "11b"), part("standard", -L["12e"], "12e"), part("senior", -L["13a"], "13a")],
     stop(L["11b"] - L["12e"] - L["13a"]));
   step("tax", "18", [part("rates", L["16"], "16"), part("amt", L["17"], "17")],
@@ -31,9 +35,11 @@ export function traceSteps(option) {
   }
   step("paid", "33", [part("withheld", L["25a"], "25a"), part("medicareWithheld", L["25c"], "25c"), part("estimated", L["26"], "26"),
     part("refundable", L["28"], "28"), part("benefit", -L["32b"], "32b")]);
+  // The tax keeps the name of the last row that shows it: without extra taxes there is no "All the tax" row.
+  const tax = L["23"] ? "totalTax" : L["19"] || L["20"] ? "afterCreditsOnly" : "tax";
   // As on the form: the smaller of tax and payments is taken from the larger one.
-  if (option.net >= 0) step("back", "35a", [part("paid", L["33"], "33"), part("totalTax", -L["24c"], "24c")]);
-  else step("owe", "37", [part("totalTax", L["24c"], "24c"), part("paid", -L["33"], "33")]);
+  if (option.net >= 0) step("back", "35a", [part("paid", L["33"], "33"), part(tax, -L["24c"], "24c")]);
+  else step("owe", "37", [part(tax, L["24c"], "24c"), part("paid", -L["33"], "33")]);
   return steps;
 }
 

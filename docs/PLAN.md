@@ -24,7 +24,7 @@ Started 2026-12-03. Tax year 2026 (returns filed in early 2027). Sourced figures
 - The owner prepares their own 2026 return with the app, with a second check (a tax person or another tool). A CPA or enrolled agent check comes later, nothing paid now; the practice banner stays.
 - Success: another family member finishes their own return without help.
 - Timing (later the same day): two projects work at once. Queue: Zimpost and be4now, then ArtMuz, then ZimplyTax.
-- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE: PR 140, `docs/zt-trace-spec.md`. Start page: `docs/zt-start2-spec.md`. Other income: `docs/zt-other-income2-spec.md`, not built, waits for the owner.
+- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE shipped in PR 140, `docs/zt-trace-spec.md`. Start page: `docs/zt-start2-spec.md`. Other income: `docs/zt-other-income2-spec.md`, not built, waits for the owner.
 
 ## Goals
 1. One interview produces every federal form this user needs, filled in.

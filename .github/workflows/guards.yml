@@ -59,7 +59,7 @@ jobs:
       - name: Findings list tests
         if: ${{ !cancelled() && hashFiles('scripts/test_findings.js') != '' }}
         run: node scripts/test_findings.js
-      - name: Ten invented example people (forms, lines and warnings)
+      - name: Twelve invented example people (forms, lines and warnings)
         if: ${{ !cancelled() && hashFiles('scripts/test_cases.js') != '' }}
         run: node scripts/test_cases.js
       - name: How I got this number adds up (ZT-TRACE)

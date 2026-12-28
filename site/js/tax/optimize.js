@@ -15,7 +15,7 @@
 //   residencyUnclear, housingSharedBothAbroad } (feie as above for the spouse; both feie objects carry their own
 //   claimHousing, so housing is claimed on one Form 2555 only)
 
-import { computeReturn } from './federal.js';
+import { computeReturn, wholeDollars } from './federal.js';
 import { computeForm2555 } from './feie.js';
 import { computeForm1116 } from './ftc.js';
 
@@ -84,8 +84,14 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
   const exS = id === 'S' || id === 'YS';
   const eY = exY ? fY.excludedForeignEarnedIncome : 0;
   const eS = exS ? fS.excludedForeignEarnedIncome : 0;
-  const base = { ...input.ret, foreignTaxCredit: 0, excludedForeignEarnedIncome: eY + eS,
-    foreignIncomeExclusionForMagi: (exY ? incomeExclusionForMagi(fY) : 0) + (exS ? incomeExclusionForMagi(fS) : 0),
+  // Each Form 2555 is in whole dollars, so two rounded amounts can add up to $1 more than the joint pay. A line that
+  // adds two amounts rounds only the total (docs/tax-rules-2026.md 4.1a), so that extra $1 is dropped.
+  // A larger difference is a wrong input and keeps its INPUT_INVALID flag.
+  const jointPay = wholeDollars(input.ret.wages, 'wages');
+  const joint = (a, b) => (a + b === jointPay + 1 ? jointPay : a + b);
+  const excluded = joint(eY, eS);
+  const base = { ...input.ret, foreignTaxCredit: 0, excludedForeignEarnedIncome: excluded,
+    foreignIncomeExclusionForMagi: joint(exY ? incomeExclusionForMagi(fY) : 0, exS ? incomeExclusionForMagi(fS) : 0),
     spouseStatusUnclearForNiit: !!input.spouse.residencyUnclear,
     spouseStatusKnownUsForNiit: !!input.spouse.statusKnownUs };
   const first = computeReturn(base, figures);
@@ -97,8 +103,8 @@ function coupleOption(id, input, figures, fY, fS, fwY, fwS) {
     // One joint Form 1116. Line 12 (foreign tax on excluded pay) is worked out for each spouse on his or her own pay.
     const allocable = (eY > 0 && fwY > 0 ? whole((taxY * eY) / fwY) : 0) + (eS > 0 && fwS > 0 ? whole((taxS * eS) / fwS) : 0);
     const ctx = {
-      foreignWages: fwY + fwS,
-      excluded: eY + eS,
+      foreignWages: joint(fwY, fwS),
+      excluded,
       grossIncomeAllSources: (input.ret.wages || 0) + (input.ret.taxableInterest || 0),
       foreignTax: taxY + taxS,
       carryover: input.ftcCarryover,

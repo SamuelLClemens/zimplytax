@@ -93,7 +93,7 @@ function showUpdateReady(reload) {
 
 // Hebrew only: the page text that sits in index.html is swapped for the Hebrew words, and the page turns right to left.
 // English is the default and is never touched, so the first paint stays as it is.
-// The footer link switches language and keeps the screen: Hebrew adds ?lang=he, English drops it. The query is read
+// The link at the top switches language and keeps the screen: Hebrew adds ?lang=he, English drops it. The query is read
 // once per load, so the link is a normal page load; typed answers are guarded by the same update rules as a reload.
 function setLangLink() {
   const a = document.getElementById("lang-link");

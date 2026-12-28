@@ -69,7 +69,7 @@ function addFlag(flags, code) {
 }
 
 // Round a dollar amount to whole dollars, half away from zero.
-function wholeDollars(amount, name) {
+export function wholeDollars(amount, name) {
   if (amount === undefined || amount === null) return 0;
   if (typeof amount !== 'number' || !Number.isFinite(amount)) throw new TypeError(name + ' must be a number');
   const cents = Math.round(Math.abs(amount) * CENTS_PER_DOLLAR);

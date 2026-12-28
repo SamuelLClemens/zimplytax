@@ -66,7 +66,7 @@ try:
                 back = c.wait_for(STARTED, 20)
                 after = json.loads(c.value(SEEN))
                 ok(f"{name}: once the file is back, Try again opens the start page in the same language",
-                   back and after["n"] == 0 and after["h"] == [WORDS[lang]["welcome.hi"]], [back, after["n"], after["h"]])
+                   back and after["n"] == 0 and after["h"] == [WORDS[lang]["welcome.title"]], [back, after["n"], after["h"]])
         c.call("Emulation.setEmulatedMedia", features=[])
         for speed, net in (("fast", (0, -1, -1)), ("slow", (200, 200000, 90000))):
             c.call("Network.emulateNetworkConditions", offline=False, latency=net[0], downloadThroughput=net[1], uploadThroughput=net[2])

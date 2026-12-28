@@ -17,7 +17,9 @@ to the privacy screen, because two critics missed a visible one.
 A second fresh critic scored the shorter version 64 (target 85, not reached): it could not check keyboard, screen reader,
 motion or CI, and it counted a slow first load. That load was as slow on the version before (first paint 6.6 s before, 6.3 s
 after, on a heavily loaded Mac), so the page did not get slower; its true speed on a phone is unknown. Two blind critics who
-saw both versions side by side, in opposite order, preferred this one. Open idea: say before the button what to have ready.
+saw both versions side by side, in opposite order, preferred this one. Built after that (`feat/zt-ready`): the
+line above the button names what to have ready (the W-2, days in the US, Israeli tax), taken from the questions of the
+interview. The greeting left the page to pay for the words (limit 60).
 
 Done when
 1. The headline names the task in English and Hebrew, one filled button, 60 words or fewer on the first phone screen.

@@ -8,7 +8,7 @@ Merge state: read it from git and GitHub, not from this file.
 - A couple's pay with cents gave -$1 of income; fixed with a test (ZT-CENTS) | merged in PR 142 (PR 143 closed).
 - Start page, second round | PR 142 | `docs/zt-start2-spec.md`.
 - Clearer words in "How I got this number", and a privacy link on the start page | PR 144.
-- Start page says what to bring | branch `feat/zt-ready`, its own PR, merge when green. Critic: 67, live page 63, target 85.
+- Start page says what to bring | branch `feat/zt-ready`, merged in PR 145. Critic: 67, live page 63, target 85.
 - CI: a cancelled run now really stops (`!cancelled()` in place of `always()` on the proof steps).
 - Help with other income | decided ("Step 1 plus dividends", 2026-12-28, relayed), plan only | `docs/zt-dividends-plan.md`.
 
@@ -32,4 +32,4 @@ Merge state: read it from git and GitHub, not from this file.
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: ~/Claude Code/ZimplyTax. Start the branch from origin/main.
-> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. Next: slice ZT-1116 of docs/zt-dividends-plan.md (section 3), then ZT-DIV-1, then the owner's phone test.
+> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. **Start no slice before the CEO chat says go (its message, 2026-12-28).** Then: ZT-1116 of docs/zt-dividends-plan.md (section 3), ZT-1116-PDF, ZT-DIV-1, then the owner's phone test.

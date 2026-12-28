@@ -256,6 +256,31 @@ for (const c of CASES) {
   report('a total with zero pay carries the stock option warning', problems);
 }
 
+// A couple's pay with cents (ZT-CENTS). Line 1z and line 8 each add the amounts of both spouses: cents are kept while
+// adding and only the total is rounded (Form 1040 instructions, "Rounding Off to Whole Dollars", docs/tax-rules-2026.md 4.1a).
+{
+  const problems = [];
+  const full = (wages) => ({ wages, taxHomeForeign: true, test: 'bfr', qualifyingDays: 365, totalWorkdays: 250, foreignWorkdays: 250 });
+  const pair = (a, b, israeliTax) => optimize({ ret: { filingStatus: 'mfj', wages: a + b, hasForeignAccount: true }, feie: full(a), youWages: a,
+    israeliTax, ftcCarryover: 0, spouse: { feie: full(b), wages: b, israeliTax } }, figures);
+  // 60,000.50 + 60,000.50 = 120,001; 0.50 + 32,416.74 = 32,417.24, so 32,417; whole dollars stay as they are.
+  for (const [a, b, total] of [[60000.5, 60000.5, 120001], [0.5, 32416.74, 32417], [60000, 50000, 110000]]) {
+    for (const tax of [0, 9000]) {
+      const o = pair(a, b, tax).options.find((x) => x.id === 'YS');
+      const l = o.result.lines;
+      const got = [l['1z'], l['8'], l['11b'], o.result.schedule1['8d']];
+      if (got.join() !== [total, -total, 0, -total].join()) problems.push([a, b, tax] + ': ' + got);
+      if (o.result.flags.some((f) => f.code === 'INPUT_INVALID')) problems.push([a, b, tax] + ': INPUT_INVALID');
+      if (o.form1116 && (o.form1116.lines['1a'] !== 0 || o.form1116.lines['3d'] !== total)) problems.push([a, b, tax] + ': Form 1116 ' + o.form1116.lines['1a'] + ', ' + o.form1116.lines['3d']);
+    }
+  }
+  // Pay that truly does not match is still flagged, not hidden.
+  const wrong = optimize({ ret: { filingStatus: 'mfj', wages: 100000, hasForeignAccount: true }, feie: full(60000), youWages: 60000,
+    israeliTax: 0, ftcCarryover: 0, spouse: { feie: full(50000), wages: 50000, israeliTax: 0 } }, figures).options.find((x) => x.id === 'YS');
+  if (!wrong.result.flags.some((f) => f.code === 'INPUT_INVALID')) problems.push('pay that does not match lost its warning');
+  report('a couple with cents: the joint exclusion is never more than the joint pay', problems);
+}
+
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');
 if (failures > 0) {
   if (!isJsc) process.exitCode = 1;

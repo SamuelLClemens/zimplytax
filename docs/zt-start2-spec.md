@@ -6,7 +6,7 @@ Source: comparison of 2026-12-23 (HQ) and `docs/IDEAS.md` item 3. The start page
 |---|---|---|
 | Headline "Hi, I'm Zimberly!" | "Fill in your US tax return, from Israel"; the greeting is a small line above it | A first visitor reads what the app does |
 | Two facts and a privacy link | "Stays on your device."; printing and signing moved into the lead | The strongest promise stands alone |
-| "Made for Americans who live in Israel and get a W-2 from a US job." | "Free for Americans in Israel with a W-2, tax year 2026.", directly under the headline | A visitor sees at once whether the page is for them |
+| "Made for Americans who live in Israel and get a W-2 from a US job." | "Free for Americans with a W-2, tax year 2026.", directly under the headline | A visitor sees at once whether the page is for them |
 | Language link in the footer | Language link at the top of every screen | A Hebrew reader did not see it on the first phone screen |
 | A form drawn with grey bars only | The same form with its number, 1040 | It is recognisably the US form |
 

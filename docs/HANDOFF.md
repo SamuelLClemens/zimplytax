@@ -5,7 +5,8 @@ Merge state: read it from git and GitHub, not from this file.
 ## Work of this session
 - ZT-TRACE | PR 140 | "How I got this number" on the result screen. No tax figure changes.
 - Two family cases (US pay, living in Israel) | PR 141 | tests only. The app agrees with a second, separate calculation.
-- Start page, second round | branch `feat/zt-start2` | `docs/zt-start2-spec.md`.
+- A couple's pay with cents gave -$1 of income; fixed with a test (ZT-CENTS) | PR 143, also inside PR 142.
+- Start page, second round | PR 142 | `docs/zt-start2-spec.md`.
 - CI: a cancelled run now really stops (`!cancelled()` in place of `always()` on the proof steps).
 - Help with other income | specification only | `docs/zt-other-income2-spec.md`.
 

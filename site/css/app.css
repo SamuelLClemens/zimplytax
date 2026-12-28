@@ -82,10 +82,11 @@ p { margin: 0 0 var(--sp-3); }
 .sheet {
   position: relative; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-s);
   padding: var(--sp-4) var(--sp-3) var(--sp-3); display: grid; gap: var(--sp-2); transform: rotate(1deg); border-color: var(--control-border);
-  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
-.sheet::after { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: var(--line); clip-path: polygon(0 0, 100% 100%, 0 100%); }
-.sheet-title { font-weight: 800; font-size: var(--fs-s); line-height: 1; color: var(--ink); }
+.sheet::after { content: ""; position: absolute; top: 0; right: 0; width: 14px; height: 14px; background: var(--line); clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.hero .who, .hero .lead { text-wrap: balance; }
+.sheet-title { direction: ltr; text-align: left; margin-left: -6px; font-weight: 800; font-size: 12px; line-height: 1; color: var(--ink); } /* ends before the folded corner */
 .sheet-row { display: flex; align-items: center; gap: var(--sp-2); }
 .sheet .bar { display: block; height: 6px; border-radius: var(--r-pill); background: var(--control-border); opacity: 0.55; flex: 0 0 22px; }
 .sheet .bar.wide { flex: 1 1 auto; }

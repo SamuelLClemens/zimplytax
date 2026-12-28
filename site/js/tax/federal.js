@@ -450,7 +450,8 @@ function form6251(L, s1a, x, figures, flags) {
   let credit = 0;
   if (ctx) {
     // The carryover for the minimum tax is its own amount, which the app does not ask: none is used.
-    const amt1116 = computeForm1116({ lines: { '11b': f['4'], '14': 0, '16': f['7'] } }, { ...ctx, carryover: 0 });
+    // Line 4 never held the senior deduction, so there is none to add back here: schedule1A is null on purpose.
+    const amt1116 = computeForm1116({ lines: { '11b': f['4'], '14': 0, '16': f['7'] }, schedule1A: null }, { ...ctx, carryover: 0 });
     credit = amt1116.credit;
     if (ctx.carryover > 0 && amt1116.lines['14'] < amt1116.lines['23'] && f['7'] - credit > f['10']) {
       addFlag(flags, 'AMT_NOT_COMPUTED_CARRYOVER');

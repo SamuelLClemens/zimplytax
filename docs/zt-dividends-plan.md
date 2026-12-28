@@ -17,9 +17,9 @@ Specification of the list and the cards: `docs/zt-other-income2-spec.md`. This p
 - None of the three was seen to work fully on the device. That is the reason to build, and it is a reading, not a proven gap.
 
 ## 3. Slices, one PR each, in this order
-**ZT-1116: the credit fix (a fault that is live now, found while planning).** First, because dividends use the same form.
-- Fault: for a person aged 65 or older, `js/tax/ftc.js` leaves the senior deduction inside Form 1116 lines 3a and 18.
-  The deduction must be taken out of both. Sources: the posted 2025 instructions (https://www.irs.gov/instructions/i1116, "New
+**ZT-1116: the credit fix (built 2026-12-28; owner: "Fix it now", form, relayed).** First, because dividends use the same form.
+- Fault: for a person aged 65 or older, `js/tax/ftc.js` left the senior deduction inside Form 1116 lines 3a and 18.
+  The fix takes it out of both. Sources: the posted 2025 instructions (https://www.irs.gov/instructions/i1116, "New
   legislation", lines 3b and 18), the 2026 draft (reminders, lines 3b and 18), and the law: 26 U.S.C. 904(b)(1) leaves out
   section 151 deductions, and the senior deduction is section 151(d)(5)(C). It does not depend on a draft.
 - Measured on 1,344 invented returns aged 65 or older: the credit of the winning way is wrong in 86 (too low in 85, too high
@@ -32,6 +32,14 @@ Specification of the list and the cards: `docs/zt-other-income2-spec.md`. This p
   schedule); the credit inside Form 6251 is unchanged, with a golden case at 65 that has minimum tax and a credit; a second
   calculation from the IRS papers agrees on at least three returns at 65, one of them where the best way changes; and every
   return under 65 is unchanged.
+- Result: a helper (Sonnet) worked out four returns at 65 from the IRS papers alone (cases s1 to s4 in `scripts/test_optimize.js`).
+  All 292 compared figures agree, and the best way changes in two. It opened no project file, but it could see commit titles that
+  name the fault. The general instructions are the 2025 editions. Unclear there: how lines 3a to 3e treat excluded income; it
+  followed the text of each line, as the app does.
+- Old and new engine on 16,200 invented returns: 6,480 under 65, none changed; 9,720 at 65 or older, the credit of the winning way
+  changes in 66 (59 up, 7 down), by 744 dollars at most, and the best way changes in 29.
+- No return found has both a senior deduction and a minimum tax to pay: the deduction is gone before that. The golden cases
+  s4 and s5 therefore check the credit inside Form 6251 (line 8) while the deduction is there. Case s5 has no second calculation.
 
 **ZT-1116-PDF: the 2026 paper.** The app ships the 2025 PDF; the 2026 form is posted ("Created 7/1/26", no draft mark). Swap the
 PDF and the map, read every field name from the real file, drop the flag `FORM_1116_2025_EDITION`. The fix above does not wait.
@@ -78,8 +86,8 @@ than needed, and relief on the Israeli side is not looked at. A stop here would 
 The result also says that a penalty for paying too little during the year (Form 2210) and payments for next year are not
 worked out: usually no tax is taken from dividends when they are paid.
 
-What this means in plain words: a person with single US shares gets the dividends worked out. Many people with funds still get a stop,
-because funds often fill boxes 2a, 5 or 7. **Question for the owner: is that enough for a first version?** It blocks ZT-DIV-3 only.
+In plain words: a person with single US shares gets the dividends worked out. Many people with funds still get a stop,
+because funds often fill boxes 2a, 5 or 7. The owner on this first version (form, 2026-12-28, relayed): "Yes, start small".
 
 ## 5. Figures and rules
 | Item | Value | State |
@@ -92,7 +100,7 @@ because funds often fill boxes 2a, 5 or 7. **Question for the owner: is that eno
 | Worksheet for Line 18 | 20 percent group x 0.4595; 15 percent group x 0.5946; 0 percent group in full | ESTIMATED: IRS draft only |
 | Its minimum tax version | x 0.1071, 0.2857, 0.4643 | ESTIMATED: IRS draft only |
 
-Every source with its address and date: `docs/zt-dividends-sources.md`. ESTIMATED items ship only as section 9 says. The 2025
+Every source with its address and date: `docs/zt-dividends-sources.md`. ESTIMATED items do not ship (section 9). The 2025
 instructions for Form 6251 (posted) print the same three minimum tax factors. Rules:
 - Line 16: the 25-line dividend worksheet. With the exclusion, the Foreign Earned Income Tax Worksheet runs it on line 3, and
   the "capital gain excess" lowers the lower-rate amount first when dividends are more than taxable income.
@@ -145,11 +153,12 @@ pay sees the same screens and the same numbers. Then the usual guards, browser p
 A person who can be claimed as a dependent keeps today's stop. There is no investment interest choice. The practice banner stays. No sentence tells a person what to do.
 
 ## 9. Open points
-1. Owner: is the first version of section 4 enough? Blocks ZT-DIV-3.
-2. Owner: may the cards name papers and forms? A legal check is for the internal contact, not for Claude. Blocks ZT-DIV-1 words.
+1. Closed 2026-12-28 (owner, form, relayed): "Yes, start small".
+2. Closed 2026-12-28 (owner, form, relayed): "Name the forms". The cards name papers and forms and give no advice. A legal check,
+   if wanted, goes to the internal contact.
 3. The 2026 instructions for Forms 1040, 1116, 6251 and 8960 are drafts. No slice that changes a number on a screen may rest on
    a draft alone. ZT-DIV-2 may be built on them, because no screen reaches it. ZT-DIV-3 ships after the final text was
-   compared, or with the ESTIMATED label if the owner says so.
+   compared. An ESTIMATED label for figures from a draft is not approved (CEO chat, 2026-12-28).
 4. UNKNOWN: which copy of the dividend worksheet a Form 2555 filer uses for the line 18 tests. When both copies give the same
    answer it does not matter; otherwise the app stops.
 5. Closed 2026-12-28: whether both credits need the same line 18 choice. The 2025 Form 6251 instructions do not say. The app

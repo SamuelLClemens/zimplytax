@@ -211,6 +211,9 @@ jobs:
       - name: How I got this number proof (ZT-TRACE)
         if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_trace.py site "$RUNNER_TEMP/proof-trace"
+      - name: What to bring to a professional proof (ZT-DIV-1)
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/verify_bring.py site "$RUNNER_TEMP/proof-bring"
       - name: Language proof (ZT-A9)
         if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_i18n.py site "$RUNNER_TEMP/proof-i18n"

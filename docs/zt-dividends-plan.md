@@ -1,7 +1,7 @@
-# ZT-DIV: help with other income, step 1 plus dividends (plan, not built)
+# ZT-DIV: help with other income, step 1 plus dividends (step 1 built, dividends not)
 
 Decided by the owner on 2026-12-28 (form in the CEO chat, relayed): "Step 1 plus dividends".
-Specification of the list and the cards: `docs/zt-other-income2-spec.md`. This page is the plan. No code exists yet.
+Specification of the list and the cards: `docs/zt-other-income2-spec.md`. This page is the plan. Built: ZT-1116 and ZT-DIV-1. No dividend figure exists yet.
 
 ## 1. The app today
 - Income it works out: W-2 pay and US bank interest. Israeli tax counts only on pay.
@@ -50,6 +50,11 @@ PDF and the map, read every field name from the real file, drop the flag `FORM_1
 - One printable page, "What to bring to a professional". English and Hebrew, 375 and 1440 px.
 - Every stop stays. An old save with "yes" keeps its stop and is asked the list once.
 - Done when: every engine figure is identical before and after, and an old save opens with nothing lost.
+- Go: the owner chose "Dividends, small" on a form in the CEO chat, 2026-12-28 (relayed). Branch `feat/zt-div-1`.
+- Built: question type `checks` (`js/lib/interview.js`), questions `otherIncomeKinds` and `spouseOtherIncomeKinds`, page `#/bring`
+  (`js/screens/bring.js`), a link to it in the red stop box. The page has no name and no amount.
+- Proof: `js/tax/` and `data/tax-2026.json` are untouched; `test_interview.js` section 7 (no kind changes the engine input or a
+  figure); `scripts/verify_bring.py` on the screen. Sources: last section of `docs/tax-rules-2026.md`.
 
 **ZT-DIV-2: the engine only.** No screen reaches it. Golden tests plus the second calculation of section 7.
 

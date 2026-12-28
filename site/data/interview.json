@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no, pptTest, notCustomPeriod, hasSpouseW2, someoneAbroad, bothAbroad; pptTest and notCustomPeriod take p: \"sp_\" for the spouse). The spouse's own questions use the same ids with the prefix sp_ and carry person and base. A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Words are plain on purpose.",
+  "notes": "The question graph. Questions are shown in order; showIf is a list of conditions that must ALL hold (op: is, isNot, in, gt, yes, no, pptTest, notCustomPeriod, hasSpouseW2, someoneAbroad, bothAbroad; pptTest and notCustomPeriod take p: \"sp_\" for the spouse). The spouse's own questions use the same ids with the prefix sp_ and carry person and base. A question with no showIf always shows. Field names feed js/lib/interview.js, which builds the optimizer input. Type checks is a list where more than one box can be ticked; it changes no figure. Words are plain on purpose.",
   "questions": [
     {
       "id": "status",
@@ -103,6 +103,51 @@
       ]
     },
     {
+      "id": "spouseOtherIncomeKinds",
+      "group": "me",
+      "type": "checks",
+      "options": [
+        {
+          "value": "dividends"
+        },
+        {
+          "value": "sales"
+        },
+        {
+          "value": "israeliFund"
+        },
+        {
+          "value": "rent"
+        },
+        {
+          "value": "business"
+        },
+        {
+          "value": "pension"
+        },
+        {
+          "value": "company"
+        },
+        {
+          "value": "other"
+        },
+        {
+          "value": "unsure"
+        }
+      ],
+      "showIf": [
+        {
+          "q": "status",
+          "op": "is",
+          "value": "mfj"
+        },
+        {
+          "q": "spouseOtherIncome",
+          "op": "yes"
+        }
+      ]
+    },
+    {
       "id": "canBeClaimedAsDependent",
       "page": "me",
       "prefill": false,
@@ -173,6 +218,46 @@
       "id": "otherIncome",
       "group": "pay",
       "type": "yesno"
+    },
+    {
+      "id": "otherIncomeKinds",
+      "group": "pay",
+      "type": "checks",
+      "options": [
+        {
+          "value": "dividends"
+        },
+        {
+          "value": "sales"
+        },
+        {
+          "value": "israeliFund"
+        },
+        {
+          "value": "rent"
+        },
+        {
+          "value": "business"
+        },
+        {
+          "value": "pension"
+        },
+        {
+          "value": "company"
+        },
+        {
+          "value": "other"
+        },
+        {
+          "value": "unsure"
+        }
+      ],
+      "showIf": [
+        {
+          "q": "otherIncome",
+          "op": "yes"
+        }
+      ]
     },
     {
       "id": "taxHomeForeign",

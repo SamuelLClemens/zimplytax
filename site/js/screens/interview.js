@@ -37,9 +37,11 @@ function settle(card) {
 function choiceOptions(q, current, sfx = "") {
   const opts = q.type === "yesno" ? [{ value: "yes", label: t("interview.yes") }, { value: "no", label: t("interview.no") }] : q.options;
   const cur = q.type === "yesno" ? (current === true ? "yes" : current === false ? "no" : undefined) : current;
+  const many = q.type === "checks";
+  const on = (v) => (many ? Array.isArray(cur) && cur.includes(v) : cur === v);
   return h("fieldset", { class: "choices", "aria-labelledby": "q-title" + sfx, "aria-describedby": "answer-error" + sfx }, opts.map((o, i) =>
     h("label", { class: "choice" },
-      h("input", { type: "radio", name: "answer" + sfx, value: o.value, checked: cur === o.value, "data-first": i === 0 ? "1" : null,
+      h("input", { type: many ? "checkbox" : "radio", name: "answer" + sfx, value: o.value, checked: on(o.value), "data-first": i === 0 ? "1" : null,
         onchange: (e) => settle(e.target.closest(".choice")) }),
       h("span", {}, o.label))));
 }
@@ -61,6 +63,10 @@ function buildInput(q, current, sfx = "", shared = false) {
     const el = choiceOptions(q, current, sfx);
     return { el, read: () => { const c = el.querySelector("input:checked"); return c ? c.value : undefined; },
       store: (raw) => (q.type === "yesno" ? raw === "yes" : raw) };
+  }
+  if (q.type === "checks") {
+    const el = choiceOptions(q, current, sfx);
+    return { el, read: () => [...el.querySelectorAll("input:checked")].map((x) => x.value), store: (raw) => raw };
   }
   if (q.type === "money" || q.type === "count") {
     const input = h("input", { class: "text-in", id: "answer" + sfx, name: "answer" + sfx, type: "text",
@@ -136,7 +142,7 @@ export async function interview(params) {
       r.error.textContent = "";
       if (r.m.type === "info") continue;
       const raw = r.field.read();
-      if (onlyTyped && (raw === "" || JSON.stringify(raw) === asShown[rows.indexOf(r)])) continue;
+      if (onlyTyped && (raw === "" || (r.m.type === "checks" && !raw.length) || JSON.stringify(raw) === asShown[rows.indexOf(r)])) continue;
       const msg = validate(r.m, raw, { ...getAnswers(), ...pending }, new Date().toISOString().slice(0, 10));
       if (msg) {
         r.error.textContent = msg;

@@ -1,7 +1,7 @@
 // Tests for the interview logic (slice T5): showIf, answer to optimizer input, validation, and a
 // full fictional run through the real optimizer. Fictional taxpayer only.
 // Run: `jsc -m scripts/test_interview.js` or `node scripts/test_interview.js` from the repo root.
-import { applyQuestionText, visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, pages, progress, effectiveTest, hasSpousePay } from '../site/js/lib/interview.js';
+import { applyQuestionText, visibleQuestions, firstUnanswered, toOptimizerInput, validate, parseAmount, fbarSummary, usDayCount, neighbour, pages, progress, effectiveTest, hasSpousePay, ticked, describeAnswer } from '../site/js/lib/interview.js';
 import { optimize } from '../site/js/tax/optimize.js';
 import { rangeDays } from '../site/js/lib/calendar.js';
 
@@ -235,6 +235,36 @@ function check(name, cond, detail) {
   const couple = { ...full, status: 'mfj', spouseAge65: false, spouseBlind: false, spouseHasW2: false, spouseOtherIncome: true, otherIncome: true };
   const both = optimize(toOptimizerInput(couple), figures).options[0].result.flags.map((f) => f.code);
   check('other income: a joint return with yes for both people shows both warnings', both.includes('OTHER_INCOME_NOT_COMPUTED') && both.includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'), both.join(' '));
+}
+
+// 7. ZT-DIV-1: the list of income kinds. It is asked only after a yes, and it never changes a figure.
+{
+  const kinds = ['dividends', 'sales', 'israeliFund', 'rent', 'business', 'pension', 'company', 'other', 'unsure'];
+  const list = graph.questions.find((x) => x.id === 'otherIncomeKinds');
+  const spouseList = graph.questions.find((x) => x.id === 'spouseOtherIncomeKinds');
+  check('income kinds: both lists hold the nine kinds in the same order', [list, spouseList].every((q) => q && q.type === 'checks' && q.options.map((o) => o.value).join() === kinds.join() && q.options.every((o) => o.label)));
+  check('income kinds: every kind has a card with papers and a form', kinds.every((k) => ['what', 'p1', 'form'].every((x) => has('bring.' + k + '.' + x))));
+  check('income kinds: asked right after a yes, never after a no or before an answer', ids({ otherIncome: true }).includes('otherIncomeKinds') && !ids({ otherIncome: false }).includes('otherIncomeKinds') && !ids({}).includes('otherIncomeKinds'));
+  const couple = { status: 'mfj', spouseOtherIncome: true, otherIncome: false };
+  check('income kinds: each person of a couple has an own list', ids(couple).includes('spouseOtherIncomeKinds') && !ids(couple).includes('otherIncomeKinds') && !ids({ ...couple, status: 'single' }).includes('spouseOtherIncomeKinds'));
+  const old = {
+    status: 'mfj', taxpayerAge65: false, taxpayerBlind: false, spouseAge65: false, spouseBlind: false, spouseHasW2: false, spouseOtherIncome: true, canBeClaimedAsDependent: false, qualifyingChildren: 0,
+    otherDependents: 0, wages: 120000, federalWithholding: 5000, socialSecurityTaxWithheld: 7440, medicareTaxWithheld: 1740, medicareWages: 120000, qualifiedTipsOrOvertime: false, taxableInterest: 0,
+    estimatedTaxPayments: 0, otherIncome: true, taxHomeForeign: true, citizenship: 'citizen', test: 'bfr', qualifyingDays: 365, usDays: [], travelDaysLost: 0, totalWorkdays: 250, usWorkdays: 0,
+    claimHousing: false, israeliTax: 9000, ftcCarryover: 0, accounts: [], foreignTrust: false, lastState: 'FL'
+  };
+  const before = JSON.stringify(old);
+  const open = visibleQuestions(graph, old).filter((q) => firstUnanswered({ questions: [q] }, old)).map((q) => q.id);
+  check('income kinds: an old save with yes is asked the lists once and nothing else', open.join() === 'spouseOtherIncomeKinds,otherIncomeKinds' && JSON.stringify(old) === before, open.join());
+  const now = { ...old, otherIncomeKinds: ['dividends', 'rent'], spouseOtherIncomeKinds: ['unsure'] };
+  check('income kinds: after both lists nothing is open', firstUnanswered(graph, now) === null);
+  check('income kinds: an empty list is refused and does not count as an answer', !!validate(list, [], {}) && !!validate(list, undefined, {}) && validate(list, ['rent'], {}) === null && firstUnanswered(graph, { ...now, otherIncomeKinds: [] }).id === 'otherIncomeKinds');
+  check('income kinds: an unknown or broken stored value is left out', ticked(list, { otherIncomeKinds: ['zzz', 'rent', 'dividends'] }).join() === 'dividends,rent' && ticked(list, { otherIncomeKinds: 'rent' }).length === 0 && ticked(list, {}).length === 0);
+  check('income kinds: the check screen names the ticked kinds', describeAnswer(list, now) === 'Dividends, Rent', describeAnswer(list, now));
+  const same = (a, b) => JSON.stringify(toOptimizerInput(a)) === JSON.stringify(toOptimizerInput(b)) && JSON.stringify(optimize(toOptimizerInput(a), figures)) === JSON.stringify(optimize(toOptimizerInput(b), figures));
+  check('income kinds: no kind changes the engine input or any figure', same(old, now) && kinds.every((k) => same(old, { ...old, otherIncomeKinds: [k], spouseOtherIncomeKinds: [k] })));
+  const flags = optimize(toOptimizerInput(now), figures).options[0].result.flags.map((f) => f.code);
+  check('income kinds: both stops stay after the lists are answered', flags.includes('OTHER_INCOME_NOT_COMPUTED') && flags.includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'));
 }
 
 out(failures === 0 ? 'ALL PASS' : failures + ' FAILED');

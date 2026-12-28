@@ -21,7 +21,7 @@ a { color: var(--primary); }
 
 .skip { position: absolute; inset-inline-start: -9999px; top: 0; }
 /* Parked far off the page, the link widens the printed page and cuts off the other side in right-to-left print. */
-@media print { .skip { display: none; } }
+@media print { .skip, .no-print, body:has(.bring) :is(.top, .foot, .update, .bring .link) { display: none; } .bring .panel { break-inside: avoid; } }
 .skip:focus { inset-inline-start: var(--sp-4); top: var(--sp-4); background: var(--bg-2); padding: var(--sp-2) var(--sp-3); z-index: 10; }
 
 .practice {
@@ -269,6 +269,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .choice input::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform 0.1s ease; }
 .choice input:checked { border-color: var(--primary); }
 .choice input:checked::before { transform: scale(1); }
+.choice input[type="checkbox"], .choice input[type="checkbox"]::before { border-radius: 6px; }
 @media (forced-colors: active) { .choice input { border-color: ButtonText; } .choice input::before { background: Highlight; } }
 .field { display: grid; gap: var(--sp-2); font-weight: 700; margin-bottom: var(--sp-3); }
 .text-in, .field input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--control-border); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }
@@ -358,7 +359,7 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 
 /* Save screen (T8) */
 .panel { background: var(--bg-2); border: 2px solid var(--line); border-radius: var(--r-m); padding: var(--sp-3) var(--sp-4) var(--sp-4); margin: var(--sp-4) 0; display: grid; gap: var(--sp-2); }
-.panel h2 { margin: var(--sp-2) 0 0; }
+.panel h2, .bring .panel > * { margin-block: var(--sp-2) 0; }
 .panel .btn { justify-self: start; }
 .panel input[type="file"] { padding: var(--sp-3) var(--sp-4); min-height: 56px; }
 .btn[hidden], .note[hidden] { display: none; }

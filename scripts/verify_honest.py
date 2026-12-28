@@ -89,7 +89,7 @@ ADD = next(k for k, v in WORDS["en"].items() if v == "Add these days")
 # PR 136 recheck. Typed as the interview stores them, so set straight into the answers.
 OWES = {"status": "single", "taxpayerAge65": False, "taxpayerBlind": False, "canBeClaimedAsDependent": False, "qualifyingChildren": 0,
         "otherDependents": 0, "wages": 200000, "federalWithholding": 0, "socialSecurityTaxWithheld": 11439, "medicareTaxWithheld": 2900,
-        "medicareWages": 200000, "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "otherIncome": True,
+        "medicareWages": 200000, "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "otherIncome": True, "otherIncomeKinds": ["dividends"],
         "taxHomeForeign": True, "citizenship": "citizen", "test": "bfr", "qualifyingDays": 365, "travelDaysLost": 0, "totalWorkdays": 250,
         "usWorkdays": 0, "claimHousing": False, "israeliTax": 0, "ftcCarryover": 0, "foreignTrust": False, "lastState": "other",
         "usDays": [], "accounts": []}

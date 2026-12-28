@@ -11,7 +11,8 @@ Merge state: read it from git and GitHub, not from this file.
 - Start page says what to bring | branch `feat/zt-ready`, merged in PR 145. Critic: 67, live page 63, target 85.
 - CI: a cancelled run now really stops (`!cancelled()` in place of `always()` on the proof steps).
 - ZT-1116: from age 65 the credit form leaves the senior deduction out of lines 3a and 18 | branch `feat/zt-1116-senior`.
-- Help with other income | decided ("Step 1 plus dividends", 2026-12-28, relayed), plan only | `docs/zt-dividends-plan.md`.
+- Help with other income | decided ("Step 1 plus dividends", 2026-12-28, relayed) | `docs/zt-dividends-plan.md`.
+- ZT-DIV-1: "yes" asks which kinds; one page lists the papers and forms to bring | branch `feat/zt-div-1`. It works out no dividend.
 
 ## Verified on this Mac
 - `verify_trace.py`: 106 of 106. The parts add up in all 4,071 ways, with the two new cases included.
@@ -22,6 +23,7 @@ Merge state: read it from git and GitHub, not from this file.
 - Form 1116 line 12 when only one spouse excludes: open for a tax professional.
 - The second calculation used the 2025 instructions for Forms 1116 and 6251.
 - Printing is not checked in a real print dialog; the downloaded IRS PDF files carry no warning (`docs/IDEAS.md`).
+- Dividends are still not worked out: the stop stays until ZT-DIV-2 and ZT-DIV-3 ship.
 - UNKNOWN: a real phone, Safari, Firefox, a screen reader, a native Hebrew reader.
 
 ## Open decisions (need the owner)
@@ -31,4 +33,4 @@ Merge state: read it from git and GitHub, not from this file.
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: ~/Claude Code/ZimplyTax. Start the branch from origin/main.
-> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. **Start no slice before the CEO chat says go (its message, 2026-12-28).** Then, from docs/zt-dividends-plan.md (section 3): ZT-1116-PDF, ZT-DIV-1, then the owner's phone test.
+> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. **Start no slice before the CEO chat says go (its message, 2026-12-28).** Then, from docs/zt-dividends-plan.md (section 3): ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3, then the owner's phone test.

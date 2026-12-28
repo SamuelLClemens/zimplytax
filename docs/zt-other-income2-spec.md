@@ -1,6 +1,7 @@
-# ZT-OTHER-INCOME2: help with other income (specification, not built)
+# ZT-OTHER-INCOME2: help with other income (decided, not built)
 
-Owner, 2026-12-25 (CEO form): the app should "know what to do with that and help them". No build before a yes on this page.
+Owner, 2026-12-25 (CEO form): the app should "know what to do with that and help them".
+**Decided 2026-12-28** (form in the CEO chat, relayed to this project): "Step 1 plus dividends". Plan: `docs/zt-dividends-plan.md`.
 Today: one yes or no question per person. "Yes" warns that the return is incomplete and asks for a professional.
 
 Every form name below is a pointer for the builder and is UNVERIFIED here: each rule needs its IRS source in
@@ -27,15 +28,14 @@ usually belongs to, and "I do not work this out yet" or the step that does.
 - "No" changes no figure. Both people of a couple get their own list.
 
 ## Step 2: dividends
-Small: the app already handles interest, Schedule B and passive Form 1116. Needs the qualified dividend rates and their
-effect on Forms 1116 and 6251, golden tests, and a second independent calculation as in ZT-CASES.
+Correction, 2026-12-28: this page said the app already handles passive Form 1116. It does not: `js/tax/ftc.js` works out
+the general category only, and Schedule B Part I (interest) only. The step is therefore larger than "small". The plan has
+the size, the figures and the stops.
 
 ## Step 3: shares sold
 Medium: purchase date, cost, sale and exchange rate per sale. Same proof as step 2.
 
-## Decision for the owner
-1. Step 1 only, then look again (recommended: it helps everybody who says "yes" and changes no tax figure).
-2. Steps 1 and 2.
-3. Leave the warning as it is.
+## Decision
+The owner chose steps 1 and 2 on 2026-12-28 (relayed). The recommendation had been step 1 only. Step 3 is not decided.
 
 Whether naming forms and papers needs a legal or professional check is a question for Omer Hanegbi or Omri Siri.

@@ -24,7 +24,7 @@ Started 2026-12-03. Tax year 2026 (returns filed in early 2027). Sourced figures
 - The owner prepares their own 2026 return with the app, with a second check (a tax person or another tool). A CPA or enrolled agent check comes later, nothing paid now; the practice banner stays.
 - Success: another family member finishes their own return without help.
 - Timing (later the same day): two projects work at once. Queue: Zimpost and be4now, then ArtMuz, then ZimplyTax.
-- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE shipped in PR 140, `docs/zt-trace-spec.md`. Start page: `docs/zt-start2-spec.md`. Other income: `docs/zt-other-income2-spec.md`, not built, waits for the owner.
+- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE shipped in PR 140, `docs/zt-trace-spec.md`. Start page: `docs/zt-start2-spec.md`. Other income: `docs/zt-dividends-plan.md`, decided 2026-12-28, not built.
 
 ## Goals
 1. One interview produces every federal form this user needs, filled in.
@@ -310,7 +310,7 @@ Items found in the sessions of this project and in the desk that this file lacke
 - Source bar of 10 per figure (owner, 2026-12-08): slice ZT-A5 (2026-12-09) counted publishers per figure in `docs/tax-rules-2026.md` section 10.1: 18 of 37 meet it, 19 are ESTIMATED. Open: Opus review of the counts, refresh `sourceStatus` and one source pointer in the JSON (needs a `site/` slice), second sources for the Israeli city limits and the Tax Table rule.
 - ZT-WORDS: approved plain-words texts must be put into `en.json` and `result.js` after the owner approves (slice ZT-A3).
 - Engine follow-ups from ZT-SPOUSE and ZT-12M: separate housing computation per spouse, spouse who is neither citizen nor green card holder, spouse picture button, spouse other income, per-spouse tips and overtime, trips outside 2026 for the presence test, constants G, backlog H (slice ZT-A15).
-- Form 8938 PDF and the final 2026 Form 1116 (G3) are open (slice ZT-A16, waits for the IRS).
+- Form 8938 PDF is open (ZT-A16). The 2026 Form 1116 is posted (seen 2026-12-28). **Live fault**: credit wrong for some people aged 65+; next slice ZT-1116, `docs/zt-dividends-plan.md` section 3.
 - Stale branches and 6 worktrees remain, deletion needs the owner (slice ZT-A10).
 - E2 `access-control-allow-origin: *` from Cloudflare Pages is still open (slice ZT-A11).
 
@@ -488,7 +488,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - **ZT-D4 follow-up, editorial headings** (idea, 2026-12-18): a self-hosted serif (EB Garamond, OFL, about 46 KB) for headings and the result amount, system sans for body text, with lining tabular figures; the result notices reduced to one tint; amounts in a right-hand column. Needs a dependency entry in `docs/dependencies.md` and the owner's choice. ZT-D4 shipped the calm register without a font.
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
-- **ZT-OTHER-INCOME** (PR 133): every filer is asked about their own other income; "yes" warns on the result and does not block printing. Owner answer (2026-12-25): the app should "know what to do with that and help them", not only warn. Next: at ZimplyTax's turn, a spec (which income types, what the app computes, what goes to a professional) to the CEO first; no build before.
+- **ZT-OTHER-INCOME** (PR 133): every filer is asked about their own other income; "yes" warns on the result and does not block printing. Owner answer (2026-12-25): the app should "know what to do with that and help them", not only warn. Owner, 2026-12-28 (relayed): "Step 1 plus dividends". Plan: `docs/zt-dividends-plan.md`; no code before its open points are closed.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
 - At 200% text on a phone the sticky Next button covers the amount field until the field gets focus (existing CSS, found 2026-12-22).
 - `/.well-known/security.txt` (contact address: owner).

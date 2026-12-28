@@ -16,14 +16,13 @@ Merge state: read it from git and GitHub, not from this file.
 ## Not done / known issues
 - Form 1116 line 12 when only one spouse excludes: open for a tax professional.
 - The second calculation used the 2025 instructions for Forms 1116 and 6251.
-- The Hebrew result page printed from headless Chrome was cut off at the left edge (2026-12-23, `docs/IDEAS.md`).
+- Printing is not checked in a real print dialog; the downloaded IRS PDF files carry no warning (`docs/IDEAS.md`).
 - UNKNOWN: a real phone, Safari, Firefox, a screen reader, a native Hebrew reader.
 
 ## Open decisions (need the owner)
 1. How far to help with other income (three choices in the specification).
 2. The phone test, about 10 minutes, one small step at a time.
 3. The old address (`docs/old-address.md`) and a native Hebrew reader.
-4. Should "yes" to other income also show on the forms screen and in the PDF?
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.

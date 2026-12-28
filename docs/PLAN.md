@@ -24,7 +24,7 @@ Started 2026-12-03. Tax year 2026 (returns filed in early 2027). Sourced figures
 - The owner prepares their own 2026 return with the app, with a second check (a tax person or another tool). A CPA or enrolled agent check comes later, nothing paid now; the practice banner stays.
 - Success: another family member finishes their own return without help.
 - Timing (later the same day): two projects work at once. Queue: Zimpost and be4now, then ArtMuz, then ZimplyTax.
-- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE shipped in PR 140, `docs/zt-trace-spec.md`. Start page: `docs/zt-start2-spec.md`. Other income: `docs/zt-other-income2-spec.md`, not built, waits for the owner.
+- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE shipped in PR 140, `docs/zt-trace-spec.md`. Start page: `docs/zt-start2-spec.md`. Other income: `docs/zt-dividends-plan.md`, decided 2026-12-28, not built.
 
 ## Goals
 1. One interview produces every federal form this user needs, filled in.
@@ -488,7 +488,7 @@ Scored again after these slices: `docs/AUDIT-2026-12-17-b.md`, 6.4 of 10, fun 7,
 - **ZT-D4 follow-up, editorial headings** (idea, 2026-12-18): a self-hosted serif (EB Garamond, OFL, about 46 KB) for headings and the result amount, system sans for body text, with lining tabular figures; the result notices reduced to one tint; amounts in a right-hand column. Needs a dependency entry in `docs/dependencies.md` and the owner's choice. ZT-D4 shipped the calm register without a font.
 - **ZT-SPEED-MEASURE** (C1 slow-phone figure is UNKNOWN): run `docs/audit-shots/2026-12-17/perf_driver.py OUT.json 5` with the machine load under 8, then open the site once on a real phone. Done when: median largest paint and blocking time are on record with the A/B noise figure, and the phone check is dated.
 - axe-core run on every screen and one VoiceOver pass (C2 is partly UNKNOWN). Needs a yes to download axe-core.
-- **ZT-OTHER-INCOME** (PR 133): every filer is asked about their own other income; "yes" warns on the result and does not block printing. Owner answer (2026-12-25): the app should "know what to do with that and help them", not only warn. Next: at ZimplyTax's turn, a spec (which income types, what the app computes, what goes to a professional) to the CEO first; no build before.
+- **ZT-OTHER-INCOME** (PR 133): every filer is asked about their own other income; "yes" warns on the result and does not block printing. Owner answer (2026-12-25): the app should "know what to do with that and help them", not only warn. Owner, 2026-12-28 (relayed): "Step 1 plus dividends". Plan: `docs/zt-dividends-plan.md`; no code before its open points are closed.
 - `og:image:width` 1200, `og:image:height` 630, `og:image:alt` in `site/index.html` (left over from `feat/p3-real-404`).
 - At 200% text on a phone the sticky Next button covers the amount field until the field gets focus (existing CSS, found 2026-12-22).
 - `/.well-known/security.txt` (contact address: owner).

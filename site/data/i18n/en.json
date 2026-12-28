@@ -792,7 +792,7 @@
   "trace.part.benefit": "Part of that credit you cannot get (Schedule 3-A)",
   "trace.part.paid": "Payments and money credited to you",
   "trace.part.totalTax": "All the tax I counted",
-  "trace.note.stop": "The sum stops at $0. It cannot go below that.",
+  "trace.note.stop": "The sum stops at zero. It cannot go below that.",
   "trace.note.noTaxable": "No income is left to tax.",
   "trace.note.rates": "The 2026 tax rates turn {amount} of taxed income into this income tax.",
   "trace.note.above": "The pay you left out still counts for the rate. So the {amount} that is taxed starts at the rates that come after that pay."

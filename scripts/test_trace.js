@@ -68,7 +68,16 @@ function examine(name, o) {
   const last = steps[steps.length - 1];
   const taxShown = (by.total || by.credits || by.tax).total;
   const part = (key) => Math.abs((last.parts.find((p) => p.key === key) || { amount: 0 }).amount);
-  if (part('totalTax') !== taxShown) fail('the last step uses a tax that no row shows: ' + part('totalTax') + ', shown ' + taxShown);
+  // The tax in the last step has the same amount and the same name as the row above that shows it.
+  const taxRow = by.total || by.credits || by.tax;
+  const taxPart = last.parts.find((p) => p.line === '24c');
+  if (Math.abs(taxPart ? taxPart.amount : 0) !== taxShown) fail('the last step uses a tax that no row shows, shown ' + taxShown);
+  if (taxPart) for (const lang of ['en', 'he']) {
+    if (words[lang]['trace.part.' + taxPart.key] !== words[lang]['trace.step.' + taxRow.id]) fail('the last step calls the tax ' + taxPart.key + ', its row is ' + taxRow.id + ' (' + lang + ')');
+  }
+  // Two Forms 2555, each in whole dollars, can add up to $1 more than the joint line: the trace must say so.
+  const forms = o.form2555 && o.spouseForm2555 ? o.form2555.excludedForeignEarnedIncome + o.spouseForm2555.excludedForeignEarnedIncome : -L['8'];
+  if ((forms + L['8'] === 1) !== by.income.notes.some((x) => x.key === 'twoForms')) fail('the $1 between two Forms 2555');
   if (part('paid') !== by.paid.total) fail('the last step uses payments that no row shows');
   if (last.total !== Math.abs(o.net)) fail('the last total is not the headline');
   if ((last.id === 'back') !== (o.net >= 0)) fail('the last step has the wrong direction');
@@ -93,6 +102,15 @@ for (const interest of [0, 26000]) for (const kids of [0, 2]) for (const israeli
   for (const o of optimize({ ret, feie, israeliTax, ftcCarryover: 0 }, figures).options) if (o.available) examine('grid ' + [filingStatus, wages, interest, kids, israeliTax, extra], o);
 }
 
+// A couple whose pay has cents: 60,000.50 and 50,000.50 round to 60,001 and 50,001, the joint pay is 110,001.
+{
+  const work = { taxHomeForeign: true, test: 'bfr', qualifyingDays: 365, totalWorkdays: 250, foreignWorkdays: 250 };
+  const both = optimize({ ret: { filingStatus: 'mfj', wages: 110001, federalWithholding: 0 }, youWages: 60000.5, feie: work, israeliTax: 0, ftcCarryover: 0,
+    spouse: { wages: 50000.5, feie: work, israeliTax: 0 } }, figures).options.find((o) => o.id === 'YS');
+  check('the couple with cents: two forms add up to $1 more than line 8', both.form2555.excludedForeignEarnedIncome + both.spouseForm2555.excludedForeignEarnedIncome + both.result.lines['8'] === 1);
+  examine('couple with cents', both);
+}
+
 // Alternative minimum tax on line 17: no answer in the grid reaches it, so this is the hand-checked "tax due" return of
 // test_engine.js (credit for the minimum tax lower than the regular one), given to the trace as a credit way.
 {
@@ -106,8 +124,8 @@ check('the parts add up in all ' + ways + ' ways (' + n + ' mixes)', !bad.length
 
 // The sums above prove nothing about a branch that never ran.
 const MUST = ['wages', 'interest', 'excluded', 'income', 'standard', 'senior', 'rates', 'amt', 'tax', 'children', 'foreign', 'afterCredits', 'medicare',
-  'niit', 'withheld', 'medicareWithheld', 'estimated', 'refundable', 'benefit', 'paid', 'totalTax'].map((k) => 'part: ' + k)
-  .concat(['noTaxable', 'rates', 'above', 'stop'].map((k) => 'note: ' + k), ['stop at 0: taxable', 'end: back', 'end: owe'],
+  'niit', 'withheld', 'medicareWithheld', 'estimated', 'refundable', 'benefit', 'paid', 'totalTax', 'afterCreditsOnly'].map((k) => 'part: ' + k)
+  .concat(['noTaxable', 'rates', 'above', 'stop', 'twoForms'].map((k) => 'note: ' + k), ['stop at 0: taxable', 'end: back', 'end: owe'],
     ['A', 'B', 'C', 'Y', 'S', 'YS'].map((k) => 'way: ' + k));
 const never = MUST.filter((m) => !seen.has(m));
 check('every part, note and way was reached', !never.length, 'never reached: ' + never.join(', '));

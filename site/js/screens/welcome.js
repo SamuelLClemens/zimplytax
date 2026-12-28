@@ -26,15 +26,15 @@ function sheet() {
       h("div", { class: "sheet-sign" }, h("span", { class: "bar short" }))));
 }
 
-// One fact: a small drawn check mark (decorative) and the words.
-function fact(key) {
+// One fact: a small drawn check mark (decorative) and the words. The words lead to the screen that explains them.
+function fact(key, href) {
   const mark = svg("svg", { class: "fact-tick", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
     svg("path", { d: "M4 12.5 L9.5 18 L20 6", fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
-  return h("span", { class: "fact" }, mark, t(key));
+  return h("a", { class: "fact", href }, mark, t(key));
 }
 
 function facts() {
-  return h("p", { class: "facts" }, fact("welcome.fact2"));
+  return h("p", { class: "facts" }, fact("welcome.fact2", "#/privacy"));
 }
 
 // A saved return exists on this device (locked): offer to go on where the person stopped. Reading only whether a save

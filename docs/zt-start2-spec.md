@@ -11,7 +11,13 @@ Source: comparison of 2026-12-23 (HQ) and `docs/IDEAS.md` item 3. The start page
 | A form drawn with grey bars only | The same form with its number, 1040 | It is recognisably the US form |
 
 The first version had 78 words on the first phone screen; `verify_return` allows 60. The words were cut, the limit was not
-changed. A fresh critic scored that version 70 (speed not proven); the last three rows of the table answer that critique. The privacy link left because the footer has the same link.
+changed. A fresh critic scored that version 70 (speed not proven); the last three rows of the table answer that critique. "Stays on your device." is itself the link
+to the privacy screen, because two critics missed a visible one.
+
+A second fresh critic scored the shorter version 64 (target 85, not reached): it could not check keyboard, screen reader,
+motion or CI, and it counted a slow first load. That load was as slow on the version before (first paint 6.6 s before, 6.3 s
+after, on a heavily loaded Mac), so the page did not get slower; its true speed on a phone is unknown. Two blind critics who
+saw both versions side by side, in opposite order, preferred this one. Open idea: say before the button what to have ready.
 
 Done when
 1. The headline names the task in English and Hebrew, one filled button, 60 words or fewer on the first phone screen.

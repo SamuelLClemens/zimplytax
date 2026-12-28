@@ -7,6 +7,7 @@ Merge state: read it from git and GitHub, not from this file.
 - Two family cases (US pay, living in Israel) | PR 141 | tests only. The app agrees with a second, separate calculation.
 - A couple's pay with cents gave -$1 of income; fixed with a test (ZT-CENTS) | PR 143, also inside PR 142.
 - Start page, second round | PR 142 | `docs/zt-start2-spec.md`.
+- Clearer words in "How I got this number", and a privacy link on the start page | branch `feat/zt-trace-words`, after PR 142.
 - CI: a cancelled run now really stops (`!cancelled()` in place of `always()` on the proof steps).
 - Help with other income | specification only | `docs/zt-other-income2-spec.md`.
 

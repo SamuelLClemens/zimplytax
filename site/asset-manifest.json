@@ -1,9 +1,9 @@
 {
- "version": "76d1172175",
+ "version": "fd8a7bff60",
  "files": {
   "index.html": "b8b1e06e95fa68f2f2bc976584b6a144c4900beaa372df923a1f70897906827a",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
-  "css/app.css": "1ad2ad179f33927e3986283e00788a5861ad312efb52b8e38152d166c988c733",
+  "css/app.css": "ac4185f342430b3ae8ce9d1e844037657ed701fedfd51ebfc63d4ee00dc1ef6f",
   "css/tokens.css": "21749e7bb290974b5c383fdbd1a75c57f85bacc6a7bd4fd801c429fcb685a92d",
   "js/app.js": "26f097decd54f8191f5a1d050e5891e1c3f495b771239e24904935a00339b66b",
   "js/forms/f2555-text.js": "765eb2a86a1bedba006cde14b300925bcec2aa232c4869b0fc93cfc46cb5899f",
@@ -47,7 +47,7 @@
   "js/screens/review.js": "d5498f97179c28f0eb7d6e3a95aaace185c71723dfd830d19474239abc90f8e1",
   "js/screens/save.js": "130850829411832103b48efbc9d5c2071b0e789e4448db59b0f40583e991a447",
   "js/screens/w2.js": "fe54f3ed29d4a4c7c2b87e65ac44a75d65bd9de4c805703e928f869b42378197",
-  "js/screens/welcome.js": "5c40853d98a49925fd871bb8d193e7ab5ce9e9b1486b3e7ba17b5f27c41d1948",
+  "js/screens/welcome.js": "ebe8ec3f1d68e2976fdb5be1fd73f738fe6372e4a5f3ba77f5a53daa4156a3ce",
   "js/tax/federal.js": "2e897a537581c5d5e17664fe2058ad0b84080ac4c47a05098381cfdca3e706a5",
   "js/tax/feie.js": "3251b60802847bf39438ca5f43e17b41136fd931a1ea7cc2fbda4d85000da5fe",
   "js/tax/form8938.js": "31c9a2ca3b05967e7238c3e71dd35f329c1f2650ae763a106028d7cf4011489e",

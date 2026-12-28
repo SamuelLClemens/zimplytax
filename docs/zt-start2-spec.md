@@ -20,6 +20,8 @@ after, on a heavily loaded Mac), so the page did not get slower; its true speed 
 saw both versions side by side, in opposite order, preferred this one. Built after that (`feat/zt-ready`): the
 line above the button names what to have ready (the W-2, days in the US, Israeli tax), taken from the questions of the
 interview. The greeting left the page to pay for the words (limit 60).
+A third critic, who did not know which was which, scored it 67 and the live page 63: better, and still below 85. Its note
+that "US days, Israeli tax" is cryptic is fixed. Open: "Americans" may lose green card holders, and no line says "sign and mail".
 
 Done when
 1. The headline names the task in English and Hebrew, one filled button, 60 words or fewer on the first phone screen.

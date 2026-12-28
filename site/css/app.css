@@ -436,3 +436,18 @@ html.wait-words [data-i18n] { visibility: hidden; } /* js/lang.js: Hebrew page w
 .idle-cover { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow-y: auto; background: var(--bg); padding: var(--sp-4); padding-top: max(var(--sp-4), env(safe-area-inset-top)); padding-bottom: max(var(--sp-4), env(safe-area-inset-bottom)); }
 .idle-box { width: 100%; max-width: 32rem; }
 .idle-box h1 { margin-top: 0; }
+
+/* How I got this number (ZT-TRACE): one closed line under the best way, then one line per total. */
+.trace { max-width: 44rem; margin: var(--sp-3) 0 var(--sp-4); border: 1px solid var(--control-border); border-radius: var(--r-m); background: var(--bg-2); padding: 0 var(--sp-4); }
+.trace summary { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding: var(--sp-2) 0; cursor: pointer; list-style: none; font-weight: 700; }
+.trace summary::-webkit-details-marker { display: none; }
+.trace summary::before { content: "+"; content: "+" / ""; flex: none; width: 1em; text-align: center; color: var(--ink-soft); }
+.trace details[open] > summary::before, .trace[open] > summary::before { content: "\2212"; content: "\2212" / ""; }
+.trace-steps, .trace-parts { list-style: none; margin: 0; padding: 0; }
+.trace-steps > li { border-top: 1px solid var(--line); }
+.trace-parts li { display: flex; gap: var(--sp-3); padding: var(--sp-1) 0; }
+.trace-step > :not(summary) { margin-inline-start: calc(1em + var(--sp-3)); }
+.trace-step > p, .trace-line { color: var(--ink-soft); font-size: var(--fs-s); }
+.trace-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.trace-amt { flex: none; font-variant-numeric: tabular-nums lining-nums; }
+@media print { .trace:not([open]) { display: none; } }

@@ -7,6 +7,7 @@ import { failed } from "./failed.js";
 import { optimize, lacksAmt } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
 import { findingsFor, findingBoxes } from "../lib/checklist.js";
+import { traceBox } from "../lib/trace.js";
 import { buildIcs } from "../lib/ics.js";
 import { money, optionLabel, optionReason, explainText } from "../lib/engine-text.js";
 
@@ -84,6 +85,7 @@ export async function result() {
     headline(win),
     findingBoxes(found, graph, ["total"]),
     h("p", { class: "lead best-way" }, t("result.bestWay", { label: optionLabel(win) })),
+    traceBox(win, found.some((f) => f.box === "stop" || f.box === "total")),
     h("div", { class: "cols" },
     h("div", { class: "col" },
     h("p", { class: "practice-note" }, t("result.practice")),

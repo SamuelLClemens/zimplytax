@@ -17,6 +17,8 @@ Merge state: read it from git and GitHub, not from this file.
 - All guards, and the engine, case and form tests.
 
 ## Not done / known issues
+- **Live fault, found 2026-12-28:** aged 65 or older, the credit form keeps the senior deduction in lines 3a and 18. Wrong credit in
+  86 of 1,344 invented returns (641 dollars at most, almost always too low). Next slice: ZT-1116.
 - Form 1116 line 12 when only one spouse excludes: open for a tax professional.
 - The second calculation used the 2025 instructions for Forms 1116 and 6251.
 - Printing is not checked in a real print dialog; the downloaded IRS PDF files carry no warning (`docs/IDEAS.md`).
@@ -30,4 +32,4 @@ Merge state: read it from git and GitHub, not from this file.
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: ~/Claude Code/ZimplyTax. Start the branch from origin/main.
-> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. Next: slice ZT-DIV-1 of docs/zt-dividends-plan.md, then the owner's phone test.
+> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. Next: slice ZT-1116 of docs/zt-dividends-plan.md (section 3), then ZT-DIV-1, then the owner's phone test.

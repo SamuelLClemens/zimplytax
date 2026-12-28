@@ -24,7 +24,7 @@ Started 2026-12-03. Tax year 2026 (returns filed in early 2027). Sourced figures
 - The owner prepares their own 2026 return with the app, with a second check (a tax person or another tool). A CPA or enrolled agent check comes later, nothing paid now; the practice banner stays.
 - Success: another family member finishes their own return without help.
 - Timing (later the same day): two projects work at once. Queue: Zimpost and be4now, then ArtMuz, then ZimplyTax.
-- Follow-ups from the PR 136 recheck: (a) a "Best for you" option that leaves out the alternative minimum tax can still win, shown only with its stop warning; the option cards should say what is missing. (b) Zero pay gets no options warning (found by reading the code, not run). (c) On a phone, the forms page "you owe" sits far below the warning.
+- The three PR 136 recheck follow-ups shipped in PR 139 (2026-12-25). ZT-TRACE shipped (`docs/zt-trace-spec.md`): `lib/trace.js`, `test_trace.js`, `verify_trace.py`.
 
 ## Goals
 1. One interview produces every federal form this user needs, filled in.

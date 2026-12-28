@@ -25,7 +25,9 @@ function need(v, name) {
 }
 
 // ret: a computeReturn result built WITHOUT the foreign tax credit (its line 16 tax
-//   and line 11b do not depend on the credit).
+//   and line 11b do not depend on the credit). Its schedule1A holds the senior deduction (line 43), or is null.
+//   That deduction is part of line 14 but stays out of lines 3a and 18: 26 U.S.C. 904(b)(1) leaves out section
+//   151 deductions, and it is one (151(d)(5)(C)). Sources: docs/zt-dividends-sources.md.
 // ctx: { foreignWages (gross, before any exclusion), excluded (Form 2555 line 45, 0 if none),
 //   grossIncomeAllSources (wages plus interest, before any exclusion),
 //   foreignTax (taxes paid or accrued to Israel, US dollars, on the foreign wages),
@@ -40,12 +42,13 @@ export function computeForm1116(ret, ctx) {
   const grossAll = need(ctx.grossIncomeAllSources, 'grossIncomeAllSources');
   const tax = need(ctx.foreignTax, 'foreignTax');
   const flags = [{ code: 'FORM_1116_2025_EDITION', level: 'info' }];
+  const senior = need(ret.schedule1A ? ret.schedule1A['43'] : 0, 'seniorDeduction');
   if (excluded > foreignWages) throw new RangeError('excluded cannot be more than foreignWages');
 
   // Part I
   L['1a'] = foreignWages - excluded;
   L['2'] = need(ctx.definitelyRelatedExpenses, 'definitelyRelatedExpenses');
-  L['3a'] = ret.lines['14'];
+  L['3a'] = ret.lines['14'] - senior;
   L['3b'] = 0;
   L['3c'] = L['3a'] + L['3b'];
   L['3d'] = foreignWages; // includes income excluded on Form 2555 (instructions, line 3d)
@@ -73,7 +76,7 @@ export function computeForm1116(ret, ctx) {
   L['15'] = L['7'];
   L['16'] = 0;
   L['17'] = L['15'] + L['16'];
-  L['18'] = ret.lines['11b'] - ret.lines['14'];
+  L['18'] = ret.lines['11b'] - ret.lines['14'] + senior;
   if (L['17'] <= 0 || L['18'] <= 0) L['19'] = 0;
   else L['19'] = Math.min(1, fourPlaces(L['17'] / L['18']));
   L['20'] = ret.lines['16'];

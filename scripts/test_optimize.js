@@ -223,6 +223,52 @@ for (const c of CASES) {
   report('Form 6251 through the optimizer', problems);
 }
 
+// ZT-1116: the senior deduction (Schedule 1-A line 43) stays out of Form 1116 lines 3a and 18 (26 U.S.C. 904(b)(1) and
+// 151(d)(5)(C); Form 1116 instructions, lines 3b and 18). Standard deduction at 65: single 18,150, joint 33,850 (one person).
+{
+  const problems = [];
+  const run = (status, wages, interest, tax, foreignWorkdays = 260) => optimize({ ret: { filingStatus: status, wages, taxableInterest: interest,
+    federalWithholding: 0, taxpayerAge65: true }, feie: { ...FEIE, foreignWorkdays }, israeliTax: tax, ftcCarryover: 0 }, figures);
+  const way = (r, id) => r.options.find((o) => o.id === id);
+  const want = (name, got, lines) => { for (const [k, v] of Object.entries(lines)) if (!got || got[k] !== v) problems.push(name + ' ' + k + ': ' + (got && got[k]) + ' not ' + v); };
+  // s1 single, 160,000 and interest 10,000, Israeli tax 20,000. Senior 6,000 - 6% x (170,000 - 75,000) = 300. Way C: 11b 37,100, 14 18,450,
+  // 16 4,476. 1a 27,100; 3a 18,150; 3f 0.9412; 3g 17,083; 7 10,017; 12 16,613; 14 3,387; 18 = 37,100 - 18,150 = 18,950; 19 0.5286; 21 2,366.
+  const s1 = run('single', 160000, 10000, 20000);
+  want('s1', s1, { winner: 'C' });
+  want('s1 C', way(s1, 'C'), { credit: 2366, net: -2110 });
+  want('s1 C 1116', way(s1, 'C').form1116.lines, { '3a': 18150, '3b': 0, '3g': 17083, '7': 10017, '12': 16613, '14': 3387, '18': 18950, '19': 0.5286, '21': 2366 });
+  want('s1 C 1040', way(s1, 'C').result.lines, { '13a': 300, '14': 18450, '15': 18650, '16': 4476 });
+  // s2 single, 150,000 and 10,000, tax 5,000: the best way changes from A to C. Senior 900. 7 = 17,100 - 17,016 = 84; 18 = 27,100 - 18,150 = 8,950;
+  // 19 0.0094; 21 = 1,932 x 0.0094 = 18. With 900 left in, line 7 was below zero and the credit 0.
+  const s2 = run('single', 150000, 10000, 5000);
+  want('s2', s2, { winner: 'C' });
+  want('s2 A', way(s2, 'A'), { net: -1932 });
+  want('s2 C', way(s2, 'C'), { credit: 18, net: -1914 });
+  want('s2 C 1116', way(s2, 'C').form1116.lines, { '3a': 18150, '7': 84, '18': 8950, '19': 0.0094 });
+  // s3 joint, one person 65, 180,000 with 26 of 260 days in the US, interest 20,000, tax 5,000: A to C again. Senior 6,000 - 6% x 50,000 = 3,000.
+  // 1a = 162,000 - 132,900 = 29,100; 3g = 33,850 x 0.81 = 27,419; 7 1,681; 18 = 67,100 - 33,850 = 33,250; 19 0.0506; 21 = 6,655 x 0.0506 = 337.
+  const s3 = run('mfj', 180000, 20000, 5000, 234);
+  want('s3', s3, { winner: 'C' });
+  want('s3 A', way(s3, 'A'), { net: -6655 });
+  want('s3 C', way(s3, 'C'), { credit: 337, net: -6318 });
+  want('s3 C 1116', way(s3, 'C').form1116.lines, { '3a': 33850, '3g': 27419, '7': 1681, '14': 898, '18': 33250 });
+  // s4 single, 120,000 and 30,000, tax 40,000, way B: Form 6251 works out its own credit beside a senior deduction of 1,500. Line 4 = 150,000
+  // never held that deduction, so nothing is added back: line 7 = 59,900 x 26% = 15,574; line 8 = 15,574 x 120,000 / 150,000 = 12,459.
+  const s4 = run('single', 120000, 30000, 40000);
+  want('s4 B 1116', way(s4, 'B').form1116.lines, { '3a': 18150, '3g': 14520, '7': 105480, '18': 131850, '19': 0.8, '21': 19106 });
+  want('s4 B 6251', way(s4, 'B').result.form6251, { '4': 150000, '7': 15574, '8': 12459, '10': 4776, '11': 0 });
+  want('s4 B 1040', way(s4, 'B').result.lines, { '13a': 1500, '16': 23882, '24c': 4776 });
+  // s5 joint, both 65, 160,000 with 200 of 260 days abroad, interest 40,000, tax 40,000, 60 qualifying days, way C: the case that shows a second
+  // add-back in Form 6251 (without an exclusion it cancels out). Excluded 132,900 x 0.164 = 21,796; senior 2 x (6,000 - 6% x 50,000) = 6,000.
+  // Line 4 = 200,000 - 21,796 = 178,204; line 7 = (178,204 - 140,200) x 26% = 9,881; ratio (123,077 - 21,796) / 178,204 = 0.5683;
+  // line 8 = 5,615 (5,631 with the 6,000 added a second time).
+  const s5 = optimize({ ret: { filingStatus: 'mfj', wages: 160000, taxableInterest: 40000, federalWithholding: 0, taxpayerAge65: true, spouseAge65: true,
+    spouseValidSsn: true }, feie: { ...FEIE, qualifyingDays: 60, foreignWorkdays: 200 }, israeliTax: 40000, ftcCarryover: 0 }, figures);
+  want('s5 C 1040', way(s5, 'C').result.lines, { '11b': 178204, '13a': 6000 });
+  want('s5 C 6251', way(s5, 'C').result.form6251, { '4': 178204, '7': 9881, '8': 5615, '11': 0 });
+  report('age 65: the senior deduction stays out of Form 1116, and out of the credit in Form 6251', problems);
+}
+
 // Checker finding 2: two ways give the same total, one of them without the alternative minimum tax figure
 // (a carryover the app cannot work for Form 6251). The complete one is recommended.
 {

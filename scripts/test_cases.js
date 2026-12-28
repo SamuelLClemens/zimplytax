@@ -1,4 +1,4 @@
-// ZT-CASES: ten invented people, from the stored answers to the lines on the printed forms.
+// ZT-CASES: twelve invented people, from the stored answers to the lines on the printed forms.
 // answers -> toOptimizerInput -> optimize -> selectForms. The expected figures in fixtures/cases.json
 // come from a second calculation made from the IRS forms alone (docs/zt-cases-spec.md).
 // Run: `node scripts/test_cases.js` or `jsc -m scripts/test_cases.js` from the repo root.
@@ -34,7 +34,7 @@ function check(name, cond, detail) {
 // What a person could have typed for a stored value.
 const typed = (v) => (typeof v === 'boolean' ? (v ? 'yes' : 'no') : Array.isArray(v) ? v : String(v));
 
-check('there are ten people', people.length === 10, String(people.length));
+check('there are twelve people', people.length === 12, String(people.length));
 
 for (const p of people) {
   const a = p.answers;

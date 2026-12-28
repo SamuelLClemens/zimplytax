@@ -1,0 +1,41 @@
+# ZT-OTHER-INCOME2: help with other income (specification, not built)
+
+Owner, 2026-12-25 (CEO form): the app should "know what to do with that and help them". No build before a yes on this page.
+Today: one yes or no question per person. "Yes" warns that the return is incomplete and asks for a professional.
+
+Every form name below is a pointer for the builder and is UNVERIFIED here: each rule needs its IRS source in
+`docs/tax-rules-2026.md`, and each figure three agreeing sources, before it ships.
+
+## Step 1: say which kind, and what to do (no tax figure)
+"Yes" opens one list with check boxes. Each kind gets one plain card: what it is, which papers to collect, which form it
+usually belongs to, and "I do not work this out yet" or the step that does.
+
+| Kind | Form to name | Later step |
+|---|---|---|
+| Dividends | Schedule B, part II | 2 |
+| Shares or funds sold | Form 8949, Schedule D | 3 |
+| Israeli mutual fund or ETF | Form 8621 | Professional only |
+| Rent | Schedule E | Professional first |
+| Own business or freelance | Schedule C, Schedule SE | Professional first |
+| Pension or National Insurance | Form 1040, treaty article | Professional first |
+| Share of a company or partnership | Form 5471 or 8865 | Professional only |
+| I am not sure | none | Card with questions to ask |
+
+- The warning, and the stops for Forms 6251 and 8960, stay until every kind the person ticked is worked out.
+- The cards print as one page, "What to bring to a professional". Nothing leaves the device.
+- Old saves: a stored "yes" stays "yes" and asks the new list once. Nothing typed is lost.
+- "No" changes no figure. Both people of a couple get their own list.
+
+## Step 2: dividends
+Small: the app already handles interest, Schedule B and passive Form 1116. Needs the qualified dividend rates and their
+effect on Forms 1116 and 6251, golden tests, and a second independent calculation as in ZT-CASES.
+
+## Step 3: shares sold
+Medium: purchase date, cost, sale and exchange rate per sale. Same proof as step 2.
+
+## Decision for the owner
+1. Step 1 only, then look again (recommended: it helps everybody who says "yes" and changes no tax figure).
+2. Steps 1 and 2.
+3. Leave the warning as it is.
+
+Whether naming forms and papers needs a legal or professional check is a question for Omer Hanegbi or Omri Siri.

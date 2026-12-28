@@ -33,10 +33,10 @@ function fact(key) {
   return h("span", { class: "fact" }, mark, t(key));
 }
 
-// The three facts: a check mark each (the lead already says the questions are easy), stacked on a phone and in one row from 600 px.
+// Two facts, a check mark each, stacked on a phone and in one row from 600 px.
 function facts() {
   return h("p", { class: "facts" },
-    fact("welcome.fact2"), fact("welcome.fact3"), fact("welcome.fact4"));
+    fact("welcome.fact2"), fact("welcome.fact4"));
 }
 
 // A saved return exists on this device (locked): offer to go on where the person stopped. Reading only whether a save
@@ -63,7 +63,5 @@ export function welcome() {
           facts(),
           h("a", { class: "link", href: "#/save" }, t("welcome.saved")))),
       h("div", { class: "hero-art" }, guide("happy", 200, "bob"), sheet())),
-    h("p", { class: "who" }, t("welcome.who")),
-    h("div", { class: "actions" },
-      h("a", { class: "link", href: "#/privacy" }, t("welcome.privacy"))));
+    h("p", { class: "who" }, t("welcome.who")));
 }

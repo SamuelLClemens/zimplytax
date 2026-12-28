@@ -5,9 +5,11 @@ Source: comparison of 2026-12-23 (HQ) and `docs/IDEAS.md` item 3. The start page
 | Before | After | Why |
 |---|---|---|
 | Headline "Hi, I'm Zimberly!" | "Fill in your US tax return, from Israel"; the greeting is a small line above it | A first visitor reads what the app does |
-| Two facts | A third: "I stop when I see a case I cannot do." | Says the limit before the first question |
+| Two facts and a privacy link | "Stays on your device." and "I tell you what I cannot do."; printing and signing moved into the line under the headline | Says the limit before the first question |
+| "Made for Americans who live in Israel and get a W-2 from a US job." | "For Americans in Israel with a W-2 from a US job." | Fewer words |
 
-"When I see" is on purpose: the app cannot know about a case that nobody tells it.
+The first version had 78 words on the first phone screen; `verify_return` allows 60. The words were cut, the limit was not
+changed. The privacy link left because the footer has the same link.
 
 Done when
 1. The headline names the task in English and Hebrew, one filled button, 60 words or fewer on the first phone screen.

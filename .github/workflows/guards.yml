@@ -29,92 +29,92 @@ jobs:
       - name: Guards
         run: python3 scripts/check.py
       - name: Contrast guard (tokens, light and dark)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/test_contrast.py
       - name: Form map check (every mapped field exists in the real PDF)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 scripts/check_form_maps.py
       - name: Form map check fails on a broken map
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 scripts/test_form_maps_check.py
       - name: Engine golden tests
-        if: ${{ always() && hashFiles('scripts/test_engine.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_engine.js') != '' }}
         run: node scripts/test_engine.js
       - name: Form 2555 golden tests
-        if: ${{ always() && hashFiles('scripts/test_feie.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_feie.js') != '' }}
         run: node scripts/test_feie.js
       - name: Optimizer golden tests
-        if: ${{ always() && hashFiles('scripts/test_optimize.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_optimize.js') != '' }}
         run: node scripts/test_optimize.js
       - name: Encrypted save tests
-        if: ${{ always() && hashFiles('scripts/test_store.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_store.js') != '' }}
         run: node scripts/test_store.js
       - name: Keep saved answers tests
-        if: ${{ always() && hashFiles('scripts/test_keep.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_keep.js') != '' }}
         run: node scripts/test_keep.js
       - name: Form field map tests
-        if: ${{ always() && hashFiles('scripts/test_forms.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_forms.js') != '' }}
         run: node scripts/test_forms.js
 
       - name: Findings list tests
-        if: ${{ always() && hashFiles('scripts/test_findings.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_findings.js') != '' }}
         run: node scripts/test_findings.js
       - name: Ten invented example people (forms, lines and warnings)
-        if: ${{ always() && hashFiles('scripts/test_cases.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_cases.js') != '' }}
         run: node scripts/test_cases.js
       - name: How I got this number adds up (ZT-TRACE)
-        if: ${{ always() && hashFiles('scripts/test_trace.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_trace.js') != '' }}
         run: node scripts/test_trace.js
       - name: Form 8938 check tests
-        if: ${{ always() && hashFiles('scripts/test_form8938.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_form8938.js') != '' }}
         run: node scripts/test_form8938.js
       - name: Interview logic tests
-        if: ${{ always() && hashFiles('scripts/test_interview.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_interview.js') != '' }}
         run: node scripts/test_interview.js
       - name: Chosen 12 months tests
-        if: ${{ always() && hashFiles('scripts/test_period.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_period.js') != '' }}
         run: node scripts/test_period.js
       - name: Passcode hint tests
-        if: ${{ always() && hashFiles('scripts/test_passhint.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_passhint.js') != '' }}
         run: node scripts/test_passhint.js
       - name: Form 2555 words and dates tests
-        if: ${{ always() && hashFiles('scripts/test_f2555_text.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_f2555_text.js') != '' }}
         run: node scripts/test_f2555_text.js
       - name: W-2 reader tests
-        if: ${{ always() && hashFiles('scripts/test_w2.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_w2.js') != '' }}
         run: node scripts/test_w2.js
       - name: Uptime check tests (failure path, local server only)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/test_uptime_check.py
       - name: Error screen text tests
-        if: ${{ always() && hashFiles('scripts/test_failure.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_failure.js') != '' }}
         run: node scripts/test_failure.js
       - name: Install hash check tests
-        if: ${{ always() && hashFiles('scripts/test_sw_install.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_sw_install.js') != '' }}
         run: node scripts/test_sw_install.js
       - name: Source and known-answer tests (ZT-P7)
-        if: ${{ always() && hashFiles('scripts/test_sources.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_sources.js') != '' }}
         run: node scripts/test_sources.js
       - name: Hostile values tests (ZT-M6)
-        if: ${{ always() && hashFiles('scripts/test_hostile.js') != '' }}
+        if: ${{ !cancelled() && hashFiles('scripts/test_hostile.js') != '' }}
         run: node scripts/test_hostile.js
       - name: Calendar file test (ZT-RETURN)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: node scripts/test_ics.js
       - name: Vault migration fixture test (ZT-D5)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: node scripts/test_vault_fixture.js
       - name: Privacy proof, files and headers (ZT-S1)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/test_privacy_static.py
       - name: Encryption properties (ZT-S1)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: node scripts/test_crypto_proof.js
       - name: Idle lock tests (ZT-S2)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: node scripts/test_idlelock.js
       - name: Source register guard and its test (ZT-HONEST)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: |
           python3 scripts/check_sources.py
           python3 scripts/test_check_sources.py
@@ -140,82 +140,82 @@ jobs:
             echo "a proof serves without scripts/headers_server.py" >&2; exit 1
           fi
       - name: Wait helper survives a reload (cause of the flaky proofs, ZT-P3)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/test_cdp_sleep.py
       - name: Shell proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_shell.py site "$RUNNER_TEMP/proof-shell"
       - name: Interview proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_interview.py site "$RUNNER_TEMP/proof-interview"
       - name: Couple proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_spouse.py site "$RUNNER_TEMP/proof-spouse"
       - name: W-2 reader proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_w2.py site "$RUNNER_TEMP/proof-w2"
       - name: Encrypted save proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_store.py . "$RUNNER_TEMP/proof-store"
       - name: Idle lock and key derivation proof (ZT-S2)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_idle.py . "$RUNNER_TEMP/proof-idle"
       - name: Privacy proof, real flows and network (ZT-S1)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_privacy.py . "$RUNNER_TEMP/proof-privacy"
       - name: Forms proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_forms.py . "$RUNNER_TEMP/proof-forms"
       - name: Polish proof
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_polish.py . "$RUNNER_TEMP/proof-polish"
       - name: Accessibility tree proof (ZT-M3)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_a11y_tree.py site "$RUNNER_TEMP/proof-a11y"
       - name: Update delivery proof (older installed copies update, nothing lost)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_update.py site "$RUNNER_TEMP/proof-update"
       - name: Return visit and filing dates proof (ZT-RETURN)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_return.py site "$RUNNER_TEMP/proof-return"
       - name: Answers are not lost without a word proof (ZT-KEEP)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_keep.py site "$RUNNER_TEMP/proof-keep"
       - name: Honest screens proof (ZT-HONEST)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_honest.py site "$RUNNER_TEMP/proof-honest"
       - name: Large text and Hebrew start proof (ZT-FIT)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_fit.py site "$RUNNER_TEMP/proof-fit"
       - name: Calm fixes proof (ZT-CALM)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_calm.py site "$RUNNER_TEMP/proof-calm"
       - name: One amount per page proof (ZT-ONE)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_one.py site "$RUNNER_TEMP/proof-one"
       - name: Lost start file proof (ZT-START)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_start.py site "$RUNNER_TEMP/proof-start"
       - name: Trail, praise and motion proof (ZT-JOY)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_joy.py site "$RUNNER_TEMP/proof-joy"
       - name: Hostile address fuzz proof (ZT-M6)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_fuzz.py site "$RUNNER_TEMP/proof-fuzz"
       - name: Error screens proof (ZT-P2, ZT-A9)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_errors.py . "$RUNNER_TEMP/proof-errors"
       - name: Marked ESTIMATED box proof (ZT-P7, ZT-A9)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_estimated.py . "$RUNNER_TEMP/proof-estimated"
       - name: How I got this number proof (ZT-TRACE)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_trace.py site "$RUNNER_TEMP/proof-trace"
       - name: Language proof (ZT-A9)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_i18n.py site "$RUNNER_TEMP/proof-i18n"
       - name: Filing period proof (ZT-A9)
-        if: ${{ always() }}
+        if: ${{ !cancelled() }}
         run: python3 -I scripts/verify_period.py site "$RUNNER_TEMP/proof-period"
       - name: Keep proof output
         if: ${{ always() }}

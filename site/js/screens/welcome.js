@@ -52,7 +52,6 @@ export function welcome() {
   return h("section", { class: "hero" },
     h("div", { class: "hero-top" },
       h("div", { class: "hero-text" },
-        h("p", { class: "hello" }, t("welcome.hi")),
         h("h1", { tabindex: "-1" }, t("welcome.title")),
         h("p", { class: "who" }, t("welcome.who")),
         h("p", { class: "lead" }, t("welcome.lead")),

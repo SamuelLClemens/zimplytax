@@ -62,6 +62,9 @@ jobs:
       - name: Twelve invented example people (forms, lines and warnings)
         if: ${{ always() && hashFiles('scripts/test_cases.js') != '' }}
         run: node scripts/test_cases.js
+      - name: How I got this number adds up (ZT-TRACE)
+        if: ${{ always() && hashFiles('scripts/test_trace.js') != '' }}
+        run: node scripts/test_trace.js
       - name: Form 8938 check tests
         if: ${{ always() && hashFiles('scripts/test_form8938.js') != '' }}
         run: node scripts/test_form8938.js
@@ -205,6 +208,9 @@ jobs:
       - name: Marked ESTIMATED box proof (ZT-P7, ZT-A9)
         if: ${{ always() }}
         run: python3 -I scripts/verify_estimated.py . "$RUNNER_TEMP/proof-estimated"
+      - name: How I got this number proof (ZT-TRACE)
+        if: ${{ always() }}
+        run: python3 -I scripts/verify_trace.py site "$RUNNER_TEMP/proof-trace"
       - name: Language proof (ZT-A9)
         if: ${{ always() }}
         run: python3 -I scripts/verify_i18n.py site "$RUNNER_TEMP/proof-i18n"

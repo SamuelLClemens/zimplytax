@@ -5,11 +5,13 @@ Source: comparison of 2026-12-23 (HQ) and `docs/IDEAS.md` item 3. The start page
 | Before | After | Why |
 |---|---|---|
 | Headline "Hi, I'm Zimberly!" | "Fill in your US tax return, from Israel"; the greeting is a small line above it | A first visitor reads what the app does |
-| Two facts and a privacy link | "Stays on your device." and "I tell you what I cannot do."; printing and signing moved into the line under the headline | Says the limit before the first question |
-| "Made for Americans who live in Israel and get a W-2 from a US job." | "For Americans in Israel with a W-2 from a US job." | Fewer words |
+| Two facts and a privacy link | "Stays on your device."; printing and signing moved into the lead | The strongest promise stands alone |
+| "Made for Americans who live in Israel and get a W-2 from a US job." | "Free for Americans in Israel with a W-2, tax year 2026.", directly under the headline | A visitor sees at once whether the page is for them |
+| Language link in the footer | Language link at the top of every screen | A Hebrew reader did not see it on the first phone screen |
+| A form drawn with grey bars only | The same form with its number, 1040 | It is recognisably the US form |
 
 The first version had 78 words on the first phone screen; `verify_return` allows 60. The words were cut, the limit was not
-changed. The privacy link left because the footer has the same link.
+changed. A fresh critic scored that version 70 (speed not proven); the last three rows of the table answer that critique. The privacy link left because the footer has the same link.
 
 Done when
 1. The headline names the task in English and Hebrew, one filled button, 60 words or fewer on the first phone screen.

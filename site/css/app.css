@@ -38,6 +38,9 @@ a { color: var(--primary); }
   max-width: var(--max);
   margin: 0 auto;
   padding: var(--sp-3) var(--sp-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .brand {
   display: inline-flex;
@@ -70,11 +73,11 @@ p { margin: 0 0 var(--sp-3); }
 .hero-text h1, .hero-text .lead, .hero-text p { max-width: 34em; }
 .hero-top { display: flex; flex-direction: column; }
 .hero-art { order: -1; display: flex; align-items: flex-end; gap: var(--sp-3); margin-bottom: var(--sp-2); padding-inline-end: var(--sp-3); min-width: 0; }
-.hero .who { margin-top: var(--sp-6); max-width: 34em; color: var(--ink-soft); font-size: var(--fs-s); }
+.hero .who { margin: 0 0 var(--sp-2); font-weight: 700; }
 .bob { animation: bob 3.2s ease-in-out infinite; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-/* Sample form: drawn with CSS only, invented example, no real words on the sheet itself. */
+/* Sample form: drawn with CSS only, the form number is its only text. */
 .sheet-wrap { margin: 0; display: grid; gap: var(--sp-2); max-width: 190px; min-width: 0; }
 .sheet {
   position: relative; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-s);
@@ -82,7 +85,7 @@ p { margin: 0 0 var(--sp-3); }
   clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 .sheet::after { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: var(--line); clip-path: polygon(0 0, 100% 100%, 0 100%); }
-.sheet-title { display: block; height: 10px; width: 55%; border-radius: var(--r-pill); background: var(--ink-soft); opacity: 0.55; }
+.sheet-title { font-weight: 800; font-size: var(--fs-s); line-height: 1; color: var(--ink); }
 .sheet-row { display: flex; align-items: center; gap: var(--sp-2); }
 .sheet .bar { display: block; height: 6px; border-radius: var(--r-pill); background: var(--control-border); opacity: 0.55; flex: 0 0 22px; }
 .sheet .bar.wide { flex: 1 1 auto; }
@@ -191,7 +194,8 @@ html.start-failed main:empty + .start-help { animation-delay: 0s; }
 html[lang="he"] .start-help [lang="he"] { display: block; }
 @keyframes start-help { to { visibility: visible; } }
 @media (scripting: none) { main:empty + .start-help { display: none; } } /* the noscript line says it */
-.foot a { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
+.top #lang-link { font-size: var(--fs-s); }
+.top #lang-link, .foot a { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
 .noscript { padding: var(--sp-4); }
 
 @media (prefers-reduced-motion: reduce) {

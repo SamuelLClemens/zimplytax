@@ -3,7 +3,7 @@ import { t } from "../lib/i18n.js";
 import { guide } from "../lib/ui.js";
 import { vault } from "../lib/saved.js";
 
-// A drawn sample form: invented example only, no real data. Bars stand for fields; the tick is an inline SVG (currentColor, decorative).
+// A drawn sample form: only its number is real, no data. Bars stand for fields; the tick is an inline SVG (currentColor, decorative).
 function svg(tag, attrs, ...kids) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -20,7 +20,7 @@ function row(wide) {
 function sheet() {
   return h("figure", { class: "sheet-wrap" },
     h("div", { class: "sheet", "aria-hidden": "true" },
-      h("span", { class: "sheet-title" }),
+      h("span", { class: "sheet-title" }, "1040"),
       row(true), row(false), row(true),
       h("div", { class: "sheet-row sheet-check" }, h("span", { class: "box" }, tick()), h("span", { class: "bar wide" })),
       h("div", { class: "sheet-sign" }, h("span", { class: "bar short" }))));
@@ -33,10 +33,8 @@ function fact(key) {
   return h("span", { class: "fact" }, mark, t(key));
 }
 
-// Two facts, a check mark each, stacked on a phone and in one row from 600 px.
 function facts() {
-  return h("p", { class: "facts" },
-    fact("welcome.fact2"), fact("welcome.fact4"));
+  return h("p", { class: "facts" }, fact("welcome.fact2"));
 }
 
 // A saved return exists on this device (locked): offer to go on where the person stopped. Reading only whether a save
@@ -56,12 +54,12 @@ export function welcome() {
       h("div", { class: "hero-text" },
         h("p", { class: "hello" }, t("welcome.hi")),
         h("h1", { tabindex: "-1" }, t("welcome.title")),
+        h("p", { class: "who" }, t("welcome.who")),
         h("p", { class: "lead" }, t("welcome.lead")),
         slot,
         h("div", { class: "actions" },
           h("a", { class: "btn wide", href: "#/interview" }, t("welcome.start")),
           facts(),
           h("a", { class: "link", href: "#/save" }, t("welcome.saved")))),
-      h("div", { class: "hero-art" }, guide("happy", 200, "bob"), sheet())),
-    h("p", { class: "who" }, t("welcome.who")));
+      h("div", { class: "hero-art" }, guide("happy", 200, "bob"), sheet())));
 }

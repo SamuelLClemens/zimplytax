@@ -1,5 +1,5 @@
 {
- "version": "13a384a648",
+ "version": "566740bf01",
  "files": {
   "index.html": "b8b1e06e95fa68f2f2bc976584b6a144c4900beaa372df923a1f70897906827a",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -56,8 +56,8 @@
   "js/tax/period.js": "6a6fce2ef595ced147e265303d9b478c85a47c1e75527f6d323c39e2233779fd",
   "js/tax/tax-function.js": "3c587a86c700168bed4f19751ff9a5aa3474fc17551e5f48ae8e7f3e63401d3e",
   "data/form-maps.json": "7d7a95db5dd7f869cfa8b42b1111daccea27f48fc8f37ebbd4fc17a33d3093c3",
-  "data/i18n/en.json": "3e6fd84051399cefa604a4152bcd35c7f739309ac492d47b0ac5a47f80058c57",
-  "data/i18n/he.json": "58d9c3f5ce646cc6c0d0b0a6672f10b5d6059ba497efcdeb8a6eba0679dcb303",
+  "data/i18n/en.json": "715a814c6b2a586900eb2f3610fdccd35da70a4cfc01279aebb23295a823c45e",
+  "data/i18n/he.json": "f410122768b8760c6fb535dad3075beb8320f2733ca30f38365a2829733f7a31",
   "data/interview.json": "6d7219d3b0e277fdc5bee254537a07fb6ccf6a10d828976bdb87473dfb53adfa",
   "data/tax-2026.json": "884b0ac4d67165693a9526c4aad21d48afd04bcc5db4060d8a55117501f679ba",
   "forms/2026/f1040.pdf": "b9c7d6f6027374fdd5dc4688bd9c8b1098084fabe719910aa2607c8e897ee2ef",

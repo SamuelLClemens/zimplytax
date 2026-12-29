@@ -64,8 +64,11 @@ export function isAnswered(q, answers) {
   return q.type === "info" || q.optional === true || answers[q.id] !== undefined;
 }
 
+// The first answer the figures still need. A list of ticks (type "checks") never changes a figure, so an open list
+// holds back no result and no warning: a save made before the list shows all it showed before. The check screen and
+// the interview still ask for it.
 export function firstUnanswered(graph, answers) {
-  return visibleQuestions(graph, answers).find((q) => !isAnswered(q, answers)) || null;
+  return visibleQuestions(graph, answers).find((q) => q.type !== "checks" && !isAnswered(q, answers)) || null;
 }
 
 // Pages (slice ZT-M8): consecutive visible questions that carry the same "page" tag share one screen, so zero-default

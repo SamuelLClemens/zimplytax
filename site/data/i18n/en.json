@@ -842,7 +842,7 @@
   "bring.dividends.p1": "Form 1099-DIV from a US bank or broker",
   "bring.dividends.p2": "Your yearly statement from an Israeli bank or broker",
   "bring.dividends.p3": "The tax that was taken from each payment, in the US and in Israel",
-  "bring.dividends.form": "Form 1040. Above a yearly limit, Schedule B, part II, is needed too. With a bank or broker account outside the US, so is part III.",
+  "bring.dividends.form": "Form 1040. Above a yearly limit, Schedule B, part II, is needed too. If you have a bank or broker account outside the US, part III is needed as well.",
   "bring.sales.what": "You sold shares or a part of a fund, with a gain or with a loss.",
   "bring.sales.p1": "Form 1099-B from a US broker",
   "bring.sales.p2": "A list of the sales from an Israeli bank or broker",

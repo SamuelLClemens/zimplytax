@@ -41,6 +41,8 @@ def to(hash_, ready):
 def answers(): return json.loads(ev("import('./js/lib/answers.js').then(a => JSON.stringify(a.getAnswers()))"))
 def open_ids(): return json.loads(ev("""Promise.all([import('./js/lib/answers.js'), import('./js/lib/interview.js')]).then(async ([a, i]) => {
     const g = await a.loadGraph(), v = a.getAnswers(); return JSON.stringify(i.visibleQuestions(g, v).filter(q => !i.isAnswered(q, v)).map(q => q.id)); })"""))
+STOPS = ["MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED", "OTHER_INCOME_NOT_COMPUTED"]
+def stops(): return sorted(ev("[...document.querySelectorAll('#view .stop-box [data-finding]')].filter(li => li.querySelector('[data-bring]')).map(li => li.dataset.finding)"))
 def tick(kinds):
     for k in kinds: ev(f"document.querySelector('#view input[type=checkbox][value={k}]').closest('label').click()")
 SUBMIT = "document.querySelector('#view form').requestSubmit()"
@@ -76,8 +78,8 @@ try:
         ev(f"(async () => {{ const a = await import('./js/lib/answers.js'); await a.loadGraph(); for (const [k, v] of Object.entries({json.dumps(OLD)})) a.setAnswer(k, v); return 1; }})()")
         ok(f"{tag}: an old save with yes leaves only the two lists open", open_ids() == ["spouseOtherIncomeKinds", "otherIncomeKinds"], open_ids())
         for screen in ("review", "result", "forms"):
-            to("#/" + screen, "document.getElementById('view').dataset.route === '#/%s' && !!document.querySelector('#view h1')" % screen)
-            ok(f"{tag}: with the lists still open, {screen} already shows both stops", ev("document.querySelectorAll('#view .stop-box [data-finding]').length") == 2 and ev("!!document.querySelector('#view .stop-box [data-bring]')"))
+            to("#/" + screen, "document.getElementById('view').dataset.route === '#/%s' && !!document.querySelector('#view .stop-box')" % screen)
+            ok(f"{tag}: with the lists still open, {screen} already shows both stops", stops() == STOPS, stops())
         look(tag, "old-save", w, hgt, mobile)
         to("#/bring", "!!document.querySelector('#view .bring')")
         ok(f"{tag}: the page says so while nothing is ticked", ev("document.getElementById('view').innerText").count(words["bring.open"]) == 2)
@@ -86,6 +88,7 @@ try:
             ev(SUBMIT); ev("new Promise(r => setTimeout(r, 150))")
             ok(f"{tag}: {qid} with no tick is refused in words", words["v.pickSome"] in ev("document.getElementById('view').innerText") and qid in ev("location.hash") and qid not in answers())
             tick(kinds)
+            ok(f"{tag}: {qid} a tick clears the refusal", words["v.pickSome"] not in ev("document.getElementById('view').innerText"))
             if qid == "otherIncomeKinds": look(tag, "list", w, hgt, mobile)
             ev(SUBMIT); c.wait_for(f"!location.hash.includes('/{qid}')", 15)
             ok(f"{tag}: {qid} keeps the ticks", answers().get(qid) == [k for k in KINDS if k in kinds], answers().get(qid))
@@ -94,8 +97,8 @@ try:
         to("#/review", "!!document.querySelector('#view [data-bring]')")
         ok(f"{tag}: the check screen names the kinds", ", ".join([words["q.otherIncomeKinds.o.dividends"], words["q.otherIncomeKinds.o.rent"]]) in ev("document.getElementById('view').innerText"))
         for screen in ("result", "forms"):
-            to("#/" + screen, "location.hash === '#/%s' && !!document.querySelector('#view .stop-box [data-bring]')" % screen)
-            ok(f"{tag}: the stop stays on {screen} and leads to the page", ev("!!document.querySelector('#view .stop-box [data-bring]')"))
+            to("#/" + screen, "document.getElementById('view').dataset.route === '#/%s' && !!document.querySelector('#view .stop-box [data-bring]')" % screen)
+            ok(f"{tag}: both stops stay on {screen} and lead to the page", stops() == STOPS, stops())
         ev("document.querySelector('#view .stop-box [data-bring]').click()"); c.wait_for("!!document.querySelector('#view .bring .panel')", 20)
         s = look(tag, "page", w, hgt, mobile)
         ok(f"{tag}: one card per ticked kind and person, in list order", s["lists"] == [["otherIncomeKinds", ["dividends", "rent"]], ["spouseOtherIncomeKinds", KINDS]], s["lists"])
@@ -116,6 +119,15 @@ try:
         ev("import('./js/lib/answers.js').then(a => { a.setAnswer('otherIncome', false); a.setAnswer('spouseOtherIncome', false); })")
         to("#/review", "location.hash === '#/review'"); to("#/bring", "!!document.querySelector('#view .bring')")
         ok(f"{tag}: after a no the page is empty and the ticks are not lost", words["bring.none"] in ev("document.getElementById('view').innerText") and answers().get("otherIncomeKinds") == ["dividends", "rent"])
+    # Going back keeps the ticks, and taking every tick away before "save and continue later" is kept too.
+    ev(f"import('./js/lib/answers.js').then(a => {{ for (const [k, v] of Object.entries({json.dumps({**OLD, 'otherIncomeKinds': ['rent']})})) a.setAnswer(k, v); }})")
+    LIST = "location.hash.includes('otherIncomeKinds') && document.querySelectorAll('#view input[type=checkbox]').length === 9"
+    to("#/interview/otherIncomeKinds", LIST); tick(["sales"])
+    ev("[...document.querySelectorAll('#view .link-row a')].find(a => a.id !== 'save-later').click()"); c.wait_for("!location.hash.includes('otherIncomeKinds')", 15)
+    ok("back keeps a new tick", answers().get("otherIncomeKinds") == ["sales", "rent"], answers().get("otherIncomeKinds"))
+    to("#/interview/otherIncomeKinds", LIST); tick(["sales", "rent"])
+    ev("document.getElementById('save-later').click()"); c.wait_for("location.hash.startsWith('#/save')", 15)
+    ok("no tick left, then save later: the list is open again", answers().get("otherIncomeKinds") == [] and "otherIncomeKinds" in open_ids(), answers().get("otherIncomeKinds"))
     # Offline: the page is stored with the rest of the app.
     c.wait_for("navigator.serviceWorker && navigator.serviceWorker.ready.then(r => !!r.active)", 60)
     c.go(BASE + "?lang=en", ready=VIEW)
@@ -123,11 +135,18 @@ try:
     server.terminate(); server.wait()
     c.go(BASE + "?lang=en#/bring", ready="!!document.querySelector('#view .bring h1')")
     ok("offline: the page opens with the server gone", ev("(document.querySelector('#view .bring h1') || {}).textContent") == WORDS["en"]["bring.title"])
+    ev(f"import('./js/lib/answers.js').then(a => {{ for (const [k, v] of Object.entries({json.dumps({**OLD, 'otherIncomeKinds': KINDS})})) a.setAnswer(k, v); }})")
+    to("#/review", "!!document.querySelector('#view .stop-box')"); to("#/bring", "!!document.querySelector('#view .bring .panel')")
+    ok("offline: all nine cards are there", ev("document.querySelectorAll('#view .bring .panel').length") == 9, ev("document.querySelectorAll('#view .bring .panel').length"))
     urls = {e["params"]["request"]["url"] for e in c.events if e.get("method") == "Network.requestWillBeSent"}
     outside = sorted(u for u in urls if not u.startswith((BASE, "data:", "blob:")))
     ok(f"{len(urls)} requests, all on this address", urls and not outside, outside[:5])
     errors = [e for e in c.events if e.get("method") == "Runtime.exceptionThrown"]
     ok("no script error", not errors, errors)
+    # The page itself fails to reach the stopped server in the offline part; every other error line counts.
+    logged = [e["params"]["entry"] for e in c.events if e.get("method") == "Log.entryAdded" and e["params"]["entry"]["level"] == "error"]
+    logged = [e for e in logged if e.get("source") != "network"] + [e for e in c.events if e.get("method") == "Runtime.consoleAPICalled" and e["params"]["type"] == "error"]
+    ok("no console error, no blocked by the content rules", not logged, logged)
 finally:
     stop_chrome(chrome, prof, own)
     server.terminate()

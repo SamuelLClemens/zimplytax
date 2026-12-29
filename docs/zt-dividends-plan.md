@@ -58,8 +58,8 @@ PDF and the map, read every field name from the real file, drop the flag `FORM_1
 
 - Separate check by a helper (Sonnet), 2026-12-28: 8,000 invented returns, old engine against new, 0 differences. It used no browser.
   Its nine faults, each confirmed in the code or the sources, then fixed on 2026-12-29:
-  1. Old save: with "yes" and no tick, review, result and forms show no red stop until the list is answered (no figures either).
-     This touches "every stop stays": `openStops` in `js/lib/checklist.js` shows the stop at once.
+  1. Old save: with "yes" and no tick, review, result and forms showed no red stop until the list was answered (no figures either).
+     Now `firstUnanswered` skips a list of ticks, because no figure needs it: an old save shows every figure and warning at once.
   2. Shares or funds sold: say that the sale of a fund outside the US can need Form 8621 too.
   3. Pension: the card lists SSA-1099 but says nothing about US Social Security. The page now points to
      Article 21 of the treaty and gives the question to ask. It states no result.

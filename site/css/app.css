@@ -21,7 +21,7 @@ a { color: var(--primary); }
 
 .skip { position: absolute; inset-inline-start: -9999px; top: 0; }
 /* Parked far off the page, the link widens the printed page and cuts off the other side in right-to-left print. */
-@media print { .skip, .no-print { display: none; } body:has(.bring) :is(.top, .foot, .update, .bring .link) { display: none; } .bring .panel { break-inside: avoid; } }
+@media print { .skip, .no-print { display: none !important; } body:has(.bring) :is(.top, .foot, .update, .bring .link) { display: none; } .bring .panel { break-inside: avoid; } }
 .skip:focus { inset-inline-start: var(--sp-4); top: var(--sp-4); background: var(--bg-2); padding: var(--sp-2) var(--sp-3); z-index: 10; }
 
 .practice {
@@ -269,7 +269,8 @@ html[lang="he"] .start-help [lang="he"] { display: block; }
 .choice input::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); transform: scale(0); transition: transform 0.1s ease; }
 .choice input:checked { border-color: var(--primary); }
 .choice input:checked::before { transform: scale(1); }
-.choice input[type="checkbox"], .choice input[type="checkbox"]::before { border-radius: 6px; }
+.choice input[type="checkbox"] { border-radius: 6px; }
+.choice input[type="checkbox"]::before { width: 16px; height: 16px; border-radius: 0; clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 20%, 86% 6%, 37% 70%); }
 @media (forced-colors: active) { .choice input { border-color: ButtonText; } .choice input::before { background: Highlight; } }
 .field { display: grid; gap: var(--sp-2); font-weight: 700; margin-bottom: var(--sp-3); }
 .text-in, .field input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg-2); border: 2px solid var(--control-border); border-radius: var(--r-m); min-height: 56px; padding: var(--sp-2) var(--sp-4); width: 100%; }

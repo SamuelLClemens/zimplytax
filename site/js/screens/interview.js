@@ -2,7 +2,7 @@
 import { h } from "../lib/dom.js";
 import { loadGraph, getAnswers, setAnswer } from "../lib/answers.js";
 import { markClean, markDirty } from "../lib/dirty.js";
-import { neighbour, progress, validate, parseAmount, visibleQuestions, firstUnanswered, isVisible, pageOf, isAnswered, describeAnswer } from "../lib/interview.js";
+import { neighbour, progress, validate, parseAmount, visibleQuestions, isVisible, pageOf, isAnswered, describeAnswer } from "../lib/interview.js";
 import { buildCalendar } from "../lib/calendar.js";
 import { buildAccounts } from "../lib/accounts.js";
 import { guide, setMood, raise, announce } from "../lib/ui.js";
@@ -99,9 +99,11 @@ export async function interview(params) {
   // "&from=bring": the change was opened on the page of papers, so it ends there and not on the check screen.
   const toPage = editing && params.query.get("from") === "bring";
   const home = toPage ? "#/bring" : "#/review";
+  // Every open question, the lists that no figure needs included.
+  const nextOpen = () => visibleQuestions(graph, answers).find((x) => !isAnswered(x, answers));
   let q = graph.questions.find((x) => x.id === params.id);
   if (!q || !isVisible(q, answers)) {
-    q = firstUnanswered(graph, answers) || visibleQuestions(graph, answers)[0];
+    q = nextOpen() || visibleQuestions(graph, answers)[0];
   }
   const page = pageOf(graph, answers, q.id);
   const members = page.members;
@@ -112,8 +114,10 @@ export async function interview(params) {
   // one entry per question on this page: its input, its error line and its title
   const rows = members.map((m, i) => {
     const sfx = i === 0 ? "" : "-" + m.id;
-    return { m, sfx, field: buildInput(m, answers[m.id], sfx, members.length > 1),
-      error: h("p", { class: "field-error", id: "answer-error" + sfx, role: "alert" }) };
+    const field = buildInput(m, answers[m.id], sfx, members.length > 1);
+    const error = h("p", { class: "field-error", id: "answer-error" + sfx, role: "alert" });
+    if (m.type === "checks") field.el.addEventListener("change", () => { error.textContent = ""; });   // a tick answers "tick at least one box"
+    return { m, sfx, field, error };
   });
   // What the guide says: praise for a finished part, and a hand on the pages that are hard to understand.
   const hard = members.some((m) => m.hard);
@@ -129,7 +133,7 @@ export async function interview(params) {
   };
 
   const goNext = () => {
-    const next = editing ? firstUnanswered(graph, answers) : neighbour(graph, answers, q.id, 1);
+    const next = editing ? nextOpen() : neighbour(graph, answers, q.id, 1);
     if (!next && !editing) raise("finished");
     location.hash = next ? "#/interview/" + next.id + (editing ? "?edit=1" + (toPage ? "&from=bring" : "") : "") : home;
   };
@@ -145,7 +149,8 @@ export async function interview(params) {
       r.error.textContent = "";
       if (r.m.type === "info") continue;
       const raw = r.field.read();
-      if (onlyTyped && (raw === "" || (r.m.type === "checks" && !raw.length) || JSON.stringify(raw) === asShown[rows.indexOf(r)])) continue;
+      if (onlyTyped && (raw === "" || JSON.stringify(raw) === asShown[rows.indexOf(r)])) continue;
+      if (onlyTyped && r.m.type === "checks" && !raw.length) { values.push([r.m.id, []]); continue; }   // all ticks taken away: the list is open again
       const msg = validate(r.m, raw, { ...getAnswers(), ...pending }, new Date().toISOString().slice(0, 10));
       if (msg) {
         r.error.textContent = msg;
@@ -166,9 +171,9 @@ export async function interview(params) {
   const onsubmit = (e) => { e.preventDefault(); if (store(false)) goNext(); };
   const saveLater = h("a", { class: "link", id: "save-later", href: "#/save?back=" + q.id + (editing ? "&edit=1" : "") + (toPage ? "&from=bring" : ""),
     onclick: (e) => { if (!store(true)) e.preventDefault(); } }, t("interview.saveLater"));
-  // ZT-ONE: each amount has its own page, so going back must not drop what was just typed. A value that does not
+  // ZT-ONE: each amount has its own page, so going back must not drop what was just typed or ticked. A value that does not
   // read as money is left out and never holds the person on the page. The side list links do the same.
-  const keepTyped = !shared && q.type === "money" ? () => { store(true); } : null;
+  const keepTyped = !shared && (q.type === "money" || q.type === "checks") ? () => { store(true); } : null;
   const body = shared
     ? rows.map((r) => h("div", { class: "member" },
         h("h2", { class: "member-title", id: "q-title" + r.sfx }, r.m.title),

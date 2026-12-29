@@ -6,7 +6,7 @@ import { guide, stage, once, announce } from "../lib/ui.js";
 import { failed } from "./failed.js";
 import { optimize, lacksAmt } from "../tax/optimize.js";
 import { t } from "../lib/i18n.js";
-import { findingsFor, findingBoxes, openStops } from "../lib/checklist.js";
+import { findingsFor, findingBoxes } from "../lib/checklist.js";
 import { traceBox } from "../lib/trace.js";
 import { buildIcs } from "../lib/ics.js";
 import { money, optionLabel, optionReason, explainText } from "../lib/engine-text.js";
@@ -63,7 +63,6 @@ export async function result() {
   if (firstUnanswered(graph, answers)) {
     return h("section", {}, h("h1", { tabindex: "-1" }, t("result.missing.title")),
       h("p", { class: "lead" }, t("result.missing.lead")),
-      findingBoxes(openStops(answers, graph), graph, ["stop"]),
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/review" }, t("result.check"))));
   }
   const figures = await loadFigures();

@@ -8,7 +8,7 @@ import { optimize } from "../tax/optimize.js";
 import { guide, setMood, stage } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import { buildPdfs, formItems, formEntry } from "../forms/fill.js";
-import { findingsFor, findingBoxes, openStops, blocksPrint } from "../lib/checklist.js";
+import { findingsFor, findingBoxes, blocksPrint } from "../lib/checklist.js";
 import { describeFailure } from "../lib/failure.js";
 import { keepTitle, keepFormsIntro, keepFormsButton } from "../lib/keep.js";
 
@@ -62,7 +62,6 @@ export async function forms() {
   const answers = getAnswers();
   if (firstUnanswered(graph, answers)) {
     return h("section", {}, h("h1", { tabindex: "-1" }, t("forms.missing")),
-      findingBoxes(openStops(answers, graph), graph, ["stop"]),
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/review" }, t("forms.check"))));
   }
   const figures = await loadFigures();

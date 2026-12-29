@@ -3,7 +3,7 @@ import { h } from "./dom.js";
 import { t } from "./i18n.js";
 import { money } from "./engine-text.js";
 import { listFindings, LEVELS } from "./findings.js";
-import { fbarSummary, effectiveTest, isVisible } from "./interview.js";
+import { fbarSummary, effectiveTest } from "./interview.js";
 import { form8938Check, livesAbroad } from "../tax/form8938.js";
 import { selectForms } from "../forms/select.js";
 
@@ -19,16 +19,6 @@ export function findingsFor(option, input, answers, graph, figures) {
 
 // The two stops that have a page of papers to bring (slice ZT-DIV-1), each with the question whose yes makes it.
 const HAS_PAGE = { OTHER_INCOME_NOT_COMPUTED: "otherIncome", MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED: "spouseOtherIncome" };
-
-// These stops from the yes answers alone. While a question is still open no way is worked out, so there is no engine
-// flag to draw, and a person with an old save must not lose the warning until the new list is ticked.
-export function openStops(answers, graph) {
-  const flags = Object.keys(HAS_PAGE).filter((code) => {
-    const q = graph.questions.find((x) => x.id === HAS_PAGE[code]);
-    return answers[q.id] === true && isVisible(q, answers);
-  }).map((code) => ({ code }));
-  return listFindings({ option: { result: { flags } }, answers, graph }).filter((f) => f.box === "stop");
-}
 
 export const blocksPrint = (items) => items.some((f) => LEVELS[f.level].blocksPrint);
 

@@ -47,7 +47,7 @@ FULL = {"status": "mfj", "taxpayerAge65": False, "taxpayerBlind": False, "spouse
         "qualifiedTipsOrOvertime": False, "taxableInterest": 0, "estimatedTaxPayments": 0, "otherIncome": True, "taxHomeForeign": True,
         "citizenship": "citizen", "test": "bfr", "qualifyingDays": 365, "usDays": ["2026-03-01"], "travelDaysLost": 0, "totalWorkdays": 250,
         "usWorkdays": 1, "claimHousing": False, "israeliTax": 9000, "ftcCarryover": 0, "foreignTrust": False, "lastState": "other",
-        "accounts": [{"name": "Fictional Bank", "max": 5000, "yearEnd": 4000}]}   # a finished invented couple, yes to other income for both
+        "accounts": [{"name": "Fictional Bank", "maxBalance": 900000, "yearEnd": 900000}]}   # a finished invented couple, yes to other income for both
 LISTS = {"otherIncomeKinds": ["dividends"], "spouseOtherIncomeKinds": ["rent", "unsure"]}
 results = []
 
@@ -118,12 +118,26 @@ def open_by_hand(base):
     wait("location.hash === '#/review' && document.querySelector('#view .answers')", 60)
     return json.loads(c.value(NOW, wait=True))
 
-def full_case(tag, base, backup):
+def shown(base):
+    """What the three result screens say: every warning, and every amount on the result."""
+    out = {}
+    for screen in ("review", "result", "forms"):
+        c.value("location.hash = '#/%s'" % screen)
+        wait("document.getElementById('view').dataset.route === '#/%s' && document.querySelector('#view [data-finding]')" % screen, 60)
+        out[screen] = c.value("[...new Set([...document.querySelectorAll('#view [data-finding]')].map(e => e.dataset.finding))].sort()")
+        if screen == "result":
+            out["amounts"] = c.value("document.getElementById('view').innerText.match(/\\$[\\d,]+/g)")
+    return out
+
+def full_case(tag, base, backup, before):
     """Every answer of the older save is there on the new release, its stops show, the list is asked once, and the ticks are saved."""
     ok(f"{tag}: opened by hand, every saved answer is there", open_by_hand(base) == FULL, c.value(NOW, wait=True))
     ok(f"{tag}: both stops show at once", c.value("[...document.querySelectorAll('#view .stop-box [data-finding]')].length") == 2)
     asked = c.value("[...document.querySelectorAll('#view [data-box=missing] a')].map(a => a.getAttribute('href').split('/').pop().split('?')[0])")
     ok(f"{tag}: only the two lists are asked", sorted(asked or []) == sorted(LISTS), asked)
+    now = shown(base)
+    ok(f"{tag}: the older release showed the account report and both stops", {"FBAR", "OTHER_INCOME_NOT_COMPUTED", "MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED"} <= set(before["review"]) and before["amounts"], before)
+    ok(f"{tag}: with the lists still open, every warning and every amount is the same as on the older release", now == before, (before, now))
     c.value("import('./js/lib/answers.js').then(a => { for (const [k, v] of Object.entries(%s)) a.setAnswer(k, v); })" % json.dumps(LISTS), wait=True)
     c.value("import('./js/lib/saved.js').then(s => s.saveNow())", wait=True)
     again = open_by_hand(base)
@@ -163,6 +177,8 @@ def flow(host, old, mode, old_root, old_ver, new_ver):
     c.value("(async () => { await (await caches.open('other-app-cache')).put('/x', new Response('keep')); localStorage.setItem('zt_probe', 'keep'); return true; })()", wait=True)
     if old.get("full"):
         backup = c.value("import('./js/lib/saved.js').then(s => s.vault.exportText(%s, %s, %s))" % (json.dumps(PASS), json.dumps(PASS), json.dumps(answers)), wait=True)
+        open_by_hand(base); before = shown(base)
+        c.go("about:blank"); c.go(base, ready="true"); wait(f"{CTRL} === {json.dumps(old_ver)}", 20)
     raw_before = c.value(RAW, wait=True) if old["vault"] else None
     if old["vault"]:
         try:
@@ -215,7 +231,7 @@ def flow(host, old, mode, old_root, old_ver, new_ver):
     c.go(base + "index.html", ready=f"({LINE}).includes({json.dumps(new_ver)})")
     ok(f"{tag}: /index.html under the same scope runs the new release", wait(f"{CTRL} === {json.dumps(new_ver)}", 20) and new_ver in (c.value(LINE) or ""), c.value(LINE))
     if old.get("full"):
-        full_case(tag, base, backup)
+        full_case(tag, base, backup, before)
 
 try:
     c.call("Runtime.enable"); c.call("Page.enable")

@@ -6,7 +6,7 @@ import { t, longDate } from "../lib/i18n.js";
 import { status } from "../lib/saved.js";
 import { visibleQuestions, firstUnanswered, describeAnswer, isAnswered, toOptimizerInput } from "../lib/interview.js";
 import { optimize } from "../tax/optimize.js";
-import { findingsFor, findingBoxes, openStops } from "../lib/checklist.js";
+import { findingsFor, findingBoxes } from "../lib/checklist.js";
 import { describeFailure } from "../lib/failure.js";
 
 const GROUPS = ["me", "pay", "days", "spouse", "tax", "other"];
@@ -62,7 +62,7 @@ export async function review() {
       h("p", { class: "lead" }, t("review.empty.lead")),
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/interview" }, t("review.empty.start"))));
   }
-  const { found, problem } = open ? { found: openStops(answers, graph) } : await openItems(graph, answers, () => window.dispatchEvent(new HashChangeEvent("hashchange")));
+  const { found, problem } = open ? { found: [] } : await openItems(graph, answers, () => window.dispatchEvent(new HashChangeEvent("hashchange")));
   // No cheer above a case that is not covered.
   const done = !open && take("finished") && !problem && !found.some((f) => f.box === "stop");
   if (done) announce(t("review.allDone"));

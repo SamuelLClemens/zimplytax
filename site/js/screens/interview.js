@@ -96,6 +96,9 @@ export async function interview(params) {
   const graph = await loadGraph();
   const answers = getAnswers();
   const editing = params.query.get("edit") === "1";
+  // "&from=bring": the change was opened on the page of papers, so it ends there and not on the check screen.
+  const toPage = editing && params.query.get("from") === "bring";
+  const home = toPage ? "#/bring" : "#/review";
   let q = graph.questions.find((x) => x.id === params.id);
   if (!q || !isVisible(q, answers)) {
     q = firstUnanswered(graph, answers) || visibleQuestions(graph, answers)[0];
@@ -128,7 +131,7 @@ export async function interview(params) {
   const goNext = () => {
     const next = editing ? firstUnanswered(graph, answers) : neighbour(graph, answers, q.id, 1);
     if (!next && !editing) raise("finished");
-    location.hash = next ? "#/interview/" + next.id + (editing ? "?edit=1" : "") : "#/review";
+    location.hash = next ? "#/interview/" + next.id + (editing ? "?edit=1" + (toPage ? "&from=bring" : "") : "") : home;
   };
   const asShown = rows.map((r) => JSON.stringify(r.field.read()));   // what each field held when the page was drawn
   // Stores what is on the page. Returns false, with the errors shown, when something is not valid.
@@ -161,7 +164,7 @@ export async function interview(params) {
     return true;
   };
   const onsubmit = (e) => { e.preventDefault(); if (store(false)) goNext(); };
-  const saveLater = h("a", { class: "link", id: "save-later", href: "#/save?back=" + q.id + (editing ? "&edit=1" : ""),
+  const saveLater = h("a", { class: "link", id: "save-later", href: "#/save?back=" + q.id + (editing ? "&edit=1" : "") + (toPage ? "&from=bring" : ""),
     onclick: (e) => { if (!store(true)) e.preventDefault(); } }, t("interview.saveLater"));
   // ZT-ONE: each amount has its own page, so going back must not drop what was just typed. A value that does not
   // read as money is left out and never holds the person on the page. The side list links do the same.
@@ -176,7 +179,7 @@ export async function interview(params) {
     h("div", { class: "nav" },
       h("button", { type: "submit", class: "btn" }, t("interview.next")),
       h("div", { class: "link-row" },
-        editing ? h("a", { class: "link", href: "#/review" }, t("interview.cancel"))
+        editing ? h("a", { class: "link", href: home }, t(toPage ? "interview.cancelPage" : "interview.cancel"))
           : prev ? h("a", { class: "link", href: "#/interview/" + prev.id, onclick: keepTyped }, t("interview.back"))
           : h("a", { class: "link", href: "#/" }, t("interview.backStart")),
         saveLater)));

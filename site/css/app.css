@@ -21,7 +21,7 @@ a { color: var(--primary); }
 
 .skip { position: absolute; inset-inline-start: -9999px; top: 0; }
 /* Parked far off the page, the link widens the printed page and cuts off the other side in right-to-left print. */
-@media print { .skip, .no-print, body:has(.bring) :is(.top, .foot, .update, .bring .link) { display: none; } .bring .panel { break-inside: avoid; } }
+@media print { .skip, .no-print { display: none; } body:has(.bring) :is(.top, .foot, .update, .bring .link) { display: none; } .bring .panel { break-inside: avoid; } }
 .skip:focus { inset-inline-start: var(--sp-4); top: var(--sp-4); background: var(--bg-2); padding: var(--sp-2) var(--sp-3); z-index: 10; }
 
 .practice {

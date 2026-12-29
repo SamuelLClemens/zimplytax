@@ -41,7 +41,7 @@ export async function bring() {
     asked.map(({ title, q }) => h("section", { "data-list": q.id },
       h("h2", {}, t(title)),
       isAnswered(q, answers) ? ticked(q, answers).map((v) => card(v, q.options.find((o) => o.value === v).label)) : h("p", {}, t("bring.open")),
-      h("p", { class: "no-print" }, h("a", { class: "link", href: "#/interview/" + q.id + "?edit=1" }, t("review.change", { name: q.short }))))),
+      h("p", { class: "no-print" }, h("a", { class: "link", href: "#/interview/" + q.id + "?edit=1&from=bring" }, t("review.change", { name: q.short }))))),
     h("p", {}, t("bring.usual")),
     h("div", { class: "actions no-print" },
       h("button", { type: "button", class: "btn", id: "print-page", onclick: () => window.print() }, t("bring.print")),

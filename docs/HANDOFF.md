@@ -19,11 +19,11 @@ Merge state: read it from git and GitHub, not from this file.
 - All guards, and the engine, case and form tests.
 - ZT-1116: four returns at 65, 292 figures, equal to a separate calculation from the IRS papers. No return under 65 changes.
 
-## ZT-DIV-1: paused by the CEO chat, 2026-12-28. Nothing is pushed. Next steps, in this order
-1. Read the faults of the separate check (`docs/zt-dividends-plan.md`, ZT-DIV-1) and fix them.
+## ZT-DIV-1: resumed by the CEO chat, 2026-12-29. Steps, in this order
+1. Done 2026-12-29: the nine faults of the separate check are fixed (`docs/zt-dividends-plan.md`, ZT-DIV-1).
 2. Run `scripts/verify_bring.py site OUT` (never run yet) and look at its pictures and print files.
 3. Prove the upgrade from the live version (manifest `84a1d60db1`): a save made there, with other income "yes", opens after
-   the update with every answer and setting, and is asked the list once. `verify_update.py`, plus this case if it is missing.
+   the update with every answer and setting, and is asked the list once. `verify_update.py` now holds this case (entry "before ZT-DIV-1").
 4. Run the other browser proofs and the secret scan. Then one push, a PR, merge on green, check live, report to the CEO chat.
 
 ## Not done / known issues

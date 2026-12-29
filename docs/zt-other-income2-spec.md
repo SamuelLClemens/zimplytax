@@ -4,7 +4,7 @@ Owner, 2026-12-25 (CEO form): the app should "know what to do with that and help
 **Decided 2026-12-28** (form in the CEO chat, relayed to this project): "Step 1 plus dividends". Plan: `docs/zt-dividends-plan.md`.
 Today: one yes or no question per person. "Yes" warns that the return is incomplete and asks for a professional.
 
-The form names were checked on 2026-12-28: sources in the last section of `docs/tax-rules-2026.md`. The words that ship are in
+The form names were checked on 2026-12-28: sources in `docs/bring-forms-sources.md`. The words that ship are in
 `site/data/i18n/`, keys `bring.*`, and are more careful than this table.
 
 ## Step 1: say which kind, and what to do (no tax figure)

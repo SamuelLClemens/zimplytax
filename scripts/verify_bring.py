@@ -1,6 +1,6 @@
 """ZT-DIV-1 proof: "yes" to other income asks which kinds, and one page lists the papers to bring to a professional.
 An invented couple with an old save (yes for both, no lists) at 375 and 1440 px in English and 375 px in Hebrew. Checks:
-the old answers stay and only the two lists are open; an empty list is refused; ticks by tap are kept and named on the
+the old answers stay, both stops show at once and only the two lists are open; an empty list is refused; ticks by tap are kept and named on the
 check screen; the stop stays and leads to the page; one card per ticked kind and person, no name and no amount; taps
 44 px, no sideways scroll, readable in light and dark; the printed page holds every card and no button; the page
 answers offline; a "no" empties the page; every request stays on this address; no console error.
@@ -75,6 +75,10 @@ try:
         c.go(BASE + f"?lang={lang}&p=bring{w}", ready=VIEW)
         ev(f"(async () => {{ const a = await import('./js/lib/answers.js'); await a.loadGraph(); for (const [k, v] of Object.entries({json.dumps(OLD)})) a.setAnswer(k, v); return 1; }})()")
         ok(f"{tag}: an old save with yes leaves only the two lists open", open_ids() == ["spouseOtherIncomeKinds", "otherIncomeKinds"], open_ids())
+        for screen in ("review", "result", "forms"):
+            to("#/" + screen, "document.getElementById('view').dataset.route === '#/%s' && !!document.querySelector('#view h1')" % screen)
+            ok(f"{tag}: with the lists still open, {screen} already shows both stops", ev("document.querySelectorAll('#view .stop-box [data-finding]').length") == 2 and ev("!!document.querySelector('#view .stop-box [data-bring]')"))
+        look(tag, "old-save", w, hgt, mobile)
         to("#/bring", "!!document.querySelector('#view .bring')")
         ok(f"{tag}: the page says so while nothing is ticked", ev("document.getElementById('view').innerText").count(words["bring.open"]) == 2)
         for qid, kinds in (("otherIncomeKinds", ["rent", "dividends"]), ("spouseOtherIncomeKinds", KINDS)):
@@ -98,6 +102,11 @@ try:
         ok(f"{tag}: one filled button, no amount and no missing word", s["filled"] == 1 and "120" not in s["text"] and "$" not in s["text"] and "bring." not in s["text"], s["filled"])
         ok(f"{tag}: every card says it is not worked out", s["text"].count(words["bring.notYet"]) == 11, s["text"].count(words["bring.notYet"]))
         ok(f"{tag}: the print button prints", ev("(() => { let n = 0; window.print = () => { n++; }; document.getElementById('print-page').click(); return n; })()") == 1)
+        for leave, how in ((SUBMIT, "Next"), ("document.querySelector('#view form .link-row a').click()", "Cancel")):
+            ev("document.querySelector('#view [data-list=otherIncomeKinds] a').click()")
+            c.wait_for("location.hash.includes('/otherIncomeKinds') && document.querySelectorAll('#view input[type=checkbox]:checked').length === 2", 20)
+            ev(leave); c.wait_for("!!document.querySelector('#view .bring .panel')", 20)
+            ok(f"{tag}: a change opened on the page returns to it with {how}", ev("location.hash") == "#/bring" and answers().get("otherIncomeKinds") == ["dividends", "rent"], ev("location.hash"))
         c.call("Emulation.setEmulatedMedia", media="print")
         p = json.loads(ev("""JSON.stringify({ shown: [...document.querySelectorAll('#view a, #view button, .top, .foot')].filter((e) => e.getClientRects().length).map((e) => e.className || e.tagName),
             cards: [...document.querySelectorAll('.bring .panel')].filter((e) => e.getClientRects().length).length, practice: !!document.querySelector('.practice').getClientRects().length })"""))

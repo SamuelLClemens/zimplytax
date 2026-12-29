@@ -9,6 +9,7 @@ const isJsc = typeof read === 'function' && typeof process === 'undefined';
 const fs = isJsc ? null : await import('node:fs');
 const out = (s) => (isJsc ? print(s) : console.log(s));
 import { setStrings, has } from '../site/js/lib/i18n.js';
+import { openStops } from '../site/js/lib/checklist.js';
 // The page words live in the strings file; the tests read the English copy the same way the page does.
 const __fs = isJsc ? null : await import('node:fs');
 for (const pre of ['', '../']) {
@@ -264,6 +265,9 @@ function check(name, cond, detail) {
   const same = (a, b) => JSON.stringify(toOptimizerInput(a)) === JSON.stringify(toOptimizerInput(b)) && JSON.stringify(optimize(toOptimizerInput(a), figures)) === JSON.stringify(optimize(toOptimizerInput(b), figures));
   check('income kinds: no kind changes the engine input or any figure', same(old, now) && kinds.every((k) => same(old, { ...old, otherIncomeKinds: [k], spouseOtherIncomeKinds: [k] })));
   const flags = optimize(toOptimizerInput(now), figures).options[0].result.flags.map((f) => f.code);
+  const stops = (a) => openStops(a, graph).map((f) => f.id + ':' + f.fix).join();
+  check('income kinds: an old save with yes shows its stops while the lists are still open', stops(old) === 'OTHER_INCOME_NOT_COMPUTED:otherIncome,MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED:spouseOtherIncome', stops(old));
+  check('income kinds: no early stop after a no, before an answer, or for a spouse who is not on the return', stops({ ...old, otherIncome: false, spouseOtherIncome: false }) === '' && stops({}) === '' && stops({ ...old, status: 'single' }) === 'OTHER_INCOME_NOT_COMPUTED:otherIncome');
   check('income kinds: both stops stay after the lists are answered', flags.includes('OTHER_INCOME_NOT_COMPUTED') && flags.includes('MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED'));
 }
 

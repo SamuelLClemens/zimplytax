@@ -54,15 +54,15 @@ PDF and the map, read every field name from the real file, drop the flag `FORM_1
 - Built: question type `checks` (`js/lib/interview.js`), questions `otherIncomeKinds` and `spouseOtherIncomeKinds`, page `#/bring`
   (`js/screens/bring.js`), a link to it in the red stop box. The page has no name and no amount.
 - Proof: `js/tax/` and `data/tax-2026.json` are untouched; `test_interview.js` section 7 (no kind changes the engine input or a
-  figure); `scripts/verify_bring.py` on the screen. Sources: last section of `docs/tax-rules-2026.md`.
+  figure); `scripts/verify_bring.py` on the screen. Sources: `docs/bring-forms-sources.md`.
 
 - Separate check by a helper (Sonnet), 2026-12-28: 8,000 invented returns, old engine against new, 0 differences. It used no browser.
-  Its faults, open, each to be confirmed before the fix (keys in `data/i18n/`, both languages):
+  Its nine faults, each confirmed in the code or the sources, then fixed on 2026-12-29:
   1. Old save: with "yes" and no tick, review, result and forms show no red stop until the list is answered (no figures either).
-     This touches "every stop stays": show the stop at once.
+     This touches "every stop stays": `openStops` in `js/lib/checklist.js` shows the stop at once.
   2. Shares or funds sold: say that the sale of a fund outside the US can need Form 8621 too.
-  3. Pension: the card lists SSA-1099 but says nothing about US Social Security. The helper cites Publication 915 and an
-     exemption for US citizens who live in Israel: needs 3 sources, or no conclusion on the page.
+  3. Pension: the card lists SSA-1099 but says nothing about US Social Security. The page now points to
+     Article 21 of the treaty and gives the question to ask. It states no result.
   4. Company: no line for a US corporation; an S corporation also gives a Schedule K-1; Form 5471 also covers officers and directors.
   5. Dividends: a bank account outside the US alone also asks for Schedule B (part III).
   6. Keyboard help says that arrow keys pick an answer: for check boxes it is the space bar.

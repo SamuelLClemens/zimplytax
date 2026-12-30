@@ -1,4 +1,4 @@
-# Handoff: 2026-12-30 (ZT-DIV-1 upgrade proof passed, ready for PR)
+# Handoff: 2026-12-30 (ZT-DIV-1: every proof passed, PR to the manager to merge)
 
 Merge state: read it from git and GitHub, not from this file.
 
@@ -13,22 +13,20 @@ Merge state: read it from git and GitHub, not from this file.
 
 ## Verified on this Mac, 2026-12-30
 - Upgrade proof `verify_update.py site` (full run, live release to this code, both hosts): 299 of 299.
-- Browser proofs on `14f5e7c`: bring 94 of 94, honest, spouse, keep, interview, i18n 664 of 664, a11y_tree 186,
-  return, one: pass.
+- Browser proofs: all 26 `verify_*.py` passed, plus `test_cdp_sleep`. 16 ran on `5657d7b` (logs in `ship/`),
+  the rest earlier on the same app files (`old-manager/`, `new-manager/`).
 - `check.py`, contrast, privacy, sources, uptime tests, all `scripts/test_*.js` under `node`, form maps
-  (235 fields, 0 missing): pass. gitleaks, full history of 249 commits: no leaks.
+  (235 fields, 0 missing): pass. gitleaks, full history: no leaks.
 - Pictures of the new page (375 and 1440, Hebrew dark): no fault seen.
 - Logs: `~/Claude Code/reports/zt-div-1-proofs-2026-12-30/`.
 
-## Next steps, in this order
-1. `cdp_sleep` passed. Run the other 16 proofs (shell, w2, store, idle, privacy, forms, polish, calm, fit, start, joy, fuzz,
-   errors, estimated, trace, period). Results: in that reports folder. Rerun only what has no passing log.
-2. PR (text: `pr-body.md` in that folder), merge on green with `--match-head-commit` and without `--delete-branch`.
-3. Check live at 375 and 1440 px. Report to the CEO chat: no-loss proof, dividends still not calculated.
-4. Then ZT-YEARS from `docs/zt-years-plan.md` (branch `docs/zt-years`), if the CEO chat says go.
+## Next steps, in this order (the manager)
+1. PR green: merge with `--match-head-commit` and without `--delete-branch`.
+2. Check live at 375 and 1440 px. Report to the CEO chat: no-loss proof, dividends still not calculated.
+3. Then ZT-YEARS from `docs/zt-years-plan.md` (branch `docs/zt-years`), if the CEO chat says go.
 
 ## Unbuilt ideas
-- chat: local_900ff5be-9426-4883-9f9b-608fbd113b3a
+- chat: local_714cfe2d-2317-4eb8-82c7-0917add486c2 (earlier: local_900ff5be-9426-4883-9f9b-608fbd113b3a)
 - ZT-YEARS slices Y2a to Y7 (2025 and 2026 filing, safe storage of past returns).
 - ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3 (`docs/zt-dividends-plan.md` section 3); each waits for the CEO chat's go.
 
@@ -46,8 +44,7 @@ Merge state: read it from git and GitHub, not from this file.
   commit `a74ccae` that must not be pushed before someone checks its pictures: they may show a username.
 
 ## Playbook changes
-- Section 7: run the Node tests with `node` (`jsc` hides failures), where `pypdf` lives, and a `pgrep` pattern that
-  does not match other chats' wait loops.
+- Section 7: `verify_shell.py` exits 0 even when a check fails, so read its count line.
 
 ## Open decisions (need the owner)
 1. The phone test, one small step at a time.
@@ -55,7 +52,7 @@ Merge state: read it from git and GitHub, not from this file.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
-> Open in: ~/Claude Code/ZimplyTax, from branch `feat/zt-div-1-ship`.
-> Read CLAUDE.md and docs/HANDOFF.md. Finish ZT-DIV-1: "Next steps" above, 1 to 3.
+> Open in: ~/Claude Code/ZimplyTax (the project manager chat).
+> Read CLAUDE.md and docs/HANDOFF.md. Merge the ZT-DIV-1 PR: "Next steps" above, 1 and 2.
 > Done when: merged, seen live at 375 and 1440 px, reported to the CEO chat (line 1 of ~/HQ/CEO-NOW.md).
-> Out of scope: every other slice until the CEO chat says go. Start no other sessions.
+> Out of scope: every other slice until the CEO chat says go.

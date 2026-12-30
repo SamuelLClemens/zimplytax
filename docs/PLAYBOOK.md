@@ -64,6 +64,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - 2026-12-30: a tab still open on the old release can load a new screen file with old helpers. A new name imported from an existing helper can break that tab: compare the imports with the live release before a push.
 - 2026-12-30: a new question that no figure needs must not hold back the result. An unanswered list hid the other warnings (FBAR) of a finished older save.
 - 2026-12-30: run `scripts/test_*.js` with `node` (`~/.local/bin/node`, v22): `jsc` exits 0 even when a Node-only test throws, and this replaces "no Node here". `check_form_maps.py` needs `/usr/bin/python3` without `-I` (pypdf is in its user site).
+- 2026-12-30: `pgrep -f "Google Chrome.*--headless"` also matches other chats' wait loops (the text is in their command line), so the loops can wait for each other for hours. Use `pgrep -f "^/Applications/Google Chrome.app.*--headless"`.
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.

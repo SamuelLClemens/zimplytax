@@ -21,7 +21,7 @@ Merge state: read it from git and GitHub, not from this file.
 - Logs: `~/Claude Code/reports/zt-div-1-proofs-2026-12-30/`.
 
 ## Next steps, in this order
-1. The other 17 proofs (cdp_sleep, shell, w2, store, idle, privacy, forms, polish, calm, fit, start, joy, fuzz,
+1. `cdp_sleep` passed. Run the other 16 proofs (shell, w2, store, idle, privacy, forms, polish, calm, fit, start, joy, fuzz,
    errors, estimated, trace, period). Results: in that reports folder. Rerun only what has no passing log.
 2. PR (text: `pr-body.md` in that folder), merge on green with `--match-head-commit` and without `--delete-branch`.
 3. Check live at 375 and 1440 px. Report to the CEO chat: no-loss proof, dividends still not calculated.
@@ -46,7 +46,8 @@ Merge state: read it from git and GitHub, not from this file.
   commit `a74ccae` that must not be pushed before someone checks its pictures: they may show a username.
 
 ## Playbook changes
-- Section 7: run the Node tests with `node` (`jsc` hides failures), and where `pypdf` lives.
+- Section 7: run the Node tests with `node` (`jsc` hides failures), where `pypdf` lives, and a `pgrep` pattern that
+  does not match other chats' wait loops.
 
 ## Open decisions (need the owner)
 1. The phone test, one small step at a time.

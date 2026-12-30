@@ -28,7 +28,6 @@ Merge state: read it from git and GitHub, not from this file.
 3. Then ZT-YEARS from `docs/zt-years-plan.md` (branch `docs/zt-years`), if the CEO chat says go.
 
 ## Unbuilt ideas
-- chat: local_714cfe2d-2317-4eb8-82c7-0917add486c2 (earlier: local_900ff5be-9426-4883-9f9b-608fbd113b3a)
 - ZT-YEARS slices Y2a to Y7 (2025 and 2026 filing, safe storage of past returns).
 - ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3 (`docs/zt-dividends-plan.md` section 3); each waits for the CEO chat's go.
 

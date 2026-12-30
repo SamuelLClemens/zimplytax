@@ -1,37 +1,44 @@
-# Handoff: 2026-12-28 (ZT-TRACE, family cases, start page)
+# Handoff: 2026-12-30 (ZT-DIV-1 built, browser proofs still to run)
 
 Merge state: read it from git and GitHub, not from this file.
 
-## Work of this session
-- ZT-TRACE | PR 140 | "How I got this number" on the result screen. No tax figure changes.
-- Two family cases (US pay, living in Israel) | PR 141 | tests only. The app agrees with a second, separate calculation.
-- A couple's pay with cents gave -$1 of income; fixed with a test (ZT-CENTS) | merged in PR 142 (PR 143 closed).
-- Start page, second round | PR 142 | `docs/zt-start2-spec.md`.
-- Clearer words in "How I got this number", and a privacy link on the start page | PR 144.
-- Start page says what to bring | branch `feat/zt-ready`, merged in PR 145. Critic: 67, live page 63, target 85.
-- CI: a cancelled run now really stops (`!cancelled()` in place of `always()` on the proof steps).
-- ZT-1116: from age 65 the credit form leaves the senior deduction out of lines 3a and 18 | branch `feat/zt-1116-senior`.
-- Help with other income | decided ("Step 1 plus dividends", 2026-12-28, relayed) | `docs/zt-dividends-plan.md`.
-- ZT-DIV-1: "yes" asks which kinds; one page lists the papers and forms to bring | branch `feat/zt-div-1`. It works out no dividend.
+## Shipped
+- ZT-1116: from age 65 the credit form leaves the senior deduction out of lines 3a and 18 | PR 147, live as `84a1d60db1`.
+
+## Built, not merged
+- ZT-DIV-1 | branch `feat/zt-div-1` | code and proofs at `c696bfc`, manifest `090d602935`. "Yes" to other income asks which kinds; one page
+  lists the papers and forms to bring. It calculates no dividend. The nine faults of the separate check are fixed
+  (`docs/zt-dividends-plan.md`). No tax figure and no engine file changed.
 
 ## Verified on this Mac
-- `verify_trace.py`: 106 of 106. The parts add up in all 4,071 ways, with the two new cases included.
-- All guards, and the engine, case and form tests.
-- ZT-1116: four returns at 65, 292 figures, equal to a separate calculation from the IRS papers. No return under 65 changes.
+- `check.py`, `check_form_maps.py` and the engine, interview and form tests that run under `jsc`: pass.
+- One review by a fresh Opus helper, on `88a91e4`: no saved answer lost, no security finding. Its faults are fixed in `ee2bd78`
+  and `267c321`, except that a new save opened on the older release has no committed proof (accepted).
+- `verify_update.py` from the live release: 56 of 56 on `88a91e4`. The proof is stricter since then and has NOT run on this code.
+- `verify_bring.py`: the last run gave 79 ok and 15 failures, all from one wrong check, since corrected. NOT run again yet.
+- Pictures of that run (phone, desktop, dark, Hebrew, print): no fault seen, looked at as small copies.
 
-## ZT-DIV-1: resumed by the CEO chat, 2026-12-29. Steps, in this order
-1. Done 2026-12-29: the nine faults of the separate check are fixed (`docs/zt-dividends-plan.md`, ZT-DIV-1).
-2. Run `scripts/verify_bring.py site OUT` (never run yet) and look at its pictures and print files.
-3. Prove the upgrade from the live version (manifest `84a1d60db1`): a save made there, with other income "yes", opens after
-   the update with every answer and setting, and is asked the list once. `verify_update.py` now holds this case (entry "before ZT-DIV-1").
-4. Run the other browser proofs and the secret scan. Then one push, a PR, merge on green, check live, report to the CEO chat.
+## Next steps, in this order
+1. Take the Chrome lock (`/private/tmp/claude-chrome.lock`, Zimpost has first call), then run `verify_bring.py site OUT`.
+2. Upgrade proof: `ZT_ONLY=1:3 python3 -I scripts/verify_update.py site OUT` (zimplytax.com, entry "before ZT-DIV-1").
+3. The other browser proofs, then the secret scan (playbook, section 4).
+4. PR, merge on green with `--match-head-commit` and without `--delete-branch`. Check live at 375 and 1440 px.
+5. One report to the CEO chat, with the no-loss proof, and that dividends are still not calculated.
+
+## Unbuilt ideas
+- chat: local_c73cc109-197a-45fc-bddb-ecf3b9f08ac6
+- No new ones. ZT-1116-PDF, ZT-DIV-2 and ZT-DIV-3 are in `docs/zt-dividends-plan.md`, section 3; each waits for the CEO chat's go.
 
 ## Not done / known issues
-- Form 1116 line 12 when only one spouse excludes: open for a tax professional.
-- The second calculation used the 2025 instructions for Forms 1116 and 6251.
-- Printing is not checked in a real print dialog; the downloaded IRS PDF files carry no warning (`docs/IDEAS.md`).
-- Dividends are still not worked out: the stop stays until ZT-DIV-2 and ZT-DIV-3 ship.
+- Form 1116 line 12 when only one spouse excludes, and National Insurance paid to a US citizen in Israel: open for a tax professional.
+- The app still ships the 2025 Form 1116 PDF.
+- Start page: critic 67, live page 63, target 85 not reached. The CEO chat wants no more rounds; the target is on the owner desk.
 - UNKNOWN: a real phone, Safari, Firefox, a screen reader, a native Hebrew reader.
+- Delete no branch, worktree or draft without the owner's yes. Branch `docs/design-audit-2026-12-16` has a local commit `a74ccae`
+  that must not be pushed before someone looks at its pictures: they may show a username.
+
+## Playbook changes
+- Section 7: two lessons of 2026-12-30 (an old open tab, and lists that hold back a result).
 
 ## Open decisions (need the owner)
 1. The phone test, one small step at a time.
@@ -39,5 +46,7 @@ Merge state: read it from git and GitHub, not from this file.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
-> Open in: ~/Claude Code/ZimplyTax. Start the branch from origin/main.
-> Read CLAUDE.md, docs/HANDOFF.md and "Owner decisions of 2026-12-25" in docs/PLAN.md. **Start no slice before the CEO chat says go (its message, 2026-12-28).** First finish ZT-DIV-1 on `feat/zt-div-1` (steps above). Then, from docs/zt-dividends-plan.md (section 3): ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3, then the owner's phone test.
+> Open in: ~/Claude Code/ZimplyTax, from branch `feat/zt-div-1`.
+> Read CLAUDE.md and docs/HANDOFF.md. Finish ZT-DIV-1: "Next steps" above, 1 to 5.
+> Done when: merged, seen live at 375 and 1440 px, reported to the CEO chat (line 1 of ~/HQ/CEO-NOW.md).
+> Out of scope: every other slice, until the CEO chat says go. Start no other sessions.

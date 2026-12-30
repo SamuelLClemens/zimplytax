@@ -15,8 +15,10 @@ Merge state: read it from git and GitHub, not from this file.
 - Upgrade proof `verify_update.py site` (full run, live release to this code, both hosts): 299 of 299.
 - Browser proofs: all 26 `verify_*.py` passed, plus `test_cdp_sleep`. 16 ran on `5657d7b` (logs in `ship/`),
   the rest earlier on the same app files (`old-manager/`, `new-manager/`).
-- `check.py`, contrast, privacy, sources, uptime tests, all `scripts/test_*.js` under `node`, form maps
-  (235 fields, 0 missing): pass. gitleaks, full history: no leaks.
+- `check.py`: it failed on `5657d7b` and `4f23a86` (`docs/PLAN.md` over 60000 bytes, seen in CI on PR 148; the
+  earlier "pass" was wrong). Fixed by moving finished records to `docs/plan-records.md`; passes after that.
+- The other CI guard steps (contrast, form maps, `test_*.js` under `node`, privacy, sources, uptime): rerun on
+  the fixed head. gitleaks, full history: no leaks.
 - Pictures of the new page (375 and 1440, Hebrew dark): no fault seen.
 - Logs: `~/Claude Code/reports/zt-div-1-proofs-2026-12-30/`.
 

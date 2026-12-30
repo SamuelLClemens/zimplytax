@@ -294,6 +294,7 @@ Measured 2026-12-12 by the council: Lighthouse phone 99 and desktop 100 on all f
 
 ## Later
 - Late-filing support for the 2025 return (owner, 2026-12-04, decision O3): 2025 IRS forms and field maps, 2025 figures and engine data, then the late-filing trigger and penalty screens in `docs/ROADMAP-AFTER-V1.md` Phase 1. Starts after 2026 is finished.
+- ZT-YEARS (owner goal, 2026-12-30, relayed by the CEO chat; finish sooner if possible; not started): filing for both 2025 and 2026, and a secure place to keep all previous returns. Past returns are highly sensitive: a written design and an independent security review come before any code. It bears on the 2025 late-filing entry above ("after 2026 is finished"); the order is not yet decided.
 Israeli annual report (Form 1301) with Hebrew; state returns starting with the sticky states;
 1040-NR for Israelis who are not US persons; zimplytax.com.
 - ZT-SPOUSE shipped 2026-12-08: a joint return asks the spouse the same questions (ids `sp_*`), works out an own Form 2555 for each spouse and one joint Form 1116 (owner decision L9 "Ask each person"). See `docs/tax-rules-2026.md` "Married couples". Backlog F5, F7, F8 (per-spouse questions) are done by this. Open: the joint Form 1116 is ESTIMATED; separate housing computation; spouse who is neither citizen nor green card holder; the W-2 picture button for the spouse; spouse other income; per-spouse tips and overtime.

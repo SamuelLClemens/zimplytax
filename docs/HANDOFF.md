@@ -33,7 +33,9 @@ Merge state: read it from git and GitHub, not from this file.
 - ZT-1116-PDF, ZT-DIV-2, ZT-DIV-3 (`docs/zt-dividends-plan.md` section 3); each waits for the CEO chat's go.
 
 ## Not done / known issues
-- Downloading the 2025 IRS PDFs waits for a yes: `~/Claude Code/reports/questions/zimplytax-2025-pdfs-2026-12-30.md`.
+- 2025 IRS PDFs: download approved (owner form answer, 2026-12-30, relayed by the CEO chat: "Yes, download (Recommended)"), final
+  forms from irs.gov into the project: 1040, Schedules 1, 1-A, 2, 3, B, 8812, Forms 2555, 1116, 6251, 8959, 8960.
+  For ZT-YEARS (Y2a layouts, Y5 maps). Nothing downloaded yet.
 - The IRS postponement for Israel ended September 30, 2026 (ESTIMATED, two IRS pages): a 2025 return made now may be late.
 - Form 1116 line 12 when only one spouse excludes, and National Insurance paid to a US citizen in Israel: open
   for a tax professional.
@@ -47,9 +49,8 @@ Merge state: read it from git and GitHub, not from this file.
 - Section 7: run the Node tests with `node` (`jsc` hides failures), and where `pypdf` lives.
 
 ## Open decisions (need the owner)
-1. May the 2025 IRS PDFs be downloaded from irs.gov? | recommended: yes
-2. The phone test, one small step at a time.
-3. The old address (`docs/old-address.md`) and a native Hebrew reader.
+1. The phone test, one small step at a time.
+2. The old address (`docs/old-address.md`) and a native Hebrew reader.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.

@@ -493,3 +493,6 @@ Research input, not tax or legal advice. Not reviewed by a tax professional.
 - Lines: 2026 Form 6251 (https://www.irs.gov/pub/irs-pdf/f6251.pdf, Created 5/26/26). The instructions are the 2025 edition (https://www.irs.gov/pub/irs-pdf/i6251.pdf): the form is attached when line 7 is more than line 10; the line 7 worksheet applies with Form 2555; the minimum tax foreign tax credit uses a second Form 1116.
 - Not done, with a warning beside the total: the second Form 1116 is not filled; no figure with other income, with a carryover that could change the result, or for a separate return with line 4 above 640,200.
 - Assumed: no incentive stock options, no private activity bond interest, no earlier simplified limitation election. Nobody is asked about them, so a person with incentive stock options whose line 7 is not above line 10 without them gets no warning.
+
+## Forms named on "What to bring to a professional" (slice ZT-DIV-1)
+Their sources: `docs/bring-forms-sources.md`.

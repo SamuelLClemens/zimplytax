@@ -1,11 +1,11 @@
-# ZT-OTHER-INCOME2: help with other income (decided, not built)
+# ZT-OTHER-INCOME2: help with other income (step 1 built as ZT-DIV-1, step 2 not built)
 
 Owner, 2026-12-25 (CEO form): the app should "know what to do with that and help them".
 **Decided 2026-12-28** (form in the CEO chat, relayed to this project): "Step 1 plus dividends". Plan: `docs/zt-dividends-plan.md`.
 Today: one yes or no question per person. "Yes" warns that the return is incomplete and asks for a professional.
 
-Every form name below is a pointer for the builder and is UNVERIFIED here: each rule needs its IRS source in
-`docs/tax-rules-2026.md`, and each figure three agreeing sources, before it ships.
+The form names were checked on 2026-12-28: sources in `docs/bring-forms-sources.md`. The words that ship are in
+`site/data/i18n/`, keys `bring.*`, and are more careful than this table.
 
 ## Step 1: say which kind, and what to do (no tax figure)
 "Yes" opens one list with check boxes. Each kind gets one plain card: what it is, which papers to collect, which form it

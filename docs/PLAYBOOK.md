@@ -61,6 +61,11 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - 2026-12-20: `scripts/headers_server.py` now applies every path block of `site/_headers` (Cache-Control rules). Speed: `scripts/measure_vitals.py A B 5`, interleaved, quote medians with noise. Details: `docs/performance-delivery.md`.
 - 2026-12-22: `caffeinate` must outlast the whole local proof suite (about 25 minutes): when it expired, `verify_update.py` gave 14 false failures. On the forms page, what can be drawn without a download is drawn first, so nothing moves later (`scripts/verify_calm.py`).
 - 2026-12-23: a save that lacks a new question opens on the check screen ("A few answers are still missing"), not on the question itself. Browser proofs follow that route, and wait for the end state instead of a fixed delay.
+- 2026-12-30: a tab still open on the old release can load a new screen file with old helpers. A new name imported from an existing helper can break that tab: compare the imports with the live release before a push.
+- 2026-12-30: a new question that no figure needs must not hold back the result. An unanswered list hid the other warnings (FBAR) of a finished older save.
+- 2026-12-30: run `scripts/test_*.js` with `node` (`~/.local/bin/node`, v22): `jsc` exits 0 even when a Node-only test throws, and this replaces "no Node here". `check_form_maps.py` needs `/usr/bin/python3` without `-I` (pypdf is in its user site).
+- 2026-12-30: `pgrep -f "Google Chrome.*--headless"` also matches other chats' wait loops (the text is in their command line), so the loops can wait for each other for hours. Use `pgrep -f "^/Applications/Google Chrome.app.*--headless"`.
+- 2026-12-30: `verify_shell.py` exits 0 even when a check fails: read its `N of M passed` line, not the exit code.
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.
@@ -79,6 +84,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/zimplytax/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
   - 2026-12-22: the W-2 photo button stays above the amount field on box 1.
   - 2026-12-25: owner grill: a private helper for the owner and family, English and Hebrew only. Order: tax correctness, a phone test, ZT-TRACE, the start page. ZimplyTax works after Zimpost and be4now (`docs/PLAN.md`).
+  - 2026-12-28 (owner, relayed by the CEO chat): "nothing can get lost". Every release keeps all saved entries and settings on installed copies. Prove it by an upgrade from the version that is live, and say so in the report.
 - Open threads: locked PDF (owner picks library and passcode behaviour before any build).
 
 ## 10. End of session

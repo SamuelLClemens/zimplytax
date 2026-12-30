@@ -60,7 +60,7 @@ async function backLink(query) {
   const graph = await loadGraph().catch(() => null);
   if (!graph || !graph.questions.some((q) => q.id === id)) return null;
   return h("div", { class: "link-row" }, h("a", { class: "link", id: "back-question",
-    href: "#/interview/" + id + (query.get("edit") === "1" ? "?edit=1" : "") }, t("save.backQuestion")));
+    href: "#/interview/" + id + (query.get("edit") === "1" ? "?edit=1" + (query.get("from") === "bring" ? "&from=bring" : "") : "") }, t("save.backQuestion")));
 }
 
 export async function save(route) {

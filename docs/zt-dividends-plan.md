@@ -1,7 +1,7 @@
-# ZT-DIV: help with other income, step 1 plus dividends (plan, not built)
+# ZT-DIV: help with other income, step 1 plus dividends (step 1 built, dividends not)
 
 Decided by the owner on 2026-12-28 (form in the CEO chat, relayed): "Step 1 plus dividends".
-Specification of the list and the cards: `docs/zt-other-income2-spec.md`. This page is the plan. No code exists yet.
+Specification of the list and the cards: `docs/zt-other-income2-spec.md`. This page is the plan. Built: ZT-1116 and ZT-DIV-1. No dividend figure exists yet.
 
 ## 1. The app today
 - Income it works out: W-2 pay and US bank interest. Israeli tax counts only on pay.
@@ -50,6 +50,25 @@ PDF and the map, read every field name from the real file, drop the flag `FORM_1
 - One printable page, "What to bring to a professional". English and Hebrew, 375 and 1440 px.
 - Every stop stays. An old save with "yes" keeps its stop and is asked the list once.
 - Done when: every engine figure is identical before and after, and an old save opens with nothing lost.
+- Go: the owner chose "Dividends, small" on a form in the CEO chat, 2026-12-28 (relayed). Branch `feat/zt-div-1`.
+- Built: question type `checks` (`js/lib/interview.js`), questions `otherIncomeKinds` and `spouseOtherIncomeKinds`, page `#/bring`
+  (`js/screens/bring.js`), a link to it in the red stop box. The page has no name and no amount.
+- Proof: `js/tax/` and `data/tax-2026.json` are untouched; `test_interview.js` section 7 (no kind changes the engine input or a
+  figure); `scripts/verify_bring.py` on the screen. Sources: `docs/bring-forms-sources.md`.
+
+- Separate check by a helper (Sonnet), 2026-12-28: 8,000 invented returns, old engine against new, 0 differences. It used no browser.
+  Its nine faults, each confirmed in the code or the sources, then fixed on 2026-12-29:
+  1. Old save: with "yes" and no tick, review, result and forms showed no red stop until the list was answered (no figures either).
+     Now `firstUnanswered` skips a list of ticks, because no figure needs it: an old save shows every figure and warning at once.
+  2. Shares or funds sold: say that the sale of a fund outside the US can need Form 8621 too.
+  3. Pension: the card lists SSA-1099 but says nothing about US Social Security. The page now points to
+     Article 21 of the treaty and gives the question to ask. It states no result.
+  4. Company: no line for a US corporation; an S corporation also gives a Schedule K-1; Form 5471 also covers officers and directors.
+  5. Dividends: a bank account outside the US alone also asks for Schedule B (part III).
+  6. Keyboard help says that arrow keys pick an answer: for check boxes it is the space bar.
+  7. "PFIC" and "asset test" are not plain words. Hebrew for statements reads like the institution's own yearly report.
+  8. "Change" on `#/bring` returns to review, not to the page.
+  9. `css/app.css` print rule: without `:has()` the whole rule drops, with the older `.skip` part. Split it in two.
 
 **ZT-DIV-2: the engine only.** No screen reaches it. Golden tests plus the second calculation of section 7.
 

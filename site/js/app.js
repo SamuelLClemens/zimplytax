@@ -27,6 +27,7 @@ const ROUTES = {
   "/forms": lazy("./screens/forms.js", "forms"),
   "/w2": lazy("./screens/w2.js", "w2"),
   "/save": lazy("./screens/save.js", "save"),
+  "/bring": lazy("./screens/bring.js", "bring"),
   "/privacy": privacy,
   "/disclaimer": lazy("./screens/disclaimer.js", "disclaimer"),
 };

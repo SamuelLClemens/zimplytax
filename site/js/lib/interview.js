@@ -53,12 +53,22 @@ export function visibleQuestions(graph, answers) {
   return graph.questions.filter((q) => isVisible(q, answers));
 }
 
+// The ticked values of a check-box list, in the order of the list. A value the list does not know is left out.
+export function ticked(q, answers) {
+  const v = answers[q.id];
+  return Array.isArray(v) ? q.options.map((o) => o.value).filter((x) => v.includes(x)) : [];
+}
+
 export function isAnswered(q, answers) {
+  if (q.type === "checks") return ticked(q, answers).length > 0;
   return q.type === "info" || q.optional === true || answers[q.id] !== undefined;
 }
 
+// The first answer the figures still need. A list of ticks (type "checks") never changes a figure, so an open list
+// holds back no result and no warning: a save made before the list shows all it showed before. The check screen and
+// the interview still ask for it.
 export function firstUnanswered(graph, answers) {
-  return visibleQuestions(graph, answers).find((q) => !isAnswered(q, answers)) || null;
+  return visibleQuestions(graph, answers).find((q) => q.type !== "checks" && !isAnswered(q, answers)) || null;
 }
 
 // Pages (slice ZT-M8): consecutive visible questions that carry the same "page" tag share one screen, so zero-default
@@ -145,6 +155,7 @@ export function validate(q, raw, answers, today) {
     return null;
   }
   if (q.type === "choice" || q.type === "yesno") return raw === undefined || raw === "" ? t("v.pick") : null;
+  if (q.type === "checks") return Array.isArray(raw) && raw.length ? null : t("v.pickSome");
   if (q.type === "accounts") {
     if (!Array.isArray(raw)) return null;
     for (const a of raw) {
@@ -229,7 +240,7 @@ function personFeie(answers, pre, housing) {
   return { feie, info };
 }
 
-// Everything the optimizer needs, from the answers. Throws if a visible question is open.
+// Everything the optimizer needs, from the answers. The lists of income kinds (type checks) never go in: they change no figure. Throws if a visible question is open.
 // A joint return where the spouse also has W-2 pay adds spouse: { ... } and youWages (see tax/optimize.js).
 export function toOptimizerInput(answers) {
   const n = (id) => (typeof answers[id] === "number" ? answers[id] : 0);
@@ -291,6 +302,7 @@ export function describeAnswer(q, answers) {
   if (v === undefined) return t("d.none");
   if (q.type === "yesno") return v ? t("d.yes") : t("d.no");
   if (q.type === "choice") return (q.options.find((o) => o.value === v) || { label: String(v) }).label;
+  if (q.type === "checks") return ticked(q, answers).map((x) => q.options.find((o) => o.value === x).label).join(", ") || t("d.none");
   if (q.type === "money") return "$" + v.toLocaleString("en-US");
   if (q.type === "count") return String(v);
   if (q.type === "date") return longDate(v);

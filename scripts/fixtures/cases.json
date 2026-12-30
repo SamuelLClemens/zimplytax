@@ -1080,6 +1080,7 @@
     "taxableInterest": 0,
     "estimatedTaxPayments": 0,
     "otherIncome": true,
+    "otherIncomeKinds": ["rent"],
     "taxHomeForeign": true,
     "citizenship": "citizen",
     "test": "bfr",

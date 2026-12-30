@@ -1,0 +1,28 @@
+# Finished slice records
+
+Moved word for word from `docs/PLAN.md` on 2026-12-30 (size limit). Open items are listed there too.
+
+## ZT-P3 record (2026-12-12)
+- Secret scan over the whole history (all refs, 110 commits, 24,583 added text lines, regexes for cloud keys, GitHub, Slack, Stripe and Google tokens, private keys, JWTs, password-like assignments, SSN-like numbers and non-noreply emails): 0 secrets, 0 personal data. Hits were 5 golden files with the invented `000-00-000x` placeholders and two `git@github.com:OWNER/REPO` placeholders in `docs/rollback-and-backup.md`. Limits: text diffs only (no binaries), heuristic patterns, minified vendor lines over 4,000 characters skipped.
+- Cause of the flaky browser proof (found 2026-12-12): the failed CI run of PR 81 (2026-12-11) died in `verify_shell.py` line 111 with `Runtime.evaluate: Inspected target navigated or closed`. The wait helper `CDP.sleep` waits inside the page, and the update step reloads the page while that wait is pending, which cancels it. Reproduced with the same error text by `scripts/test_cdp_sleep.py` (a page that reloads itself): the raw wait raises, the fixed helper finishes the wait outside the page. Fix in `scripts/cdp.py`; the test runs in the `proofs` job. Local repeat runs of `verify_shell.py` (20 each): 20 of 20 passed before the fix and 20 of 20 after, so the race never fired on this fast machine (it needs a slow runner); the evidence is the traceback plus the reproduction, not the rate. Open: whether other proofs also fail from other causes is unknown until a few CI runs pass in a row.
+- `guards.yml` now has a `concurrency` block: a new push cancels the older run of the same pull request.
+
+## ZT-RETURN record (2026-12-15)
+- DONE: welcome screen shows "Continue where you stopped" when a locked save exists (reads only that a save exists, no passcode, no new storage); after unlock the review screen says when the answers were saved; the result screen offers a calendar file (`site/js/lib/ics.js`) with three all-day dates and a reminder a week before: April 15, June 15 and October 15, 2027, each in `filingDates` of `tax-2026.json` with 3 IRS sources read 2026-12-15 (taxpayers-living-abroad page, Publication 54, and the Form 2555 instructions or the IRS extension page). Proofs: `scripts/test_ics.js`, `scripts/verify_return.py` (both in `guards.yml`). C15 6 to ESTIMATED 8.
+- "What changed since your last visit" is shown as the saved date only. A release-change line would need new plain storage of the last release id; held back as a privacy decision for the owner (owner desk).
+
+## ZT-M6 rest record (2026-12-15)
+- DONE: `scripts/verify_fuzz.py` (in `guards.yml`): 406 combinations of hostile `?lang=` values and `#/...` routes at 375 px, no script error, heading drawn, no sideways scroll, language only en or he, nothing from the address became markup. Unknown paths answer HTTP 404 live (measured with curl on /nope, /interview/wages, /js/nope.js, /data/x.json). Dependency age note: `docs/dependencies.md`. C14 8 to ESTIMATED 9 (E2 header decision still open for the owner).
+
+## ZT-M10 record (2026-12-15)
+- DONE (`docs/MEASURE-2026-12-15.md`): first screen cut from 74 to 58 words (limit 60, checked in CI by `verify_return.py`), welcome screen no longer waits for storage before drawing, audit items J (money fields show 120,000) and L (explain bubble) confirmed already shipped. C11 8 to ESTIMATED 9, C12 point 8 now yes (10 of 10 by the M4 rule).
+
+## ZT-A17 and ZT-A9 record (2026-12-15)
+- DONE ZT-A17: `site/js/app.js` loads the interview, review, result, forms, w2, save and disclaimer screens on first visit (dynamic import, `lazy()`); welcome, privacy and failed stay eager. The service worker still stores every file at install, so offline use is unchanged. A failed load shows the existing "something went wrong, retry" screen. Guard `lazy` in `scripts/check.py` fails if a heavy screen is imported at start again. C13 8 to ESTIMATED 9.
+- DONE ZT-A9: audit findings above were already fixed (CSP headers on every proof, `verify_polish.py` in CI, wait helper in ZT-P3). New: `verify_i18n.py` and `verify_period.py` run in the `proofs` job. `verify_polish.py` `go()` now waits for a new heading node, because a lazily loaded screen left the old heading on screen and one check ran too early (found on the first run after A17). The 1.0 and 1.5 s waits left in `verify_store.py` and `verify_polish.py` are absence checks (nothing may be written), not races. Local: `verify_polish.py` 5 of 5 ALL PASS in a row, `verify_update.py` 206 of 206 (it timed out once while another proof shared the machine: run proofs one at a time). C9 8 to ESTIMATED 9.
+
+## ZT-A9 addendum (2026-12-15, after PR 96)
+- ZT-A17 and ZT-A9 were also built in a second session (PR 96 merged first). It added `data-route` on `#view`, which eight proofs wait on, because a heading can still be the old screen while screens load on demand.
+- `verify_errors.py` (60 of 60) and `verify_estimated.py` (42 of 42) imported a helper from a personal folder on one machine and could not run anywhere else; fixed, and both now run in `guards.yml`. Every `verify_*.py` is now in CI.
+- `scripts/measure_modules.py`: script files loaded before the first screen, cold cache at 375 px: 41 on the old build, 14 on the new build (exact count). Quiet machine (load about 6), 5 cold loads, new build: median LCP 440 ms (ESTIMATED lab figure; not compared with the old build on the same quiet machine).
+- Not done: "20 CI runs in a row with 0 proof failures" is not measured; a soak needs a stated reason and minutes, held for the owner.

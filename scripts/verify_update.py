@@ -199,8 +199,8 @@ def flow(host, old, mode, old_root, old_ver, new_ver):
     c.call("Network.clearBrowserCache")
     c.value("document.dispatchEvent(new Event('visibilitychange'))")
     if mode == "dirty":
-        shown = wait("!document.getElementById('update').hidden", 30)
-        ok(f"{tag}: update bar shown, page not reloaded", shown and c.value("window.__marker") == 2,
+        bar = wait("!document.getElementById('update').hidden", 30)
+        ok(f"{tag}: update bar shown, page not reloaded", bar and c.value("window.__marker") == 2,
            (c.value("window.__marker"), c.value("performance.getEntriesByType('navigation')[0].type"), c.value("document.getElementById('probe') === null"), c.value("location.href")))
         ok(f"{tag}: typed text kept", c.value("document.getElementById('probe') && document.getElementById('probe').value") == "typed")
         if old["line"]:

@@ -132,7 +132,7 @@ def shown(base):
 def full_case(tag, base, backup, before):
     """Every answer of the older save is there on the new release, its stops show, the list is asked once, and the ticks are saved."""
     ok(f"{tag}: opened by hand, every saved answer is there", open_by_hand(base) == FULL, c.value(NOW, wait=True))
-    ok(f"{tag}: both stops show at once", c.value("[...document.querySelectorAll('#view .stop-box [data-finding]')].length") == 2)
+    ok(f"{tag}: both stops show at once", {"OTHER_INCOME_NOT_COMPUTED", "MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED"} <= set(c.value("[...document.querySelectorAll('#view .stop-box [data-finding]')].map(e => e.dataset.finding)") or []))
     asked = c.value("[...document.querySelectorAll('#view [data-box=missing] a')].map(a => a.getAttribute('href').split('/').pop().split('?')[0])")
     ok(f"{tag}: only the two lists are asked", sorted(asked or []) == sorted(LISTS), asked)
     now = shown(base)

@@ -63,6 +63,7 @@ Or the `.claude/launch.json` entry `zimplytax`.
 - 2026-12-23: a save that lacks a new question opens on the check screen ("A few answers are still missing"), not on the question itself. Browser proofs follow that route, and wait for the end state instead of a fixed delay.
 - 2026-12-30: a tab still open on the old release can load a new screen file with old helpers. A new name imported from an existing helper can break that tab: compare the imports with the live release before a push.
 - 2026-12-30: a new question that no figure needs must not hold back the result. An unanswered list hid the other warnings (FBAR) of a finished older save.
+- 2026-12-30: run `scripts/test_*.js` with `node` (`~/.local/bin/node`, v22): `jsc` exits 0 even when a Node-only test throws, and this replaces "no Node here". `check_form_maps.py` needs `/usr/bin/python3` without `-I` (pypdf is in its user site).
 
 ## 8. Needs the owner
 - GitHub, Cloudflare, domain steps: the owner, one tiny step per message, exact link, field and value table.

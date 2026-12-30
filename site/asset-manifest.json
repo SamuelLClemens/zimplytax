@@ -1,5 +1,5 @@
 {
- "version": "a981193366",
+ "version": "090d602935",
  "files": {
   "index.html": "b8b1e06e95fa68f2f2bc976584b6a144c4900beaa372df923a1f70897906827a",
   "sw.js": "b50eb1db786d384303e613b73d3cfb643fe85ddf00c40ac6523aeee47cefdeee",
@@ -13,7 +13,7 @@
   "js/lib/accounts.js": "bf2d829e12c9363cd3c4865386defb1da89b0741ee2dae90a3be30b80bb07d90",
   "js/lib/answers.js": "077df2e1d59cf249f271491f8c307f9c85dbfaa5e750911ecb1fb2f9d624f5c9",
   "js/lib/calendar.js": "14d3f5231ef385087684acb2fbfacc1d92aad328a20d32f4a2bb3d28dc6c1d52",
-  "js/lib/checklist.js": "d889b7c9002ac3aaaae7b4d208721cbf3ea441cf32bcbc7995aff5530c2119ec",
+  "js/lib/checklist.js": "437a1c8a9d5b27a2e450fe9770973d2207868499046e5a2cf97c06144d8484b6",
   "js/lib/crypto.js": "13ed5d9e46af07231726b273601aa0f6a9b25a94d14f8b866d3999f1b5eaa055",
   "js/lib/dirty.js": "ea2541c0da0f84a8b28afad0de157dcf35ae3826489c0af8a84eadfe82a7b6ed",
   "js/lib/dom.js": "0d3adf888672af74a823392fdbc0db529ff0bc4fff3849bd3e5311c7fefc8112",
@@ -37,7 +37,7 @@
   "js/lib/update.js": "50c4aa4910411c0b2989fb990fd4155e6ccd00436b87ba3bd24d3aa31585129d",
   "js/lib/vault.js": "ade762eb6c73ddb593f4204fffaf2105f8b7101c0e7bc339a3feedf467916af1",
   "js/lib/w2.js": "7017db59e4ac1cdc0ef6399e93d5be96a7e1346c7f95889bb194d3ff5f26ba71",
-  "js/release.js": "f41603883d6134ac3bb942466f9db848744a4171c3805278c31174aa23180aac",
+  "js/release.js": "1e6c710ed5f00299e020c73817bd4bb2873c43dcc4179b2d4cf8faac0931019c",
   "js/screens/bring.js": "f96c3f278302464482ed48a28d3100feb09fe2f0d19b2b5acc3f142e17757aa5",
   "js/screens/disclaimer.js": "436f9e2d985a8e3140ad0afe62c4496a09a4bd6f9d04e44cbf3a8fd194275bd3",
   "js/screens/failed.js": "5e0777937c7005bc345061bbba2a27d91ea0aae5db70590d5991866ff9f349df",

@@ -17,8 +17,8 @@ export function findingsFor(option, input, answers, graph, figures) {
   });
 }
 
-// The two stops that have a page of papers to bring (slice ZT-DIV-1), each with the question whose yes makes it.
-const HAS_PAGE = { OTHER_INCOME_NOT_COMPUTED: "otherIncome", MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED: "spouseOtherIncome" };
+// The two stops that have a page of papers to bring (slice ZT-DIV-1).
+const HAS_PAGE = ["OTHER_INCOME_NOT_COMPUTED", "MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED"];
 
 export const blocksPrint = (items) => items.some((f) => LEVELS[f.level].blocksPrint);
 
@@ -51,6 +51,6 @@ export function findingBoxes(items, graph, only) {
       box.lead ? h("p", {}, t(box.lead)) : null,
       h("ul", { class: "list" }, list.map((f) => line(f, graph))),
       name === "stop" ? [h("p", {}, t("failure.kept")), h("p", {}, t("find.stop.next")),
-        list.some((f) => HAS_PAGE[f.id]) ? h("p", {}, h("a", { class: "link", href: "#/bring", "data-bring": "" }, t("bring.link"))) : null] : null);
+        list.some((f) => HAS_PAGE.includes(f.id)) ? h("p", {}, h("a", { class: "link", href: "#/bring", "data-bring": "" }, t("bring.link"))) : null] : null);
   });
 }

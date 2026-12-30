@@ -42,7 +42,9 @@ def answers(): return json.loads(ev("import('./js/lib/answers.js').then(a => JSO
 def open_ids(): return json.loads(ev("""Promise.all([import('./js/lib/answers.js'), import('./js/lib/interview.js')]).then(async ([a, i]) => {
     const g = await a.loadGraph(), v = a.getAnswers(); return JSON.stringify(i.visibleQuestions(g, v).filter(q => !i.isAnswered(q, v)).map(q => q.id)); })"""))
 STOPS = ["MFJ_SPOUSE_OTHER_INCOME_NOT_COMPUTED", "OTHER_INCOME_NOT_COMPUTED"]
-def stops(): return sorted(ev("[...document.querySelectorAll('#view .stop-box [data-finding]')].filter(li => li.querySelector('[data-bring]')).map(li => li.dataset.finding)"))
+def stops():
+    # The names of the stops in the red box, which carries one link to the page for all of them. No link: no stop counts.
+    return sorted(ev("(() => { const b = document.querySelector('#view .stop-box'); return b && b.querySelectorAll('[data-bring]').length === 1 ? [...b.querySelectorAll('[data-finding]')].map(li => li.dataset.finding) : []; })()"))
 def tick(kinds):
     for k in kinds: ev(f"document.querySelector('#view input[type=checkbox][value={k}]').closest('label').click()")
 SUBMIT = "document.querySelector('#view form').requestSubmit()"
